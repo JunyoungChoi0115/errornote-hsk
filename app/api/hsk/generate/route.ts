@@ -52,6 +52,13 @@ export async function POST(req: Request) {
         { status: 503 },
       )
     }
+    // 키 값에 한글 등 영문이 아닌 글자가 섞이면 HTTP 헤더로 보낼 수 없어 이 오류가 난다(자리표시 문구를 넣은 경우)
+    if (err instanceof Error && err.message.includes('ByteString')) {
+      return NextResponse.json(
+        { error: 'AI 키(ANTHROPIC_API_KEY) 값이 올바르지 않아요(한글 등이 들어 있음). sk-ant- 로 시작하는 실제 키를 넣어야 해요.' },
+        { status: 503 },
+      )
+    }
     if (err instanceof Anthropic.RateLimitError) {
       return NextResponse.json({ error: 'AI 호출 한도를 넘었어요. 잠시 후 다시 시도해 주세요.' }, { status: 429 })
     }
