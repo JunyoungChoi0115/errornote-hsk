@@ -9,8 +9,10 @@
 async function initClientSentry(): Promise<void> {
   if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return
   try {
-    const mod = ['@sentry', 'nextjs'].join('/') // 정적 해석 회피
-    const Sentry = (await import(/* @vite-ignore */ mod)) as {
+    // @sentry/nextjs 는 의존성으로 설치돼 있으므로 문자열 그대로 동적 import 한다.
+    // (계산된 지정자는 Turbopack 빌드에서 "Can't resolve <dynamic>" 경고를 냈다.)
+    // DSN 이 있을 때만 이 줄에 도달하므로, 없으면 Sentry 청크를 내려받지 않는다.
+    const Sentry = (await import('@sentry/nextjs')) as unknown as {
       init: (opts: Record<string, unknown>) => void
     }
     Sentry.init({
