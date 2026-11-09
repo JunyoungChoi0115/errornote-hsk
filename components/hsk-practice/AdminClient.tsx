@@ -15,6 +15,16 @@ interface UserRow {
   lastSync: string;
   st: { introduced: number; mature: number; reps: number; activeDays: number; streak: number; today: number; last: string };
 }
+interface SelfClass {
+  id: string;
+  ownerEmail: string;
+  ownerName: string;
+  ownerRole: string;
+  created: string;
+  others: string[];
+  sessions: number;
+  lastSession: string;
+}
 interface Fb {
   id: string;
   email: string | null;
@@ -41,7 +51,8 @@ const COLS: [string, (r: UserRow) => string | number][] = [
 ];
 
 export default function AdminClient() {
-  const [tab, setTab] = useState<"users" | "feedback">("users");
+  const [tab, setTab] = useState<"users" | "self" | "feedback">("users");
+  const [selfCls, setSelfCls] = useState<SelfClass[]>([]);
   const [users, setUsers] = useState<UserRow[] | null>(null);
   const [fb, setFb] = useState<Fb[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -53,6 +64,7 @@ export default function AdminClient() {
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || "불러오지 못했어요");
         setUsers(j.rows);
+        setSelfCls(j.selfClasses ?? []);
       })
       .catch((e: Error) => setErr(e.message));
     fetch("/api/hsk-practice/feedback", { cache: "no-store" })
@@ -76,12 +88,48 @@ export default function AdminClient() {
         label="보기"
         options={[
           { value: "users", label: `가입자 ${users.length}명` },
+          { value: "self", label: `개인 학습 ${selfCls.length}` },
           { value: "feedback", label: `피드백 ${fb.length}건` },
         ]}
         value={tab}
         onChange={setTab}
       />
-      {tab === "users" ? (
+      {tab === "self" ? (
+        <>
+          <p className="text-[12.5px] leading-relaxed text-bodytx">
+            가입할 때 계정마다 자동으로 생기는 &lsquo;개인 학습&rsquo; 반이에요. 반에 들어가지 않고 혼자 쓴 글이 여기에 쌓여요. 교수 화면에는 보이지 않고, 다른
+            사람은 초대코드로 들어올 수 없어요.
+          </p>
+          <div className="overflow-x-auto rounded-xl2 border border-hairline bg-surface">
+            <table className="w-full min-w-[640px] text-left text-[12.5px]">
+              <thead className="bg-surface-2 text-muted">
+                <tr>
+                  {["주인 이메일", "이름", "역할", "생성일", "쓴 글", "최근 글", "본인 외 등록"].map((h) => (
+                    <th key={h} scope="col" className="whitespace-nowrap px-2.5 py-2 font-semibold">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {selfCls.map((c) => (
+                  <tr key={c.id} className="border-t border-hairline">
+                    <td className="whitespace-nowrap px-2.5 py-1.5 text-ink">{c.ownerEmail}</td>
+                    <td className="whitespace-nowrap px-2.5 py-1.5 text-ink">{c.ownerName}</td>
+                    <td className="whitespace-nowrap px-2.5 py-1.5 text-ink">{c.ownerRole === "professor" ? "교수" : "학생"}</td>
+                    <td className="whitespace-nowrap px-2.5 py-1.5 tabular-nums text-ink">{c.created}</td>
+                    <td className="whitespace-nowrap px-2.5 py-1.5 tabular-nums text-ink">{c.sessions}</td>
+                    <td className="whitespace-nowrap px-2.5 py-1.5 tabular-nums text-ink">{c.lastSession}</td>
+                    <td className={`whitespace-nowrap px-2.5 py-1.5 ${c.others.length ? "font-semibold text-seal" : "text-muted"}`}>
+                      {c.others.length ? c.others.join(", ") : "없음"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : tab === "users" ? (
         <>
           <button
             type="button"

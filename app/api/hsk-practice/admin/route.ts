@@ -64,5 +64,44 @@ export async function GET() {
   ;(vocabCounts ?? []).forEach((r) => vc.set(r.student_id, (vc.get(r.student_id) ?? 0) + 1))
   rows.forEach((r) => (r.wordbook = vc.get(r.id) ?? 0))
 
-  return NextResponse.json({ rows })
+  // 개인 학습 반(가입 시 자동 생성, SELF-…) — 교수 화면에서는 숨기고 운영자만 본다
+  const { data: selfCls } = await admin
+    .from('classes')
+    .select('id, professor_id, created_at, enrollments(student_id)')
+    .like('invite_code', 'SELF-%')
+    .order('created_at', { ascending: true })
+  const { data: selfSessions } = await admin
+    .from('sessions')
+    .select('class_id, created_at')
+    .in('class_id', (selfCls ?? []).map((c) => c.id))
+  const sess = new Map<string, { n: number; last: string }>()
+  ;(selfSessions ?? []).forEach((r) => {
+    const k = r.class_id as string
+    const cur = sess.get(k) ?? { n: 0, last: '' }
+    cur.n++
+    if (r.created_at > cur.last) cur.last = r.created_at
+    sess.set(k, cur)
+  })
+  const nameOf = new Map<string, { name: string | null; role: string }>(
+    (profiles ?? []).map((p) => [p.id, { name: p.name, role: p.role }] as const),
+  )
+  type EnrRow = { student_id: string }
+  const selfClasses = (selfCls ?? []).map((c) => {
+    const owner = nameOf.get(c.professor_id)
+    const members = ((c.enrollments ?? []) as unknown as EnrRow[]).map((e) => e.student_id)
+    const s = sess.get(c.id)
+    return {
+      id: c.id,
+      ownerEmail: emails.get(c.professor_id) ?? '-',
+      ownerName: owner?.name || '-',
+      ownerRole: owner?.role ?? '-',
+      created: c.created_at ? c.created_at.slice(0, 10) : '-',
+      // 본인 외에 들어와 있는 계정(정상이라면 0)
+      others: members.filter((m) => m !== c.professor_id).map((m) => emails.get(m) ?? m),
+      sessions: s?.n ?? 0,
+      lastSession: s?.last ? s.last.slice(0, 16).replace('T', ' ') : '-',
+    }
+  })
+
+  return NextResponse.json({ rows, selfClasses })
 }

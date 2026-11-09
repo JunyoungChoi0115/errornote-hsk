@@ -37,6 +37,7 @@ export default async function ReportsListPage(
     .from('classes')
     .select('id, name')
     .eq('professor_id', user.id)
+    .not('invite_code', 'like', 'SELF-%') // 개인 학습 반은 운영자 화면에서만
     .order('semester', { ascending: false })
   const classes = (classData ?? []) as ClassRow[]
 

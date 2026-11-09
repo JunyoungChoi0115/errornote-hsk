@@ -53,7 +53,7 @@ export async function POST(req: Request) {
   // 1) 초대코드로 활성 수업 조회(대소문자 무시 정확 매칭).
   const { data: cls, error: clsErr } = await admin
     .from('classes')
-    .select('id, name, is_active')
+    .select('id, name, is_active, invite_code')
     .ilike('invite_code', input.inviteCode)
     .maybeSingle()
 
@@ -62,6 +62,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: '수업 조회에 실패했어요.' }, { status: 500 })
   }
   if (!cls) {
+    return NextResponse.json(
+      { error: '초대코드와 일치하는 수업이 없어요. 코드를 다시 확인해 주세요.' },
+      { status: 404 }
+    )
+  }
+  // 개인 학습 반(가입 시 자동 생성, SELF-…)은 본인 전용 — 초대코드로 남이 들어갈 수 없다.
+  if (String((cls as { invite_code?: string }).invite_code ?? '').toUpperCase().startsWith('SELF-')) {
     return NextResponse.json(
       { error: '초대코드와 일치하는 수업이 없어요. 코드를 다시 확인해 주세요.' },
       { status: 404 }

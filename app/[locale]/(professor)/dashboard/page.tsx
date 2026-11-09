@@ -51,6 +51,7 @@ async function loadClasses(userId: string): Promise<ClassRow[]> {
       'id, name, semester, invite_code, is_active, current_grammar_focus, enrollments(count)'
     )
     .eq('professor_id', userId)
+    .not('invite_code', 'like', 'SELF-%') // 개인 학습 반은 운영자 화면에서만
     .order('semester', { ascending: false })
   return (data as ClassRow[] | null) ?? []
 }

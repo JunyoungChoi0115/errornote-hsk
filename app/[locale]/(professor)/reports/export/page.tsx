@@ -28,6 +28,7 @@ export default function ProfessorExportPage() {
     supabase
       .from('classes')
       .select('id, name, semester')
+      .not('invite_code', 'like', 'SELF-%') // 개인 학습 반 제외
       .order('created_at', { ascending: false })
       .then(({ data }) => {
         const rows = (data ?? []) as ClassOption[]

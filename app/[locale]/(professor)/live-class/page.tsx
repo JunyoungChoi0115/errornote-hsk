@@ -32,6 +32,7 @@ export default async function LiveClassPickerPage() {
     .from('classes')
     .select('id, name, semester, is_active, current_grammar_focus, enrollments(count)')
     .eq('professor_id', auth.userId)
+    .not('invite_code', 'like', 'SELF-%') // 개인 학습 반은 운영자 화면에서만
     .order('is_active', { ascending: false })
     .order('created_at', { ascending: false })
 
