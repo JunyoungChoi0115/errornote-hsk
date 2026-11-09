@@ -2289,6 +2289,103 @@ export type Database = {
           },
         ]
       }
+      // ── HSK 연습 통합 (20261109000001_hsk_practice.sql) ──
+      hsk_progress: {
+        Row: { student_id: string; data: Json; updated_at: string }
+        Insert: { student_id: string; data?: Json; updated_at?: string }
+        Update: { student_id?: string; data?: Json; updated_at?: string }
+        Relationships: []
+      }
+      friend_stats: {
+        Row: {
+          user_id: string
+          code: string
+          nickname: string
+          stat_date: string
+          streak: number
+          today_learn: number
+          today_quiz: number
+          week_learn: number
+          week_quiz: number
+          week_correct: number
+          learned: number
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          code?: string
+          nickname: string
+          stat_date?: string
+          streak?: number
+          today_learn?: number
+          today_quiz?: number
+          week_learn?: number
+          week_quiz?: number
+          week_correct?: number
+          learned?: number
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          code?: string
+          nickname?: string
+          stat_date?: string
+          streak?: number
+          today_learn?: number
+          today_quiz?: number
+          week_learn?: number
+          week_quiz?: number
+          week_correct?: number
+          learned?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      friendships: {
+        Row: { user_id: string; friend_id: string; created_at: string }
+        Insert: { user_id: string; friend_id: string; created_at?: string }
+        Update: { user_id?: string; friend_id?: string; created_at?: string }
+        Relationships: []
+      }
+      hsk_admins: {
+        Row: { user_id: string; created_at: string }
+        Insert: { user_id: string; created_at?: string }
+        Update: { user_id?: string; created_at?: string }
+        Relationships: []
+      }
+      hsk_feedback: {
+        Row: {
+          id: string
+          user_id: string
+          email: string | null
+          rating: number
+          pros: string
+          cons: string
+          suggestions: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          email?: string | null
+          rating: number
+          pros?: string
+          cons?: string
+          suggestions?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          email?: string | null
+          rating?: number
+          pros?: string
+          cons?: string
+          suggestions?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       professor_reports_latest: {
@@ -2309,6 +2406,9 @@ export type Database = {
       }
     }
     Functions: {
+      add_friend_by_code: { Args: { p_code: string }; Returns: string }
+      remove_friend: { Args: { p_friend: string }; Returns: undefined }
+      leave_friends: { Args: Record<string, never>; Returns: undefined }
       is_professor: { Args: Record<string, never>; Returns: boolean }
       is_enrolled: { Args: { p_class_id: string }; Returns: boolean }
       owns_class: { Args: { p_class_id: string }; Returns: boolean }

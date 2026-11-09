@@ -4,9 +4,21 @@ import { Card } from '@/components/student-ui'
 import JoinClassForm from '@/components/student/JoinClassForm'
 import HotwordInterestPicker from '@/components/student/HotwordInterestPicker'
 import ThemeSeasonSettings from '@/components/theme/ThemeSeasonSettings'
+import FeedbackForm from '@/components/hsk-practice/FeedbackForm'
+import { Link } from '@/i18n/routing'
+import { getCurrentUser } from '@/lib/auth'
+import { createServerClient } from '@/lib/supabase'
+
+/** 운영자(hsk_admins)면 운영자 화면 링크를 보여준다 */
+async function isHskAdmin(): Promise<boolean> {
+  const user = await getCurrentUser()
+  if (!user) return false
+  const { data } = await createServerClient().from('hsk_admins').select('user_id').eq('user_id', user.id).maybeSingle()
+  return !!data
+}
 
 export default async function StudentSettingsPage() {
-  const t = await getTranslations('pages.student.settings')
+  const [t, admin] = await Promise.all([getTranslations('pages.student.settings'), isHskAdmin()])
 
   return (
     <main className="mx-auto w-full max-w-lg space-y-4 p-4">
@@ -31,6 +43,14 @@ export default async function StudentSettingsPage() {
           <JoinClassForm />
         </div>
       </Card>
+
+      <FeedbackForm />
+
+      {admin && (
+        <Link href="/hsk-admin" className="hsk-btn ghost block w-full text-center">
+          📊 운영자 화면 (학습 현황 · 피드백)
+        </Link>
+      )}
     </main>
   )
 }

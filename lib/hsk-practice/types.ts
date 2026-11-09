@@ -1,0 +1,183 @@
+// HSK 연습(옛 hskpractice100 사이트에서 옮긴 기능) 타입.
+// 데이터 파일: public/hsk-practice-data/*.json
+
+/** 단어(플래시카드 대상) — h 한자 / p 병음 / pos 품사 / k 뜻 / ex 예문 / ep 예문 병음 / ek 예문 뜻 / lv 급수 / th 주제 */
+export interface VocabItem {
+  h: string
+  p: string
+  pos?: string
+  k: string
+  ex?: string
+  ep?: string
+  ek?: string
+  lv: number
+  th?: string
+  note?: string
+}
+
+/** 사전 전용 단어(예문 없음) */
+export interface DictItem {
+  h: string
+  p: string
+  pos?: string
+  k: string
+  lv: number
+}
+
+export interface DialogueLine {
+  a: string
+  z: string
+  p: string
+  k: string
+}
+
+/** 신조어·유행어 */
+export interface TrendItem {
+  h: string
+  p: string
+  pos?: string
+  k: string
+  /** HTML(<b> 강조 포함) — 데이터 작성자가 넣은 정적 문자열 */
+  note?: string
+  cat?: string
+  d?: DialogueLine[]
+  ex?: { z: string; p: string; k: string }
+  badge?: string
+  year?: string | number
+  genre?: string
+}
+
+export interface IdiomItem {
+  h: string
+  p: string
+  k: string
+  note: string
+  cat: string
+  ex?: { z: string; p: string; k: string }[]
+}
+
+export interface GlossData {
+  gloss: Record<string, { p: string; k: string }>
+  extra: Record<string, string>
+}
+
+export interface GrammarArticle {
+  eyebrow: string
+  title: string
+  /** 정적 HTML(데이터 작성자가 쓴 강의 노트) */
+  html: string
+}
+
+export type QuizMode =
+  | 'listen' | 'read' | 'fill' | 'cloze' | 'bing' | 'order' | 'build'
+  | 'liang' | 'qpass' | 'gaishu' | 'buyu' | 'qtrans'
+  | 'pandan' | 'cunxian'
+  | 'yiwen' | 'xingrong' | 'chongdie' | 'lihe' | 'bei' | 'ba'
+
+export type WordbookQuizMode = 'wbmean' | 'wbword' | 'wbfill'
+
+/** exam = 기출 원문, original = 오리지널 창작, class = 수업 자료 변형, unmarked = 출처 표시 없음 */
+export type QuestionKind = 'exam' | 'original' | 'class' | 'unmarked'
+
+export interface Question {
+  id: string
+  /** 문제 문장(일부 유형은 정적 HTML 포함: <span class="blank">, <br>, <b>) */
+  q: string
+  o: string[]
+  a: number
+  e: string
+  lv: number
+  src?: string
+  orig?: boolean
+  kind: QuestionKind
+  passage?: string
+  audio?: string
+  /** 보기 순서를 매번 섞는 유형 */
+  shuffle?: boolean
+}
+
+export type QuestionBank = Record<QuizMode, Question[]>
+
+/** 화면에서 실제로 푸는 문항 */
+export interface QuizItem {
+  id: string
+  mode: QuizMode | WordbookQuizMode
+  q: string
+  /** 따로 만든 문제 HTML(단어장 퀴즈) */
+  qhtml?: string
+  o: string[]
+  a: number
+  e: string
+  lv?: number
+  src?: string
+  orig?: boolean
+  passage?: string
+  audio?: string
+  review?: boolean
+  /** 단어장 퀴즈 문항이면 해당 단어 */
+  wordbookWord?: string
+}
+
+/* ── 사용자 진도(hsk_progress.data) ── */
+
+export interface SrsCard {
+  state: 'new' | 'learning' | 'review'
+  ease: number
+  interval: number
+  reps: number
+  due?: number
+  last?: number
+  lapses?: number
+  introduced?: string
+  suspended?: boolean
+}
+
+export interface DayRecord {
+  /** 새 단어 */
+  n: number
+  /** 복습 */
+  r: number
+  /** 푼 문제 */
+  q?: number
+  /** 맞힌 문제 */
+  qc?: number
+}
+
+export interface WrongRecord {
+  mode: QuizMode
+  n: number
+  ts: string
+  q: string
+  o: string[]
+  a: number
+  e: string
+  src?: string
+  passage?: string
+  audio?: string
+  orig?: 1
+}
+
+export interface HskProgress {
+  cards: Record<string, SrsCard>
+  daily: Record<string, DayRecord>
+  trendSeen: Record<string, 1>
+  quiz: {
+    stats: Record<string, { seen: number; correct: number }>
+    wrong: Record<string, WrongRecord>
+    done: Record<string, { d: string; ok: boolean }>
+  }
+  settings: {
+    newPerDay: number
+    friendOn?: boolean
+    nick?: string
+  }
+}
+
+/** errornote 단어장(vocabulary 테이블) 행 — HSK 화면에서 쓰는 최소 형태 */
+export interface WordbookEntry {
+  id: string
+  chinese: string
+  pinyin: string | null
+  korean: string | null
+  review_count: number
+}

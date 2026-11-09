@@ -28,6 +28,16 @@ const STUDENT_PREFIXES = [
   '/pronunciation',
   '/notifications',
   '/data-export',
+  // HSK 대비 사이트 통합(2026-11)
+  '/hsk-study',
+  '/hsk-practice',
+  '/hsk-dictionary',
+  '/hsk-progress',
+  '/idioms',
+  '/trends',
+  '/grammar',
+  '/friends',
+  // '/hsk-admin' 은 교수 계정 운영자도 열 수 있게 가드에서 뺐다(API 가 hsk_admins 로 막는다).
 ]
 
 const PROFESSOR_PREFIXES = ['/dashboard', '/classes', '/marketplace']

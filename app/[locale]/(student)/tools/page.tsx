@@ -1,10 +1,21 @@
-import { ScanText, Sparkles, Mic, Link2, Languages, FolderOpen, Download, Radio } from "lucide-react";
+import { ScanText, Sparkles, Mic, Link2, Languages, FolderOpen, Download, Radio, BookOpenText, Flame, Library, Search, CalendarDays, Users, NotebookPen } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { createServerClient } from "@/lib/supabase";
 import { HubGrid, type HubLink } from "@/components/student-ui";
 import ToolCard, { type Tool } from "./_components/ToolCard";
 
+// HSK 대비 사이트(hskpractice100)에서 옮긴 학습 코너
+const HSK_LINKS: HubLink[] = [
+  { href: "/idioms", icon: Library, title: "사자성어", desc: "2030 실전 100선", tone: "terra" },
+  { href: "/trends", icon: Flame, title: "신조어", desc: "요즘 중국어 표현", tone: "gold" },
+  { href: "/grammar", icon: BookOpenText, title: "문법 노트", desc: "문장성분 8편", tone: "jade" },
+  { href: "/hsk-dictionary", icon: Search, title: "단어 사전", desc: "HSK 5·6급 검색", tone: "blue" },
+  { href: "/hsk-progress", icon: CalendarDays, title: "학습 기록", desc: "월별 그래프·급수별", tone: "jade" },
+  { href: "/friends", icon: Users, title: "친구 비교", desc: "이번 주 학습 순위", tone: "gold" },
+];
+
 const MORE_TOOLS: HubLink[] = [
+  { href: "/quiz-mistakes", icon: NotebookPen, title: "오답 노트", desc: "틀린 퀴즈 다시 보기", tone: "terra" },
   { href: "/translate", icon: Languages, title: "번역 비교", desc: "여러 번역 엔진 대조", tone: "blue" },
   { href: "/portfolio", icon: FolderOpen, title: "포트폴리오", desc: "내 글 모아보기", tone: "blue" },
   { href: "/live", icon: Radio, title: "실시간 수업", desc: "진행 중인 수업 참여", tone: "terra" },
@@ -93,6 +104,8 @@ export default async function ToolsPage() {
       {tools.map((tool) => (
         <ToolCard key={tool.href} tool={tool} />
       ))}
+
+      <HubGrid title="HSK 학습" links={HSK_LINKS} />
 
       <HubGrid title="더 많은 도구" links={MORE_TOOLS} />
     </section>

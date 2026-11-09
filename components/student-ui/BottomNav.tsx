@@ -4,17 +4,20 @@ import { Link, usePathname } from "@/i18n/routing";
 import {
   Home,
   AlertCircle,
-  NotebookPen,
+  Layers,
+  PencilLine,
   Wrench,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 
-// 22개 상단 메뉴 → 하단 탭 (스펙 §3). 오답 노트를 자주 열람하도록 탭에 직접 노출.
+// 하단 탭 (스펙 §3) — HSK 대비 사이트 통합(2026-11)으로 단어(플래시카드)·문제(HSK 유형별) 탭 추가.
+// 오답 노트는 도구 허브와 문제 화면의 "틀린 문제 복습"으로 옮겼다.
 const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/learn", label: "학습", icon: Home },
+  { href: "/hsk-study", label: "단어", icon: Layers },
+  { href: "/hsk-practice", label: "문제", icon: PencilLine },
   { href: "/errors", label: "오류", icon: AlertCircle },
-  { href: "/quiz-mistakes", label: "오답", icon: NotebookPen },
   { href: "/tools", label: "도구", icon: Wrench },
   { href: "/growth", label: "성장", icon: TrendingUp },
 ];

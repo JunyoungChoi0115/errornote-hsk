@@ -1,4 +1,4 @@
-import { ArrowRight, BookA, BookOpen, Bookmark, Target, Sparkles, PenLine } from "lucide-react";
+import { ArrowRight, BookA, BookOpen, Bookmark, Target, Sparkles, PenLine, Layers, PencilLine, Library, Flame } from "lucide-react";
 import { HeroCard, HubGrid, LipButton, type HubLink } from "@/components/student-ui";
 import { loadLearnData } from "@/lib/student-dashboard";
 import { getCurrentUser } from "@/lib/auth";
@@ -15,6 +15,10 @@ import MiniGrid from "./_components/MiniGrid";
 // 셸(헤더/하단탭/max-420 중앙정렬)은 (student)/layout.tsx 가 담당.
 // 데이터는 lib/student-dashboard.ts(loadLearnData)에서 실연동.
 const STUDY_LINKS: HubLink[] = [
+  { href: "/hsk-study", icon: Layers, title: "단어 카드", desc: "HSK 5·6급 간격 반복", tone: "blue" },
+  { href: "/hsk-practice", icon: PencilLine, title: "HSK 문제", desc: "유형별·모의고사", tone: "blue" },
+  { href: "/idioms", icon: Library, title: "사자성어", desc: "2030 실전 100선", tone: "jade" },
+  { href: "/trends", icon: Flame, title: "신조어", desc: "요즘 중국어 표현", tone: "gold" },
   { href: "/vocabulary", icon: BookA, title: "단어장", desc: "저장한 단어 복습", tone: "blue" },
   { href: "/bookmarks", icon: Bookmark, title: "북마크", desc: "다시 볼 문장", tone: "blue" },
   { href: "/goals", icon: Target, title: "목표", desc: "학습 목표 관리", tone: "jade" },

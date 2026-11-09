@@ -1,0 +1,149 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { PageHead, LoadState, Seg } from "./ui";
+
+// 운영자 화면 — 전체 가입자 HSK 학습 현황 시트 + 피드백 모아보기 (hsk_admins 에 등록된 계정만).
+
+interface UserRow {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  created: string;
+  wordbook: number;
+  lastSync: string;
+  st: { introduced: number; mature: number; reps: number; activeDays: number; streak: number; today: number; last: string };
+}
+interface Fb {
+  id: string;
+  email: string | null;
+  rating: number;
+  pros: string;
+  cons: string;
+  suggestions: string;
+  created_at: string;
+}
+
+const COLS: [string, (r: UserRow) => string | number][] = [
+  ["이메일", (r) => r.email],
+  ["이름", (r) => r.name],
+  ["역할", (r) => (r.role === "professor" ? "교수" : "학생")],
+  ["가입일", (r) => r.created],
+  ["시작 단어", (r) => r.st.introduced],
+  ["장기기억", (r) => r.st.mature],
+  ["학습한 날", (r) => r.st.activeDays],
+  ["연속일", (r) => r.st.streak],
+  ["오늘", (r) => r.st.today],
+  ["누적 복습", (r) => r.st.reps],
+  ["단어장", (r) => r.wordbook],
+  ["최근 동기화", (r) => r.lastSync],
+];
+
+export default function AdminClient() {
+  const [tab, setTab] = useState<"users" | "feedback">("users");
+  const [users, setUsers] = useState<UserRow[] | null>(null);
+  const [fb, setFb] = useState<Fb[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/hsk-practice/admin", { cache: "no-store" })
+      .then(async (r) => {
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || "불러오지 못했어요");
+        setUsers(j.rows);
+      })
+      .catch((e: Error) => setErr(e.message));
+    fetch("/api/hsk-practice/feedback", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((j) => setFb(j.items));
+  }, []);
+
+  if (err) return <LoadState error={err} />;
+  if (!users || !fb) return <LoadState />;
+
+  const csv = () =>
+    [COLS.map((c) => c[0]), ...users.map((u) => COLS.map((c) => c[1](u)))]
+      .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+  const avg = fb.length ? (fb.reduce((a, x) => a + x.rating, 0) / fb.length).toFixed(1) : "-";
+
+  return (
+    <div className="space-y-4">
+      <PageHead eyebrow="管理 · 운영자" title="학습 현황 · 피드백" />
+      <Seg
+        label="보기"
+        options={[
+          { value: "users", label: `가입자 ${users.length}명` },
+          { value: "feedback", label: `피드백 ${fb.length}건` },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+      {tab === "users" ? (
+        <>
+          <button
+            type="button"
+            className="hsk-btn ghost w-full py-2.5 text-[14px]"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(csv());
+                setCopied(true);
+              } catch {
+                setCopied(false);
+              }
+            }}
+          >
+            {copied ? "복사했어요 — 스프레드시트에 붙여넣기" : "CSV로 복사"}
+          </button>
+          <div className="overflow-x-auto rounded-xl2 border border-hairline bg-surface">
+            <table className="w-full min-w-[900px] text-left text-[12.5px]">
+              <thead className="bg-surface-2 text-muted">
+                <tr>
+                  {COLS.map((c) => (
+                    <th key={c[0]} scope="col" className="whitespace-nowrap px-2.5 py-2 font-semibold">
+                      {c[0]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {users.map((u) => (
+                  <tr key={u.id} className="border-t border-hairline">
+                    {COLS.map((c) => (
+                      <td key={c[0]} className="whitespace-nowrap px-2.5 py-1.5 tabular-nums text-ink">
+                        {c[1](u)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="text-[13px] text-bodytx">
+            평균 별점 <b className="text-gold">★ {avg}</b>
+          </p>
+          <ul className="space-y-2">
+            {fb.map((f) => (
+              <li key={f.id} className="rounded-xl2 border border-hairline bg-surface p-3 text-[13px]">
+                <p className="flex flex-wrap gap-2 text-[12px] text-muted">
+                  <span className="text-gold">{"★".repeat(f.rating)}</span>
+                  <span>{f.email || "-"}</span>
+                  <span>{f.created_at.slice(0, 16).replace("T", " ")}</span>
+                </p>
+                {f.pros && <p className="mt-1 text-ink"><b>좋았던 점</b> {f.pros}</p>}
+                {f.cons && <p className="mt-1 text-ink"><b>아쉬운 점</b> {f.cons}</p>}
+                {f.suggestions && <p className="mt-1 text-ink"><b>바라는 기능</b> {f.suggestions}</p>}
+              </li>
+            ))}
+            {!fb.length && <li className="text-center text-sm text-bodytx">아직 피드백이 없어요.</li>}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}

@@ -175,3 +175,10 @@ The type file is handwritten until Docker Desktop is available; keep `types/data
 - 두 기능 모두 "입장하기" 시 기존 3분할 워크스페이스를 재사용(`?mode=hsk|hotword`), 오류카드→내 오류 파이프라인 그대로 사용
 - 今日热词는 기존 주간 카드뉴스(weekly_cardnews)와 **완전 별개** — 테이블·로직 분리(hotwords/hotword_feedback/hotword_impressions)
 - 신규 마이그레이션: `20260715000002_dashboard_features.sql`
+
+## HSK 연습 (옛 hskpractice100 통합, 2026-11)
+- 정리 문서: docs/hsk-integration.md (배포 절차·운영자 등록·기출 문항 옵션)
+- 디자인 토큰: app/hsk-theme.css(색 변수·다크·계절 배경) ← globals.css `@theme inline` 이 참조. 새 화면도 토큰(ivory/surface/ink/seal/jade/gold …)만 사용
+- 코드: lib/hsk-practice/*(순수 로직 + 클라이언트 훅), components/hsk-practice/*, app/api/hsk-practice/*
+- 데이터: public/hsk-practice-data/*.json — 바꾸면 lib/hsk-practice/data.ts 의 DATA_VERSION 올리기
+- 단어장은 vocabulary(/api/vocab), 연속일·XP 는 gamification_stats 와 공유. 진도는 hsk_progress.data(JSON)

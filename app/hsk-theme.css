@@ -352,3 +352,88 @@ html[data-season="winter"] {
   background: var(--seal);
   transition: width 0.3s ease;
 }
+
+/* ── HSK 연습 화면 공용 (문제 본문·강의 노트에 들어 있는 정적 마크업용) ── */
+.blank {
+  display: inline-block;
+  min-width: 2.6em;
+  border-bottom: 2px solid var(--seal);
+  color: transparent;
+  margin: 0 2px;
+  line-height: 1.1;
+}
+.hsk-tip {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin: 0 0 8px;
+}
+.hsk-pinyin {
+  font-family: "Spectral", serif;
+  font-style: italic;
+  color: var(--seal);
+}
+.hsk-tw {
+  color: var(--seal);
+  font-weight: 700;
+}
+.hsk-rich b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.hsk-rich .zh,
+.hsk-rich [lang="zh"] {
+  font-family: "Noto Sans SC", "IBM Plex Sans", sans-serif;
+}
+/* 문법 강의 노트 본문 */
+.hsk-article p {
+  margin: 0 0 12px;
+}
+.hsk-article .fa-term {
+  color: var(--seal);
+  font-weight: 600;
+}
+.hsk-article .fa-ex {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.hsk-article .fa-ex .z {
+  font-family: "Noto Sans SC", "IBM Plex Sans", sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+}
+.hsk-article .fa-ex .z b {
+  color: var(--seal);
+}
+.hsk-article .fa-ex .p {
+  font-family: "Spectral", serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.hsk-article .fa-ex .k {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.hsk-article .fa-note {
+  font-size: 13px;
+  color: var(--ink-2);
+  border-left: 3px solid var(--line-2);
+  padding-left: 10px;
+}
+/* 가로로 넘기는 카드(성어) / 세로 카드(신조어) 스냅 */
+.hsk-hsnap {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  gap: 12px;
+  scrollbar-width: none;
+}
+.hsk-hsnap::-webkit-scrollbar {
+  display: none;
+}
+.hsk-hsnap > * {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+}
