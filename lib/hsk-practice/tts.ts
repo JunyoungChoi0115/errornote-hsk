@@ -33,7 +33,7 @@ function pickVoice(gender: VoiceGender): { voice: SpeechSynthesisVoice | null; p
 }
 
 /** 기기 음성으로 중국어 읽기. gender 를 주면 남/여 음성을 고른다(없으면 높낮이로 흉내). */
-export function speak(text: string, gender: VoiceGender = 'female') {
+export function speak(text: string, gender: VoiceGender = 'female', rate = 0.82) {
   if (!ttsSupported()) return
   if (!inited) {
     inited = true
@@ -44,7 +44,7 @@ export function speak(text: string, gender: VoiceGender = 'female') {
     speechSynthesis.cancel()
     const u = new SpeechSynthesisUtterance(text)
     u.lang = 'zh-CN'
-    u.rate = 0.82
+    u.rate = rate
     const { voice, pitch } = pickVoice(gender)
     u.pitch = pitch
     if (voice) u.voice = voice

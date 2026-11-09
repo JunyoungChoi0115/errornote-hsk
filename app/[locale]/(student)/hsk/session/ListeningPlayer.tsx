@@ -106,7 +106,7 @@ export default function ListeningPlayer({
         setPlaying(false);
         return;
       }
-      browserSpeak(spokenOnly(speechText ?? audioScript));
+      browserSpeak(spokenOnly(speechText ?? audioScript), "female", 1.0);
       setPlaying(true);
       const poll = window.setInterval(() => {
         if (!window.speechSynthesis.speaking) {

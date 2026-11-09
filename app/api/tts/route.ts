@@ -30,7 +30,7 @@ const LISTEN_VOICE_SETTINGS = {
   similarity_boost: 0.8,
   style: 0,
   use_speaker_boost: true,
-  speed: 0.92,
+  speed: 1.0, // HSK 듣기 파일 정도의 보통 속도
 } as const
 /** 화자가 바뀔 때 넣는 쉼(초) — 대화가 숨 없이 붙어 들리지 않게 */
 const TURN_PAUSE_SEC = 0.45

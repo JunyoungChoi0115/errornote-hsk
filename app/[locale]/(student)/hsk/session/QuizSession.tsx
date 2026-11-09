@@ -24,13 +24,12 @@ const SECONDS_PER_ITEM: Record<QuizItem["kind"], number> = {
 };
 const WARN_SECONDS = 15;
 
-// 듣기 음성 텍스트 — 대화(대본)에 이어 질문·보기까지 읽어준다(실제 HSK 처럼). 화면에서 문제 텍스트를
-// 숨겨도 음성만으로 무엇을 묻는지·보기가 무엇인지 알 수 있게. (한글·라틴은 서버 TTS 가 걸러 중국어만 읽음)
+// 듣기 음성 텍스트 — 대화(대본)에 이어 질문까지 읽어준다. 보기(선택지)는 화면에 보이므로 읽지 않는다.
+// (한글·라틴은 서버 TTS 가 걸러 중국어만 읽음)
 function buildListeningSpeech(it: QuizItem): string {
   const parts: string[] = [];
   if (it.audioScript) parts.push(it.audioScript);
   if (it.question) parts.push(it.question);
-  if (it.options.length) parts.push(it.options.join("。"));
   return parts.join("\n");
 }
 

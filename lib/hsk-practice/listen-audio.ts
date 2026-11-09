@@ -25,7 +25,7 @@ function speakTurnsInBrowser(text: string) {
   turns.forEach((t, i) => {
     const u = new SpeechSynthesisUtterance(t)
     u.lang = 'zh-CN'
-    u.rate = 0.85
+    u.rate = 1.0
     // 남·여 대화는 높이로 구분(기기 음성 하나뿐일 때)
     if (/^\s*男/.test(text) ? i % 2 === 0 : i % 2 === 1) u.pitch = 0.75
     window.speechSynthesis.speak(u)
