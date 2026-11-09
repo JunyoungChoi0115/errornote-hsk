@@ -20,6 +20,7 @@ import QuizRunner from "./QuizRunner";
 import PrintSheet from "./PrintSheet";
 import ClassAssignments, { type ClassActive } from "./ClassAssignments";
 import QuestionPicker from "./QuestionPicker";
+import WorksheetSolver from "./WorksheetSolver";
 import { resolveItems } from "@/lib/hsk-practice/assignment";
 import { LoadState, Notice, PageHead, Seg } from "./ui";
 
@@ -49,6 +50,8 @@ export default function PracticeClient() {
   const [pickHow, setPickHow] = useState<"random" | "pick">("random");
   const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [sheet, setSheet] = useState<QuizItem[] | null>(null);
+  // 온라인 문제지(한 화면 풀이 → 채점 → 결과지 PDF·교수님께 제출)
+  const [solve, setSolve] = useState<QuizItem[] | null>(null);
   // 교수님 배포 세트를 푸는 중이면 그 화면만 보인다
   const [classActive, setClassActive] = useState<ClassActive | null>(null);
 
@@ -87,20 +90,36 @@ export default function PracticeClient() {
     });
     return order.flatMap((k) => groups.get(k)!);
   };
+  // 고른 조건으로 문항 뽑기 — 직접 고르기면 고른 문항, 아니면 유형·문항 수로 무작위
+  const drawItems = () => {
+    if (pickHow === "pick") return pickedIds.length ? groupByPassage(resolveItems(bank, pickedIds)) : [];
+    return groupByPassage(startMixedQuiz(bank, [...pdfPicks], level, Number(pdfCount)));
+  };
   const makeSheet = () => {
-    if (pickHow === "pick") {
-      if (!pickedIds.length) return;
-      setSheet(groupByPassage(resolveItems(bank, pickedIds)));
-      window.scrollTo(0, 0);
-      return;
-    }
-    const items = startMixedQuiz(bank, [...pdfPicks], level, Number(pdfCount));
+    const items = drawItems();
     if (!items.length) return;
-    setSheet(groupByPassage(items));
+    setSheet(items);
+    window.scrollTo(0, 0);
+  };
+  const startSolve = () => {
+    const items = drawItems();
+    if (!items.length) return;
+    setSolve(items);
     window.scrollTo(0, 0);
   };
 
   if (classActive) return <ClassAssignments bank={bank} active={classActive} onActive={setClassActive} />;
+
+  if (solve) {
+    const types = [...new Set(solve.map((it) => QLABEL_KO[it.mode] ?? it.mode))];
+    return (
+      <WorksheetSolver
+        items={solve}
+        title={`HSK 문제지 · ${types.slice(0, 3).join("·")}${types.length > 3 ? " 외" : ""}`}
+        onBack={() => setSolve(null)}
+      />
+    );
+  }
 
   if (sheet) {
     return (
@@ -217,10 +236,10 @@ export default function PracticeClient() {
       <section className="rounded-xl3 border border-hairline bg-surface p-4">
         <p className="flex items-center gap-2">
           <span aria-hidden>📄</span>
-          <b className="text-ink">문제 골라 PDF로 뽑기 · 바로 풀기</b>
+          <b className="text-ink">문제지 풀기 · 결과 PDF로 교수님께 제출</b>
         </p>
         <p className="mt-0.5 text-[12.5px] text-bodytx">
-          유형만 골라 무작위로 뽑거나, 문제은행에서 문항을 하나씩 골라요. PDF로 저장해 종이에 풀 수 있고(마지막 쪽에 정답·해설), 고른 문항은 여기서 바로 풀 수도 있어요. (듣기 유형은 제외)
+          유형을 골라 무작위로 뽑거나 문항을 직접 골라 한 화면에서 온라인으로 풀어요. 다 풀면 고른 답·정답·해설이 담긴 결과지가 나오고, PDF로 저장하거나 교수님께 제출할 수 있어요. 종이에 풀고 싶으면 빈 문제지 PDF도 받을 수 있어요. (듣기 유형은 제외)
         </p>
         <div className="mt-3">
           <Seg
@@ -236,19 +255,12 @@ export default function PracticeClient() {
         {pickHow === "pick" ? (
           <div className="mt-3">
             <QuestionPicker bank={bank} level={level} selected={pickedIds} onChange={setPickedIds} />
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" disabled={!pickedIds.length} onClick={makeSheet} className="hsk-btn py-3 text-[14px]">
-                PDF 문제지 ({pickedIds.length})
-              </button>
-              <button
-                type="button"
-                disabled={!pickedIds.length}
-                onClick={() => begin({ kind: "picked", ids: pickedIds })}
-                className="hsk-btn ghost py-3 text-[14px]"
-              >
-                바로 풀기 ({pickedIds.length})
-              </button>
-            </div>
+            <button type="button" disabled={!pickedIds.length} onClick={startSolve} className="hsk-btn mt-3 w-full py-3 text-[14px]">
+              {pickedIds.length ? `온라인으로 풀기 (${pickedIds.length}문항)` : "문항을 하나 이상 체크하세요"}
+            </button>
+            <button type="button" disabled={!pickedIds.length} onClick={makeSheet} className="hsk-btn ghost mt-2 w-full py-2.5 text-[13px]">
+              빈 문제지 PDF로 받기 (종이에 풀기)
+            </button>
           </div>
         ) : (
         <>
@@ -298,8 +310,11 @@ export default function PracticeClient() {
             onChange={setPdfCount}
           />
         </div>
-        <button type="button" disabled={!pdfPicks.size || pdfPool < 1} onClick={makeSheet} className="hsk-btn mt-3 w-full py-3 text-[14px]">
-          {pdfPicks.size ? `문제지 만들기 (${Math.min(Number(pdfCount), pdfPool)}문항)` : "유형을 하나 이상 고르세요"}
+        <button type="button" disabled={!pdfPicks.size || pdfPool < 1} onClick={startSolve} className="hsk-btn mt-3 w-full py-3 text-[14px]">
+          {pdfPicks.size ? `온라인으로 풀기 (${Math.min(Number(pdfCount), pdfPool)}문항)` : "유형을 하나 이상 고르세요"}
+        </button>
+        <button type="button" disabled={!pdfPicks.size || pdfPool < 1} onClick={makeSheet} className="hsk-btn ghost mt-2 w-full py-2.5 text-[13px]">
+          빈 문제지 PDF로 받기 (종이에 풀기)
         </button>
         {pdfPicks.size > 0 && pdfPool < Number(pdfCount) && (
           <p className="mt-1.5 text-[12px] text-muted">고른 유형에서 출제 가능한 문항이 {pdfPool}개라 {pdfPool}문항으로 만들어요.</p>
