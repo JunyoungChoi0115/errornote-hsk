@@ -79,12 +79,12 @@ export async function PATCH(req: Request) {
   if (g.fail) return g.fail
   const body = (await req.json().catch(() => ({}))) as { id?: unknown; status?: unknown }
   const id = typeof body.id === 'string' ? body.id : ''
-  const status = body.status === 'dormant' ? 'dormant' : body.status === 'active' ? 'active' : null
+  const status: 'active' | 'dormant' | null = body.status === 'dormant' ? 'dormant' : body.status === 'active' ? 'active' : null
   if (!id || !status) return NextResponse.json({ error: '잘못된 요청이에요' }, { status: 400 })
   const patch =
     status === 'active'
-      ? { status, dormant_at: null, exposure_until: new Date(Date.now() + EXPOSURE_DAYS * 86_400_000).toISOString().slice(0, 10) }
-      : { status, dormant_at: new Date().toISOString() }
+      ? { status: 'active' as const, dormant_at: null, exposure_until: new Date(Date.now() + EXPOSURE_DAYS * 86_400_000).toISOString().slice(0, 10) }
+      : { status: 'dormant' as const, dormant_at: new Date().toISOString() }
   const { error } = await createAdminClient().from('hotwords').update(patch).eq('id', id)
   if (error) return NextResponse.json({ error: '바꾸지 못했어요' }, { status: 500 })
   return NextResponse.json({ ok: true })
