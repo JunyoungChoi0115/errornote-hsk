@@ -7,6 +7,7 @@ import { createServerClient } from '@/lib/supabase'
 import { streamTutorConversation } from '@/lib/tutor-stream'
 import { TUTOR_TOOLS, runTutorTool, type TutorToolContext } from '@/lib/tutor-tools'
 import type { ChatRequest, ChatMessage } from '@/types'
+import { isAiConfigured } from '@/lib/ai-available'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -37,6 +38,13 @@ function errorResponse(message: string, status: number): Response {
 }
 
 export async function POST(req: Request) {
+  // 무료 모드(AI 키 없음): 채팅 대신 안내
+  if (!isAiConfigured()) {
+    return Response.json(
+      { error: 'AI 과외 채팅은 지금 꺼져 있어요(무료 모드). 오류 탭의 HSK 오답 다시 풀기, 문법 탭, 실전 HSK 개념 학습으로 공부해 보세요.' },
+      { status: 503 },
+    )
+  }
   let auth: AuthContext
   try {
     auth = await requireAuth()

@@ -170,6 +170,12 @@ export default function TutorChat({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
+      // 서버가 JSON 오류(예: 무료 모드라 AI 꺼짐)를 주면 그 문구를 그대로 보여 준다
+      if (!res.ok && (res.headers.get("content-type") ?? "").includes("application/json")) {
+        const j = (await res.json().catch(() => ({}))) as { error?: string };
+        setMessages((prev) => [...prev, { role: "assistant", content: j.error || t("errorFallback") }]);
+        return;
+      }
       const reader = res.body?.getReader();
       if (!reader) throw new Error("No response stream");
       const decoder = new TextDecoder();

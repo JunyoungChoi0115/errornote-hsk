@@ -6,6 +6,7 @@ import { getTodayHotword } from "@/lib/hotwords";
 import CardNewsRail from "./_components/CardNewsRail";
 import GoalCard from "./_components/GoalCard";
 import HotwordCard from "./_components/HotwordCard";
+import { isAiConfigured } from "@/lib/ai-available";
 import HskEntryCard from "./_components/HskEntryCard";
 import LearnEmptyState from "./_components/LearnEmptyState";
 import MiniGrid from "./_components/MiniGrid";
@@ -66,7 +67,7 @@ export default async function LearnHomePage() {
           {/* 좌측 — 실전 HSK · 今日热词 */}
           <div className="flex flex-col gap-5">
             <HskEntryCard chapterId={data.today.chapterId} />
-            <HotwordCard hotword={todayHotword} chapterId={data.today.chapterId} />
+            <HotwordCard hotword={todayHotword} chapterId={data.today.chapterId} aiOn={isAiConfigured()} />
           </div>
 
           {/* 우측(중앙) — 기존 대시보드 */}

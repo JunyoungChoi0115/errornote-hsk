@@ -82,9 +82,12 @@ const iconBtn =
 export default function HotwordCard({
   hotword,
   chapterId = 1,
+  aiOn = true,
 }: {
   hotword: Hotword | null;
   chapterId?: number | string;
+  /** AI 키가 없으면(무료 모드) 작문 워크스페이스 대신 무료 단어 연습으로 보낸다 */
+  aiOn?: boolean;
 }) {
   const router = useRouter();
 
@@ -367,6 +370,10 @@ export default function HotwordCard({
 
   function enter() {
     if (!word) return;
+    if (!aiOn && word.id) {
+      router.push(`/hotword-practice?id=${word.id}`);
+      return;
+    }
     if (word.id) {
       router.push(`/learn/${chapterId}?mode=hotword&hotwordId=${word.id}`);
       return;

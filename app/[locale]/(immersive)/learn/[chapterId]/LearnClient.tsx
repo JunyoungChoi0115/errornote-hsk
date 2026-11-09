@@ -141,7 +141,8 @@ export default function LearnClient({
           <ArrowLeft size={18} aria-hidden />
         </Link>
         <h1 className="text-sm font-bold text-ink">
-          {t("chapterLabel", { chapter: chapterId })}
+          {/* 0장 = 반 진도와 무관한 자유 작문(热词·HSK 입장 등) */}
+          {String(chapterId) === "0" ? "자유 작문" : t("chapterLabel", { chapter: chapterId })}
         </h1>
         {error && (
           <p role="alert" className="ml-auto truncate text-xs font-medium text-terra-dark">

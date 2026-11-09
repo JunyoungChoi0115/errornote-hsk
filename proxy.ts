@@ -30,6 +30,7 @@ const STUDENT_PREFIXES = [
   '/data-export',
   // HSK 대비 사이트 통합(2026-11)
   '/hsk-study',
+  '/hotword-practice',
   '/hsk-practice',
   '/hsk-dictionary',
   '/hsk-progress',
