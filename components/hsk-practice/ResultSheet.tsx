@@ -1,0 +1,165 @@
+"use client";
+
+import { Fragment, type ReactNode } from "react";
+import { Printer } from "lucide-react";
+import { QLABEL, QLABEL_KO } from "@/lib/hsk-practice/constants";
+import { escapeHtml, qhtmlFor } from "@/lib/hsk-practice/quiz";
+import type { QuizItem } from "@/lib/hsk-practice/types";
+
+// 풀이 결과지 — 학생이 실제로 고른 보기와 정답을 문항마다 표시하고, 유형별 정답률을 앞에 요약한다.
+// 학생(문제 탭에서 푼 뒤)·교수(받은 풀이·과제 제출 확인)가 함께 쓰고, 인쇄 → "PDF로 저장" 으로 내려받는다.
+// 인쇄 영역은 .hsk-print-root(글자색을 검정으로 고정)라서 정오 색은 인라인 style 로 준다.
+
+export interface ResultRow {
+  item: QuizItem;
+  chosen: string | null;
+}
+
+const RED = "#c0392b";
+const GREEN = "#1e8449";
+
+export function typeSummary(rows: ResultRow[]) {
+  const m = new Map<string, { n: number; ok: number }>();
+  rows.forEach((r) => {
+    const k = String(r.item.mode);
+    const cur = m.get(k) ?? { n: 0, ok: 0 };
+    cur.n++;
+    if (r.chosen !== null && r.chosen === r.item.o[r.item.a]) cur.ok++;
+    m.set(k, cur);
+  });
+  return [...m.entries()].map(([mode, v]) => ({ mode, ...v, pct: Math.round((v.ok / v.n) * 100) }));
+}
+
+export default function ResultSheet({
+  title,
+  meta,
+  rows,
+  onBack,
+  backLabel = "← 돌아가기",
+  actions,
+}: {
+  title: string;
+  /** 머리말 줄(이름·반·날짜 등) */
+  meta: string[];
+  rows: ResultRow[];
+  onBack: () => void;
+  backLabel?: string;
+  /** 인쇄 버튼 옆에 붙일 버튼(예: 교수님께 보내기) */
+  actions?: ReactNode;
+}) {
+  const score = rows.filter((r) => r.chosen !== null && r.chosen === r.item.o[r.item.a]).length;
+  const summary = typeSummary(rows);
+
+  return (
+    <div>
+      <div className="hsk-no-print mb-3 space-y-2">
+        <button type="button" onClick={onBack} className="rounded-lg border border-line2 bg-raise px-2.5 py-1 text-[12px] font-semibold text-bodytx hover:text-ink">
+          {backLabel}
+        </button>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <button type="button" onClick={() => window.print()} className="hsk-btn inline-flex w-full items-center justify-center gap-2">
+            <Printer size={17} aria-hidden /> PDF로 저장 · 인쇄
+          </button>
+          {actions}
+        </div>
+        <p className="text-[12px] leading-relaxed text-muted">
+          인쇄 창이 열리면 대상을 <b>PDF로 저장</b>으로 고르세요. ● 표시가 고른 답, ✓ 표시가 정답이에요.
+        </p>
+      </div>
+
+      <article className="hsk-print-root rounded-xl2 border border-hairline p-5 shadow-hsk">
+        <header className="border-b-2 border-[#111] pb-3">
+          <p className="text-[11px] tracking-[0.2em] text-[#555]">errornote · HSK 풀이 결과지</p>
+          <h1 className="mt-1 font-serif text-[21px] font-semibold">{title}</h1>
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12px]">
+            {meta.map((m) => (
+              <span key={m}>{m}</span>
+            ))}
+            <span>
+              점수 <b>{score}</b> / {rows.length}
+            </span>
+          </div>
+        </header>
+
+        <section className="hsk-print-avoid mt-3">
+          <p className="text-[12px] font-bold">유형별 정답률</p>
+          <table className="mt-1 w-full text-left text-[12px]">
+            <thead>
+              <tr className="border-b border-[#bbb]">
+                <th className="py-1 font-semibold">유형</th>
+                <th className="py-1 font-semibold">맞힘</th>
+                <th className="py-1 font-semibold">정답률</th>
+              </tr>
+            </thead>
+            <tbody>
+              {summary.map((s) => (
+                <tr key={s.mode} className="border-b border-[#eee]">
+                  <td className="py-1">{QLABEL_KO[s.mode] ?? QLABEL[s.mode] ?? s.mode}</td>
+                  <td className="py-1 tabular-nums">
+                    {s.ok}/{s.n}
+                  </td>
+                  <td className="py-1 font-semibold tabular-nums" style={{ color: s.pct < 60 ? RED : GREEN }}>
+                    {s.pct}%
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <ol className="mt-4 space-y-4">
+          {rows.map(({ item: it, chosen }, i) => {
+            const right = it.o[it.a];
+            const ok = chosen !== null && chosen === right;
+            const showPassage = it.passage && it.passage !== rows[i - 1]?.item.passage;
+            return (
+              <Fragment key={`${it.id}-${i}`}>
+                {showPassage && (
+                  <li className="hsk-print-avoid list-none rounded-md border border-[#bbb] p-3">
+                    <p className="mb-1 text-[11px] font-bold text-[#555]">[지문]</p>
+                    <div className="font-cn-sans text-[13.5px] leading-[1.85]" dangerouslySetInnerHTML={{ __html: it.passage! }} />
+                  </li>
+                )}
+                <li className="hsk-print-avoid list-none border-b border-[#eee] pb-3">
+                  <p className="text-[11px] font-semibold">
+                    {i + 1}. {QLABEL[it.mode] ?? ""}
+                    {it.lv ? ` · HSK ${it.lv}급` : ""}{" "}
+                    <b style={{ color: ok ? GREEN : RED }}>{chosen === null ? "· 무응답" : ok ? "· 정답 ✓" : "· 오답 ✗"}</b>
+                  </p>
+                  <div
+                    className="hsk-rich mt-0.5 font-cn-sans text-[14px] leading-[1.8]"
+                    dangerouslySetInnerHTML={{ __html: qhtmlFor(it, escapeHtml) }}
+                  />
+                  <ul className="mt-1.5 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                    {it.o.map((op, k) => {
+                      const isPick = chosen === op;
+                      const isRight = k === it.a;
+                      return (
+                        <li
+                          key={k}
+                          className="rounded px-1.5 py-0.5 font-cn-sans text-[13.5px]"
+                          style={
+                            isPick && !isRight
+                              ? { color: RED, fontWeight: 700, textDecoration: "line-through" }
+                              : isRight
+                                ? { color: GREEN, fontWeight: 700 }
+                                : undefined
+                          }
+                        >
+                          {"ABCD"[k]}. {op}
+                          {isPick && <span style={{ color: isRight ? GREEN : RED }}> ● 고른 답</span>}
+                          {isRight && <span style={{ color: GREEN }}> ✓ 정답</span>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {it.e && <p className="mt-1 text-[12px] leading-relaxed text-[#333]">해설: {it.e}</p>}
+                </li>
+              </Fragment>
+            );
+          })}
+        </ol>
+      </article>
+    </div>
+  );
+}

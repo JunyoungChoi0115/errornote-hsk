@@ -9,6 +9,8 @@ import { todayStr } from "@/lib/hsk-practice/progress";
 import { wordInfo, type WordSources } from "@/lib/hsk-practice/word-info";
 import type { HskProgress, QuizItem, QuizMode } from "@/lib/hsk-practice/types";
 import { Rich, SpeakButton } from "./ui";
+import ResultSheet from "./ResultSheet";
+import SendToProfessor from "./SendToProfessor";
 
 // 한 문항씩 푸는 화면 — HSK 대비 사이트 문제 탭의 qcard.
 // 답을 고르면 해설, 词语选择는 보기 뜻풀이(+단어장 담기), 듣기는 스크립트가 나온다.
@@ -43,6 +45,9 @@ export default function QuizRunner({ items, title, progress, update, words, word
   const [score, setScore] = useState(0);
   const [wrong, setWrong] = useState<QuizItem[]>([]);
   const [added, setAdded] = useState<Set<string>>(new Set());
+  // 문항별로 고른 보기(텍스트) — 결과지 PDF·교수님께 보내기에 쓴다
+  const [log, setLog] = useState<{ item: QuizItem; chosen: string | null }[]>([]);
+  const [showSheet, setShowSheet] = useState(false);
   const done = i >= items.length;
   const item = items[Math.min(i, items.length - 1)];
   const isWb = item.mode === "wbmean" || item.mode === "wbword" || item.mode === "wbfill";
@@ -59,6 +64,23 @@ export default function QuizRunner({ items, title, progress, update, words, word
 
   if (done) {
     const n = items.length;
+    // 단어장 퀴즈 문항은 문제은행에 없어 교수님께 보낼 수 없다
+    const bankLog = log.filter((r) => !String(r.item.mode).startsWith("wb"));
+    const sendAnswers = bankLog.map((r) => ({ id: r.item.id, chosen: r.chosen }));
+    const today = new Date();
+    const sheetTitle = `${title} (${today.getMonth() + 1}/${today.getDate()})`;
+    if (showSheet) {
+      return (
+        <ResultSheet
+          title={sheetTitle}
+          meta={[`날짜: ${today.toLocaleDateString("ko-KR")}`, `문항 수: ${log.length}`]}
+          rows={log}
+          onBack={() => setShowSheet(false)}
+          backLabel="← 결과로"
+          actions={<SendToProfessor title={sheetTitle} answers={sendAnswers} />}
+        />
+      );
+    }
     return (
       <div className="hsk-card p-5">
         <p className="hsk-eyebrow">결과</p>
@@ -86,7 +108,16 @@ export default function QuizRunner({ items, title, progress, update, words, word
         ) : (
           <p className="mt-3 text-sm text-bodytx">전부 맞혔어요. 훌륭합니다! 🎉</p>
         )}
-        <button type="button" className="hsk-btn mt-5 w-full" onClick={onExit}>
+        <div className="mt-5 grid gap-2 sm:grid-cols-2">
+          <button type="button" className="hsk-btn w-full" onClick={() => setShowSheet(true)}>
+            📄 풀이 결과지 (PDF)
+          </button>
+          <SendToProfessor title={sheetTitle} answers={sendAnswers} />
+        </div>
+        {bankLog.length < log.length && (
+          <p className="mt-1.5 text-[11.5px] text-muted">단어장 퀴즈 문항은 교수님께 보내는 풀이에서 빠져요.</p>
+        )}
+        <button type="button" className="hsk-btn ghost mt-2 w-full" onClick={onExit}>
           다른 유형 풀기
         </button>
         <button type="button" className="hsk-btn ghost mt-2 w-full" onClick={onRetry}>
@@ -99,6 +130,7 @@ export default function QuizRunner({ items, title, progress, update, words, word
   const answer = (k: number) => {
     if (picked !== null) return;
     setPicked(k);
+    setLog((l) => [...l, { item, chosen: item.o[k] ?? null }]);
     const ok = k === item.a;
     if (ok) setScore((s) => s + 1);
     else setWrong((w) => [...w, item]);

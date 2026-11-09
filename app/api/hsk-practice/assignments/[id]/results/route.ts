@@ -48,7 +48,7 @@ export async function GET(_req: Request, props: Ctx) {
     }),
   )
 
-  type SubRow = { student_id: string; score: number; total: number; submitted_at: string }
+  type SubRow = { student_id: string; score: number; total: number; submitted_at: string; answers: unknown }
   const subMap = new Map<string, SubRow>((subs ?? []).map((s) => [s.student_id, s as SubRow] as const))
   type Prof = { name: string | null; student_id: string | null } | null
   const students = (enrolls ?? [])
@@ -63,6 +63,8 @@ export async function GET(_req: Request, props: Ctx) {
         score: s?.score ?? null,
         total: s?.total ?? a.question_ids.length,
         submittedAt: s?.submitted_at ?? null,
+        // 교수가 학생이 고른 답을 결과지로 다시 볼 수 있게
+        answers: (s?.answers as Ans[] | undefined) ?? null,
       }
     })
     .sort((x, y) => (y.score ?? -1) - (x.score ?? -1))

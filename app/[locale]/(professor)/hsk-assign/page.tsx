@@ -1,6 +1,7 @@
 import { createServerClient } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth'
-import HskAssignClient, { type ProfClass } from '@/components/hsk-practice/HskAssignClient'
+import HskProfessorHub from '@/components/hsk-practice/HskProfessorHub'
+import type { ProfClass } from '@/components/hsk-practice/HskAssignClient'
 
 // 교수: HSK 문제 유형을 골라 반 학생들에게 배포하고 결과를 본다.
 export default async function HskAssignPage(props: { searchParams: Promise<{ class?: string }> }) {
@@ -19,7 +20,7 @@ export default async function HskAssignPage(props: { searchParams: Promise<{ cla
     .map((c) => ({ id: c.id, name: c.name, semester: c.semester }))
   return (
     <div className="p-4">
-      <HskAssignClient classes={classes} initialClassId={sp.class} />
+      <HskProfessorHub classes={classes} initialClassId={sp.class} />
     </div>
   )
 }

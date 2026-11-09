@@ -9,6 +9,7 @@ import type { QuizMode } from "@/lib/hsk-practice/types";
 import { Link } from "@/i18n/routing";
 import PrintSheet from "./PrintSheet";
 import QuestionPicker from "./QuestionPicker";
+import ResultSheet from "./ResultSheet";
 import { LoadState, Notice, PageHead, Rich, Seg } from "./ui";
 
 // 교수자: 반을 골라 HSK 문제 유형·급수·문항 수를 정해 학생들에게 배포하고, 결과를 본다.
@@ -34,7 +35,7 @@ interface SetRow {
 
 interface Results {
   summary: { enrolled: number; submitted: number; average: number | null; total: number };
-  students: { studentId: string; name: string; number: string | null; score: number | null; total: number; submittedAt: string | null }[];
+  students: { studentId: string; name: string; number: string | null; score: number | null; total: number; submittedAt: string | null; answers: { id: string; chosen: string | null }[] | null }[];
   questions: { id: string; correct: number; answered: number; picks: Record<string, number> }[];
 }
 
@@ -68,6 +69,8 @@ export default function HskAssignClient({ classes, initialClassId }: { classes: 
   // 보기 모드
   const [view, setView] = useState<{ kind: "results" | "pdf"; set: SetRow } | null>(null);
   const [results, setResults] = useState<Results | null>(null);
+  // 결과 화면에서 학생 1명의 풀이 결과지
+  const [sheetOf, setSheetOf] = useState<Results["students"][number] | null>(null);
 
   const load = useCallback(async () => {
     const r = await fetch("/api/hsk-practice/assignments", { cache: "no-store" });
@@ -101,6 +104,26 @@ export default function HskAssignClient({ classes, initialClassId }: { classes: 
         title={view.set.title}
         hideReshuffle
       />
+    );
+  }
+
+  if (view?.kind === "results" && sheetOf?.answers) {
+    const items = resolveItems(bank, view.set.question_ids);
+    const chosen = new Map(sheetOf.answers.map((a) => [a.id, a.chosen] as const));
+    return (
+      <div className="mx-auto max-w-3xl">
+        <ResultSheet
+          title={view.set.title}
+          meta={[
+            `학생: ${sheetOf.name}${sheetOf.number ? ` (${sheetOf.number})` : ""}`,
+            `반: ${view.set.classes?.name ?? ""}`,
+            `제출: ${fmt(sheetOf.submittedAt)}`,
+          ]}
+          rows={items.map((item) => ({ item, chosen: chosen.get(item.id) ?? null }))}
+          onBack={() => setSheetOf(null)}
+          backLabel="← 결과로"
+        />
+      </div>
     );
   }
 
@@ -148,6 +171,7 @@ export default function HskAssignClient({ classes, initialClassId }: { classes: 
                       <th scope="col" className="py-1.5 font-semibold">학번</th>
                       <th scope="col" className="py-1.5 font-semibold">점수</th>
                       <th scope="col" className="py-1.5 font-semibold">제출 시각</th>
+                      <th scope="col" className="py-1.5 font-semibold">풀이</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -159,11 +183,20 @@ export default function HskAssignClient({ classes, initialClassId }: { classes: 
                           {s.score === null ? <span className="text-muted">미제출</span> : <b className="text-ink">{s.score}/{s.total}</b>}
                         </td>
                         <td className="py-1.5 text-bodytx">{fmt(s.submittedAt)}</td>
+                        <td className="py-1.5">
+                          {s.answers ? (
+                            <button type="button" onClick={() => setSheetOf(s)} className="hsk-chip">
+                              결과지
+                            </button>
+                          ) : (
+                            <span className="text-muted">-</span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                     {!results.students.length && (
                       <tr>
-                        <td colSpan={4} className="py-3 text-center text-bodytx">
+                        <td colSpan={5} className="py-3 text-center text-bodytx">
                           아직 이 반에 등록한 학생이 없어요. 반 초대코드를 학생들에게 알려 주세요.
                         </td>
                       </tr>
@@ -248,6 +281,7 @@ export default function HskAssignClient({ classes, initialClassId }: { classes: 
   };
 
   const openResults = async (set: SetRow) => {
+    setSheetOf(null);
     setView({ kind: "results", set });
     setResults(null);
     const r = await fetch(`/api/hsk-practice/assignments/${set.id}/results`, { cache: "no-store" });
