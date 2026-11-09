@@ -12,7 +12,8 @@ export const ASSIGNABLE_MODES: QuizMode[] = [
 
 export type AssignLevel = 'all' | '4' | '5' | '6'
 
-function allowed(q: Question) {
+/** 출제 허용 문항(기출 포함 여부 설정 반영) */
+export function isAllowedQuestion(q: Question) {
   return INCLUDE_EXAM_ITEMS || (q.kind !== 'exam' && q.kind !== 'unmarked')
 }
 
@@ -26,14 +27,14 @@ export function indexBank(bank: QuestionBank): Map<string, { q: Question; mode: 
 export function poolSize(bank: QuestionBank, modes: QuizMode[], level: AssignLevel): number {
   return modes
     .filter((m) => ASSIGNABLE_MODES.includes(m))
-    .reduce((s, m) => s + (bank[m] || []).filter((q) => allowed(q) && (level === 'all' || q.lv === Number(level))).length, 0)
+    .reduce((s, m) => s + (bank[m] || []).filter((q) => isAllowedQuestion(q) && (level === 'all' || q.lv === Number(level))).length, 0)
 }
 
 /** 고른 유형·급수에서 count 개를 무작위로 뽑고, 같은 지문 문항은 붙여 둔다 */
 export function pickQuestionIds(bank: QuestionBank, modes: QuizMode[], level: AssignLevel, count: number): string[] {
   const pool = modes
     .filter((m) => ASSIGNABLE_MODES.includes(m))
-    .flatMap((m) => (bank[m] || []).filter((q) => allowed(q) && (level === 'all' || q.lv === Number(level))))
+    .flatMap((m) => (bank[m] || []).filter((q) => isAllowedQuestion(q) && (level === 'all' || q.lv === Number(level))))
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[pool[i], pool[j]] = [pool[j], pool[i]]
@@ -50,6 +51,37 @@ export function pickQuestionIds(bank: QuestionBank, modes: QuizMode[], level: As
     groups.get(key)!.push(q)
   })
   return order.flatMap((k) => groups.get(k)!.map((q) => q.id))
+}
+
+/** 직접 고른 ID 검증 — 배포 가능한 유형·허용 문항만 남기고(중복 제거) 같은 지문 문항은 붙여 둔다 */
+export function validateIds(bank: QuestionBank, ids: unknown[], max = 50): string[] {
+  const idx = indexBank(bank)
+  const seen = new Set<string>()
+  const ok: Question[] = []
+  ids.forEach((raw) => {
+    if (typeof raw !== 'string' || seen.has(raw)) return
+    const hit = idx.get(raw)
+    if (!hit || !ASSIGNABLE_MODES.includes(hit.mode) || !isAllowedQuestion(hit.q)) return
+    seen.add(raw)
+    ok.push(hit.q)
+  })
+  const order: string[] = []
+  const groups = new Map<string, Question[]>()
+  ok.slice(0, max).forEach((q) => {
+    const key = q.passage ? `p:${q.passage}` : `q:${q.id}`
+    if (!groups.has(key)) {
+      groups.set(key, [])
+      order.push(key)
+    }
+    groups.get(key)!.push(q)
+  })
+  return order.flatMap((k) => groups.get(k)!.map((q) => q.id))
+}
+
+/** 고른 ID 들의 유형 목록 */
+export function modesOf(bank: QuestionBank, ids: string[]): QuizMode[] {
+  const idx = indexBank(bank)
+  return [...new Set(ids.map((id) => idx.get(id)?.mode).filter((m): m is QuizMode => !!m))]
 }
 
 /** 저장된 ID 로 화면에 쓸 문항을 다시 만든다(보기 순서 고정) */

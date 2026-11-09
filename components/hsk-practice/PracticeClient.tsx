@@ -19,12 +19,14 @@ import type { QuizItem, QuizMode } from "@/lib/hsk-practice/types";
 import QuizRunner from "./QuizRunner";
 import PrintSheet from "./PrintSheet";
 import ClassAssignments, { type ClassActive } from "./ClassAssignments";
+import QuestionPicker from "./QuestionPicker";
+import { resolveItems } from "@/lib/hsk-practice/assignment";
 import { LoadState, Notice, PageHead, Seg } from "./ui";
 
 // 문제 풀이 — HSK 대비 사이트의 "문제" 탭.
 // 유형별 문제 은행 · 실전 모의고사 · 유형 골라 풀기 · 틀린 문제 복습 · 단어장 퀴즈.
 
-type Run = { kind: "mode"; mode: QuizMode } | { kind: "mock"; n: number } | { kind: "custom"; n: number } | { kind: "review" } | { kind: "wb" };
+type Run = { kind: "picked"; ids: string[] } | { kind: "mode"; mode: QuizMode } | { kind: "mock"; n: number } | { kind: "custom"; n: number } | { kind: "review" } | { kind: "wb" };
 
 const LEVELS: { value: LevelFilter; label: string }[] = [
   { value: "all", label: "전체" },
@@ -43,6 +45,9 @@ export default function PracticeClient() {
   // PDF 문제지: 고른 유형·문항 수
   const [pdfPicks, setPdfPicks] = useState<Set<QuizMode>>(new Set());
   const [pdfCount, setPdfCount] = useState("10");
+  // 문항 직접 고르기(→ PDF 또는 바로 풀기)
+  const [pickHow, setPickHow] = useState<"random" | "pick">("random");
+  const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [sheet, setSheet] = useState<QuizItem[] | null>(null);
   // 교수님 배포 세트를 푸는 중이면 그 화면만 보인다
   const [classActive, setClassActive] = useState<ClassActive | null>(null);
@@ -57,7 +62,8 @@ export default function PracticeClient() {
 
   const begin = (r: Run) => {
     let items: QuizItem[] = [];
-    if (r.kind === "mode") items = startModeQuiz(bank, progress, r.mode, level);
+    if (r.kind === "picked") items = resolveItems(bank, r.ids);
+    else if (r.kind === "mode") items = startModeQuiz(bank, progress, r.mode, level);
     else if (r.kind === "mock") items = startMockQuiz(bank, level, r.n);
     else if (r.kind === "custom") items = startMixedQuiz(bank, [...picks], level, r.n);
     else if (r.kind === "review") items = startReviewQuiz(progress);
@@ -82,6 +88,12 @@ export default function PracticeClient() {
     return order.flatMap((k) => groups.get(k)!);
   };
   const makeSheet = () => {
+    if (pickHow === "pick") {
+      if (!pickedIds.length) return;
+      setSheet(groupByPassage(resolveItems(bank, pickedIds)));
+      window.scrollTo(0, 0);
+      return;
+    }
     const items = startMixedQuiz(bank, [...pdfPicks], level, Number(pdfCount));
     if (!items.length) return;
     setSheet(groupByPassage(items));
@@ -95,16 +107,17 @@ export default function PracticeClient() {
       <PrintSheet
         items={sheet}
         levelLabel={LEVELS.find((l) => l.value === level)?.label ?? "전체"}
-        typeLabels={[...pdfPicks].map((m) => QLABEL_KO[m])}
+        typeLabels={[...new Set(sheet.map((it) => QLABEL_KO[it.mode] ?? it.mode))]}
         onBack={() => setSheet(null)}
         onReshuffle={makeSheet}
+        hideReshuffle={pickHow === "pick"}
       />
     );
   }
 
   if (run) {
     const title =
-      run.run.kind === "mock" ? "실전 모의고사" : run.run.kind === "review" ? "틀린 문제 복습" : run.run.kind === "wb" ? "단어장 퀴즈" : "연습";
+      run.run.kind === "picked" ? "고른 문항 풀기" : run.run.kind === "mock" ? "실전 모의고사" : run.run.kind === "review" ? "틀린 문제 복습" : run.run.kind === "wb" ? "단어장 퀴즈" : "연습";
     return (
       <QuizRunner
         key={run.key}
@@ -204,11 +217,41 @@ export default function PracticeClient() {
       <section className="rounded-xl3 border border-hairline bg-surface p-4">
         <p className="flex items-center gap-2">
           <span aria-hidden>📄</span>
-          <b className="text-ink">PDF 문제지 만들기</b>
+          <b className="text-ink">문제 골라 PDF로 뽑기 · 바로 풀기</b>
         </p>
         <p className="mt-0.5 text-[12.5px] text-bodytx">
-          유형을 고르면 문항을 뽑아 시험지로 만들어요. PDF로 저장해 종이에 풀 수 있고, 마지막 쪽에 정답·해설이 있어요. (듣기 유형은 제외)
+          유형만 골라 무작위로 뽑거나, 문제은행에서 문항을 하나씩 골라요. PDF로 저장해 종이에 풀 수 있고(마지막 쪽에 정답·해설), 고른 문항은 여기서 바로 풀 수도 있어요. (듣기 유형은 제외)
         </p>
+        <div className="mt-3">
+          <Seg
+            label="뽑는 방식"
+            options={[
+              { value: "random", label: "유형 골라 무작위" },
+              { value: "pick", label: "문항 직접 고르기" },
+            ]}
+            value={pickHow}
+            onChange={setPickHow}
+          />
+        </div>
+        {pickHow === "pick" ? (
+          <div className="mt-3">
+            <QuestionPicker bank={bank} level={level} selected={pickedIds} onChange={setPickedIds} />
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" disabled={!pickedIds.length} onClick={makeSheet} className="hsk-btn py-3 text-[14px]">
+                PDF 문제지 ({pickedIds.length})
+              </button>
+              <button
+                type="button"
+                disabled={!pickedIds.length}
+                onClick={() => begin({ kind: "picked", ids: pickedIds })}
+                className="hsk-btn ghost py-3 text-[14px]"
+              >
+                바로 풀기 ({pickedIds.length})
+              </button>
+            </div>
+          </div>
+        ) : (
+        <>
         <div className="mt-3 space-y-3">
           {MODE_GROUPS.map((g) => (
             <div key={g.label}>
@@ -260,6 +303,8 @@ export default function PracticeClient() {
         </button>
         {pdfPicks.size > 0 && pdfPool < Number(pdfCount) && (
           <p className="mt-1.5 text-[12px] text-muted">고른 유형에서 출제 가능한 문항이 {pdfPool}개라 {pdfPool}문항으로 만들어요.</p>
+        )}
+        </>
         )}
       </section>
 

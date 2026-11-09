@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { createServerClient } from '@/lib/supabase'
 import { SERVER_BANK } from '@/lib/hsk-practice/bank-server'
-import { ASSIGNABLE_MODES, pickQuestionIds, type AssignLevel } from '@/lib/hsk-practice/assignment'
+import { ASSIGNABLE_MODES, modesOf, pickQuestionIds, validateIds, type AssignLevel } from '@/lib/hsk-practice/assignment'
 import type { QuizMode } from '@/lib/hsk-practice/types'
 
 export const runtime = 'nodejs'
@@ -57,7 +57,10 @@ export async function GET() {
   })
 }
 
-/** 교수: 반에 HSK 문제 세트 배포. body: { classId, title, modes[], level, count, dueDate? } */
+/**
+ * 교수: 반에 HSK 문제 세트 배포.
+ * body: { classId, title, level, dueDate?, 그리고 (무작위) modes[] + count  또는 (직접 고르기) questionIds[] }
+ */
 export async function POST(req: Request) {
   let auth
   try {
@@ -65,7 +68,7 @@ export async function POST(req: Request) {
   } catch (err) {
     return authFail(err)
   }
-  let body: { classId?: unknown; title?: unknown; modes?: unknown; level?: unknown; count?: unknown; dueDate?: unknown }
+  let body: { classId?: unknown; title?: unknown; modes?: unknown; level?: unknown; count?: unknown; dueDate?: unknown; questionIds?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -83,7 +86,9 @@ export async function POST(req: Request) {
 
   if (!classId) return NextResponse.json({ error: '반을 골라 주세요.' }, { status: 400 })
   if (!title) return NextResponse.json({ error: '제목을 입력해 주세요.' }, { status: 400 })
-  if (!modes.length) return NextResponse.json({ error: '유형을 하나 이상 골라 주세요.' }, { status: 400 })
+  const picked = Array.isArray(body.questionIds) ? validateIds(SERVER_BANK, body.questionIds) : null
+  if (picked !== null && !picked.length) return NextResponse.json({ error: '문항을 하나 이상 골라 주세요.' }, { status: 400 })
+  if (picked === null && !modes.length) return NextResponse.json({ error: '유형을 하나 이상 골라 주세요.' }, { status: 400 })
   if (due && Number.isNaN(due.getTime())) return NextResponse.json({ error: '마감일 형식이 올바르지 않아요.' }, { status: 400 })
 
   const supabase = createServerClient()
@@ -95,7 +100,8 @@ export async function POST(req: Request) {
     .maybeSingle()
   if (!cls) return NextResponse.json({ error: '내 반이 아니에요.' }, { status: 403 })
 
-  const questionIds = pickQuestionIds(SERVER_BANK, modes, level, count)
+  const questionIds = picked ?? pickQuestionIds(SERVER_BANK, modes, level, count)
+  const setModes = picked ? modesOf(SERVER_BANK, picked) : modes
   if (!questionIds.length) return NextResponse.json({ error: '고른 조건에 맞는 문항이 없어요.' }, { status: 400 })
 
   const { data, error } = await supabase
@@ -104,7 +110,7 @@ export async function POST(req: Request) {
       class_id: classId,
       professor_id: auth.userId,
       title,
-      modes,
+      modes: setModes,
       level,
       question_ids: questionIds,
       due_date: due ? due.toISOString() : null,

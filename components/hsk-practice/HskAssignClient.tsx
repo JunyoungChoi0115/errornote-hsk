@@ -8,6 +8,7 @@ import { escapeHtml, qhtmlFor } from "@/lib/hsk-practice/quiz";
 import type { QuizMode } from "@/lib/hsk-practice/types";
 import { Link } from "@/i18n/routing";
 import PrintSheet from "./PrintSheet";
+import QuestionPicker from "./QuestionPicker";
 import { LoadState, Notice, PageHead, Rich, Seg } from "./ui";
 
 // 교수자: 반을 골라 HSK 문제 유형·급수·문항 수를 정해 학생들에게 배포하고, 결과를 본다.
@@ -60,6 +61,9 @@ export default function HskAssignClient({ classes, initialClassId }: { classes: 
   const [modes, setModes] = useState<Set<QuizMode>>(new Set());
   const [count, setCount] = useState("10");
   const [due, setDue] = useState("");
+  // 출제 방식: 유형만 고르면 무작위 / 문제은행에서 직접 고르기
+  const [how, setHow] = useState<"random" | "pick">("random");
+  const [pickedIds, setPickedIds] = useState<string[]>([]);
 
   // 보기 모드
   const [view, setView] = useState<{ kind: "results" | "pdf"; set: SetRow } | null>(null);
@@ -224,7 +228,7 @@ export default function HskAssignClient({ classes, initialClassId }: { classes: 
         body: JSON.stringify({
           classId,
           title,
-          modes: [...modes],
+          ...(how === "pick" ? { questionIds: pickedIds } : { modes: [...modes] }),
           level,
           count: Number(count),
           dueDate: due ? new Date(due).toISOString() : null,
@@ -234,6 +238,7 @@ export default function HskAssignClient({ classes, initialClassId }: { classes: 
       if (!r.ok) throw new Error(j.error || "배포하지 못했어요.");
       setMsg({ ok: true, text: `${j.count}문항을 배포했어요. 학생들의 '과제' 탭과 '문제' 화면 맨 위에 나타나요.` });
       setModes(new Set());
+      setPickedIds([]);
       void load();
     } catch (err) {
       setMsg({ ok: false, text: (err as Error).message });
@@ -301,50 +306,75 @@ export default function HskAssignClient({ classes, initialClassId }: { classes: 
             <Seg label="급수" options={LEVELS} value={level} onChange={setLevel} />
           </div>
 
-          <div className="space-y-3">
-            <p className="text-[12px] font-semibold text-muted">문제 유형 (여러 개 선택 가능 · 듣기 제외)</p>
-            {MODE_GROUPS.map((g) => (
-              <div key={g.label}>
-                <p className="mb-1.5 text-[11.5px] font-bold text-muted">{g.label}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {g.modes
-                    .filter((m) => ASSIGNABLE_MODES.includes(m.mode))
-                    .map((m) => {
-                      const on = modes.has(m.mode);
-                      const n = poolSize(bank, [m.mode], level);
-                      return (
-                        <button
-                          key={m.mode}
-                          type="button"
-                          aria-pressed={on}
-                          disabled={!n}
-                          onClick={() =>
-                            setModes((s) => {
-                              const next = new Set(s);
-                              if (next.has(m.mode)) next.delete(m.mode);
-                              else next.add(m.mode);
-                              return next;
-                            })
-                          }
-                          className="hsk-chip disabled:opacity-40"
-                        >
-                          <span lang="zh" className="mr-1 font-cn-sans">
-                            {m.k}
-                          </span>
-                          {QLABEL_KO[m.mode]} <span className="opacity-60">{n}</span>
-                        </button>
-                      );
-                    })}
-                </div>
-              </div>
-            ))}
+          <div>
+            <p className="mb-1.5 text-[12px] font-semibold text-muted">출제 방식</p>
+            <Seg
+              label="출제 방식"
+              options={[
+                { value: "random", label: "유형만 고르고 무작위" },
+                { value: "pick", label: "문항 직접 고르기" },
+              ]}
+              value={how}
+              onChange={setHow}
+            />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          {how === "pick" ? (
             <div>
-              <p className="mb-1.5 text-[12px] font-semibold text-muted">문항 수</p>
-              <Seg label="문항 수" options={["10", "20", "30"].map((v) => ({ value: v, label: `${v}문항` }))} value={count} onChange={setCount} />
+              <p className="mb-1.5 text-[12px] text-muted">학생 '문제' 탭과 같은 문제은행이에요. 유형을 눌러 목록을 보고 낼 문항을 체크하세요. (듣기 제외)</p>
+              <QuestionPicker bank={bank} level={level} selected={pickedIds} onChange={setPickedIds} />
             </div>
+          ) : (
+          <div className="space-y-3">
+              <p className="text-[12px] font-semibold text-muted">문제 유형 (여러 개 선택 가능 · 듣기 제외)</p>
+              {MODE_GROUPS.map((g) => (
+                <div key={g.label}>
+                  <p className="mb-1.5 text-[11.5px] font-bold text-muted">{g.label}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {g.modes
+                      .filter((m) => ASSIGNABLE_MODES.includes(m.mode))
+                      .map((m) => {
+                        const on = modes.has(m.mode);
+                        const n = poolSize(bank, [m.mode], level);
+                        return (
+                          <button
+                            key={m.mode}
+                            type="button"
+                            aria-pressed={on}
+                            disabled={!n}
+                            onClick={() =>
+                              setModes((s) => {
+                                const next = new Set(s);
+                                if (next.has(m.mode)) next.delete(m.mode);
+                                else next.add(m.mode);
+                                return next;
+                              })
+                            }
+                            className="hsk-chip disabled:opacity-40"
+                          >
+                            <span lang="zh" className="mr-1 font-cn-sans">
+                              {m.k}
+                            </span>
+                            {QLABEL_KO[m.mode]} <span className="opacity-60">{n}</span>
+                          </button>
+                        );
+                      })}
+                  </div>
+                </div>
+              ))}
+            </div>
+  
+          )}
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {how === "random" ? (
+              <div>
+                <p className="mb-1.5 text-[12px] font-semibold text-muted">문항 수</p>
+                <Seg label="문항 수" options={["10", "20", "30"].map((v) => ({ value: v, label: `${v}문항` }))} value={count} onChange={setCount} />
+              </div>
+            ) : (
+              <div />
+            )}
             <div>
               <label htmlFor="as-due" className="mb-1.5 block text-[12px] font-semibold text-muted">
                 마감(선택)
@@ -353,10 +383,16 @@ export default function HskAssignClient({ classes, initialClassId }: { classes: 
             </div>
           </div>
 
-          <button type="submit" disabled={busy || !modes.size || !classId || pool < 1} className="hsk-btn w-full">
-            {busy ? "배포하는 중…" : modes.size ? `학생들에게 배포 (${Math.min(Number(count), pool)}문항)` : "유형을 하나 이상 고르세요"}
-          </button>
-          {modes.size > 0 && pool < Number(count) && (
+          {how === "pick" ? (
+            <button type="submit" disabled={busy || !pickedIds.length || !classId} className="hsk-btn w-full">
+              {busy ? "배포하는 중…" : pickedIds.length ? `고른 ${pickedIds.length}문항 배포` : "문항을 하나 이상 체크하세요"}
+            </button>
+          ) : (
+            <button type="submit" disabled={busy || !modes.size || !classId || pool < 1} className="hsk-btn w-full">
+              {busy ? "배포하는 중…" : modes.size ? `학생들에게 배포 (${Math.min(Number(count), pool)}문항)` : "유형을 하나 이상 고르세요"}
+            </button>
+          )}
+          {how === "random" && modes.size > 0 && pool < Number(count) && (
             <p className="text-[12px] text-muted">고른 조건의 문항이 {pool}개라 {pool}문항으로 배포돼요.</p>
           )}
         </form>
