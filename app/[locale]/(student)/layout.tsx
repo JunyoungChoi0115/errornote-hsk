@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import StudentSoundShell from "@/components/gamification/StudentSoundShell";
 import StudentShellWidth from "@/components/student/StudentShellWidth";
 import ProfileMenu from "@/components/student-ui/ProfileMenu";
+import SelectionWordbook from "@/components/hsk-practice/SelectionWordbook";
 import Companion from "@/components/gamification/Companion";
 import { companionStage, companionEmoji } from "@/lib/companion";
 import { BottomNav, StatChip } from "@/components/student-ui";
@@ -101,6 +102,8 @@ export default async function StudentLayout({
           <main className="flex-1 px-4 pb-[90px] pt-4">{children}</main>
 
           <BottomNav />
+          {/* 어디서든 중국어를 드래그하면 뜻·병음 팝업 + 내 단어장에 담기 */}
+          <SelectionWordbook />
         </StudentShellWidth>
       </div>
     </StudentSoundShell>

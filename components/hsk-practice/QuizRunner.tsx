@@ -300,7 +300,12 @@ export default function QuizRunner({ items, title, progress, update, words, word
                 })}
               </div>
             )}
-            {!isWb && <WordPicker words={words} wordbook={wordbook} />}
+            {!isWb && (
+              // 담기 팝업은 사이트 공통(SelectionWordbook)이 띄운다 — 여기선 안내만
+              <p className="text-[12px] text-muted">
+                📝 지문·보기에서 단어를 <b>드래그</b>(모바일은 길게 눌러 선택)하면 내 단어장에 담을 수 있어요.
+              </p>
+            )}
           </div>
         )}
 
@@ -325,59 +330,3 @@ export default function QuizRunner({ items, title, progress, update, words, word
   );
 }
 
-/** 지문·보기에서 단어를 드래그(모바일은 길게 눌러 선택)해 단어장에 담기 */
-function WordPicker({ words, wordbook }: Pick<Props, "words" | "wordbook">) {
-  const [sel, setSel] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    const onSel = () => {
-      const s = window.getSelection();
-      let txt = s?.toString() ?? "";
-      txt = txt.replace(/[\s0-9A-Za-z，。、；：？！“”‘’（）()《》〈〉…—·.,!?"']/g, "").trim();
-      if (txt && txt.length <= 10 && /^[㐀-鿿]+$/.test(txt)) {
-        setSel(txt);
-        setSaved(false);
-      }
-    };
-    document.addEventListener("selectionchange", onSel);
-    return () => document.removeEventListener("selectionchange", onSel);
-  }, []);
-
-  if (!sel) {
-    return (
-      <p className="text-[12px] text-muted">
-        📝 지문·보기에서 단어를 <b>드래그</b>(모바일은 길게 눌러 선택)하면 단어장에 담을 수 있어요.
-      </p>
-    );
-  }
-  const w = wordInfo(words, sel);
-  const has = wordbook.has(sel) || saved;
-  return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line2 bg-surface-2 px-3 py-2 text-[13px]">
-      <span className="text-muted">담기</span>
-      <b lang="zh" className="font-cn-sans text-ink">
-        {sel}
-      </b>
-      {w.p && <span className="hsk-pinyin">{w.p}</span>}
-      <span className="min-w-0 flex-1 text-bodytx">{w.k || "뜻 정보 없음"}</span>
-      <button
-        type="button"
-        disabled={has}
-        onClick={async () => {
-          if (await wordbook.add({ h: sel, p: w.p, k: w.k })) {
-            setSaved(true);
-            try {
-              window.getSelection()?.removeAllRanges();
-            } catch {
-              /* noop */
-            }
-          }
-        }}
-        className="rounded-lg bg-seal px-2.5 py-1 text-[12px] font-semibold text-seal-ink disabled:opacity-50"
-      >
-        {has ? "담김" : "+ 단어장"}
-      </button>
-    </div>
-  );
-}
