@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { getTranslations } from 'next-intl/server'
 import { createServerClient } from '@/lib/supabase'
 import Card from '@/components/ui/Card'
+import DeleteClassButton from '@/components/professor/DeleteClassButton'
 import { FOSSILIZATION_THRESHOLD } from '@/lib/fossilization'
 import type { FossilizationAlert, ReportMetrics } from '@/types/professor-reports'
 
@@ -312,6 +313,11 @@ export default async function DashboardPage() {
                       {c.invite_code}
                     </span>
                   </div>
+                  {!c.invite_code.startsWith('SELF-') && (
+                    <div className="mt-2 flex justify-end border-t border-hairline pt-2">
+                      <DeleteClassButton classId={c.id} name={c.name} studentCount={studentCount} />
+                    </div>
+                  )}
                 </Card>
               )
             })}
