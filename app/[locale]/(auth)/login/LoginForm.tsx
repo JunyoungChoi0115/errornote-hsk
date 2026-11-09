@@ -11,6 +11,10 @@ interface Props {
 // 로그인 — 이메일+비밀번호(HSK 대비 사이트 통합으로 추가) 또는 Google.
 // 이메일 가입 확인 메일의 링크도 /api/auth/callback 으로 돌아와 세션을 만든다(프로필 보장 포함).
 
+// Google 로그인은 Supabase 에 Google 공급자를 연결한 뒤 NEXT_PUBLIC_GOOGLE_LOGIN=1 로 켠다.
+// (연결 전에 누르면 "provider is not enabled" 오류가 나므로 기본은 숨김)
+const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "1";
+
 function safeNext(next?: string): string {
   return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/learn";
 }
@@ -158,14 +162,18 @@ export default function LoginForm({ redirectTo }: Props) {
         )}
       </form>
 
-      <div className="flex items-center gap-3 text-xs text-muted">
-        <span className="h-px flex-1 bg-hairline" />
-        또는
-        <span className="h-px flex-1 bg-hairline" />
-      </div>
-      <Button type="button" variant="secondary" className="w-full" onClick={signInWithGoogle}>
-        {t("google")}
-      </Button>
+      {GOOGLE_ENABLED && (
+        <>
+          <div className="flex items-center gap-3 text-xs text-muted">
+            <span className="h-px flex-1 bg-hairline" />
+            또는
+            <span className="h-px flex-1 bg-hairline" />
+          </div>
+          <Button type="button" variant="secondary" className="w-full" onClick={signInWithGoogle}>
+            {t("google")}
+          </Button>
+        </>
+      )}
     </div>
   );
 }
