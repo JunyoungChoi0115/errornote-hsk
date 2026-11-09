@@ -15,10 +15,10 @@ const linkCls =
  */
 export default function MiniGrid({
   tasks,
-  chapterId,
 }: {
   tasks: LearnHomeData["tasks"];
-  chapterId: number | string;
+  /** 예전엔 과제 없을 때 오늘의 학습으로 보냈다 — 지금은 항상 과제 목록으로 */
+  chapterId?: number | string;
 }) {
   const noAssignment = tasks.assignmentDueInDays === null;
   const noReviews = tasks.peerReviewCount === 0;
@@ -26,14 +26,14 @@ export default function MiniGrid({
   return (
     <div className="grid grid-cols-2 gap-3">
       <Link
-        href={noAssignment ? `/learn/${chapterId}` : "/assignments"}
+        href="/assignments"
         className={linkCls}
-        aria-label={noAssignment ? "예정된 과제 없음 — 오늘의 학습 시작하기" : "과제 보기"}
+        aria-label="과제 보기"
       >
         <MiniCard
           icon={<ClipboardList size={20} aria-hidden />}
           title="과제"
-          desc={noAssignment ? "오늘의 학습 시작하기 →" : tasks.assignmentTitle}
+          desc={noAssignment ? "과제 목록 보기 →" : tasks.assignmentTitle}
           badge={
             tasks.assignmentDueInDays !== null
               ? `D-${tasks.assignmentDueInDays}`

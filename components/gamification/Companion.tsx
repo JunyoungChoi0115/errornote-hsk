@@ -18,7 +18,7 @@ export default function Companion({ emoji, title, subtitle, ariaLabel }: Props) 
       <span className="text-2xl" aria-hidden>
         {emoji}
       </span>
-      <div className="hidden leading-tight sm:block">
+      <div className="hidden whitespace-nowrap leading-tight xl:block">
         <div className="text-xs font-semibold text-indigo-800">{title}</div>
         <div className="text-[11px] text-indigo-600">{subtitle}</div>
       </div>

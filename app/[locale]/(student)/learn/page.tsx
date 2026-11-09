@@ -9,6 +9,7 @@ import HotwordCard from "./_components/HotwordCard";
 import HskEntryCard from "./_components/HskEntryCard";
 import LearnEmptyState from "./_components/LearnEmptyState";
 import MiniGrid from "./_components/MiniGrid";
+import DueAssignmentsCard from "./_components/DueAssignmentsCard";
 
 // 학습(홈) — 오늘 할 일 허브. 스펙 §3/§5.
 // 인사 → GoalRing 카드 → HeroCard → 미니 2-up(과제·동료리뷰) → 카드뉴스 가로 스크롤.
@@ -55,6 +56,8 @@ export default async function LearnHomePage() {
           오늘도 한 문장씩, 중국어 실력을 키워봐요.
         </p>
       </header>
+
+      {user && <DueAssignmentsCard userId={user.id} />}
 
       {active && data ? (
         // 데스크톱: 참조 레퍼런스의 2컬럼(좌 실전HSK+今日热词 / 우 목표·학습·과제·바로가기).
