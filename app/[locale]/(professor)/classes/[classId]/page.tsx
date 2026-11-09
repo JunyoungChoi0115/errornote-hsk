@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { createServerClient } from '@/lib/supabase'
 import Card from '@/components/ui/Card'
+import DeleteClassButton from '@/components/professor/DeleteClassButton'
 import { FOSSILIZATION_THRESHOLD } from '@/lib/fossilization'
 
 // 교수자 수업 상세 — 수강생 현황 대시보드.
@@ -246,6 +247,9 @@ export default async function ClassDetailPage(
           <Link href={`/classes/${info.id}/goals`} className="text-blue hover:underline">
             {t('goalsLink')}
           </Link>
+          {!info.invite_code.startsWith('SELF-') && (
+            <DeleteClassButton classId={info.id} name={info.name} studentCount={students.length} redirectTo="/classes" />
+          )}
         </div>
       </header>
 

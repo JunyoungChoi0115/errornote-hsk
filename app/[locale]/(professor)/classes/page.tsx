@@ -2,6 +2,7 @@ import { Link } from '@/i18n/routing'
 import { createServerClient } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth'
 import Card from '@/components/ui/Card'
+import DeleteClassButton from '@/components/professor/DeleteClassButton'
 
 // 교수 수업 목록 — 내비의 "수업 관리"(/classes) 진입점.
 // (이전엔 인덱스 페이지가 없어 /classes 가 404 였다.)
@@ -49,28 +50,35 @@ export default async function ClassesPage() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {classes.map((c) => (
-            <Link key={c.id} href={`/classes/${c.id}`} className="block">
-              <Card className="card-pop h-full p-4 transition-colors hover:border-blue">
-                <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="font-bold text-ink">{c.name}</h2>
-                  {!c.is_active && (
-                    <span className="rounded-full bg-ivory px-2 py-0.5 text-[11px] text-muted">
-                      종료
-                    </span>
+            <div key={c.id} className="flex flex-col">
+              <Link href={`/classes/${c.id}`} className="block flex-1">
+                <Card className="card-pop h-full p-4 transition-colors hover:border-blue">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h2 className="font-bold text-ink">{c.name}</h2>
+                    {!c.is_active && (
+                      <span className="rounded-full bg-ivory px-2 py-0.5 text-[11px] text-muted">
+                        종료
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-xs text-muted">{c.semester}</p>
+                  <div className="mt-3 flex items-center gap-3 text-xs text-bodytx">
+                    <span>수강생 {c.enrollments[0]?.count ?? 0}명</span>
+                    <span className="font-mono text-muted">코드 {c.invite_code}</span>
+                  </div>
+                  {c.current_grammar_focus && (
+                    <p className="mt-2 text-[11px] text-blue-dark">
+                      이번 주: {c.current_grammar_focus}
+                    </p>
                   )}
+                </Card>
+              </Link>
+              {!c.invite_code.startsWith('SELF-') && (
+                <div className="mt-1 flex justify-end">
+                  <DeleteClassButton classId={c.id} name={c.name} studentCount={c.enrollments[0]?.count ?? 0} />
                 </div>
-                <p className="mt-0.5 text-xs text-muted">{c.semester}</p>
-                <div className="mt-3 flex items-center gap-3 text-xs text-bodytx">
-                  <span>수강생 {c.enrollments[0]?.count ?? 0}명</span>
-                  <span className="font-mono text-muted">코드 {c.invite_code}</span>
-                </div>
-                {c.current_grammar_focus && (
-                  <p className="mt-2 text-[11px] text-blue-dark">
-                    이번 주: {c.current_grammar_focus}
-                  </p>
-                )}
-              </Card>
-            </Link>
+              )}
+            </div>
           ))}
         </div>
       )}
