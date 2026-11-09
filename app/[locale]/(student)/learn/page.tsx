@@ -33,7 +33,13 @@ export default async function LearnHomePage() {
   const user = await getCurrentUser();
   const [data, todayHotword] = await Promise.all([
     loadLearnData(),
-    user ? getTodayHotword(user.id) : Promise.resolve(null),
+    // 오늘의 단어는 부가 기능 — 실패해도(관리자 키 미설정 등) 홈 전체가 깨지지 않게 null 로 대체
+    user
+      ? getTodayHotword(user.id).catch((err) => {
+          console.error("[learn] 오늘의 단어 조회 실패:", err);
+          return null;
+        })
+      : Promise.resolve(null),
   ]);
   const studentName = data?.studentName ?? "학생";
   const active = data?.hasActiveClass ?? false;
