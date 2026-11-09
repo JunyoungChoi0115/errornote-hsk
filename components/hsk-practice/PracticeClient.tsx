@@ -17,6 +17,7 @@ import {
 } from "@/lib/hsk-practice/quiz";
 import type { QuizItem, QuizMode } from "@/lib/hsk-practice/types";
 import QuizRunner from "./QuizRunner";
+import PrintSheet from "./PrintSheet";
 import { LoadState, Notice, PageHead, Seg } from "./ui";
 
 // 문제 풀이 — HSK 대비 사이트의 "문제" 탭.
@@ -38,6 +39,10 @@ export default function PracticeClient() {
   const [level, setLevel] = useState<LevelFilter>("all");
   const [picks, setPicks] = useState<Set<QuizMode>>(new Set());
   const [run, setRun] = useState<{ run: Run; items: QuizItem[]; key: number } | null>(null);
+  // PDF 문제지: 고른 유형·문항 수
+  const [pdfPicks, setPdfPicks] = useState<Set<QuizMode>>(new Set());
+  const [pdfCount, setPdfCount] = useState("10");
+  const [sheet, setSheet] = useState<QuizItem[] | null>(null);
 
   const words = useMemo(
     () => (data ? { vocab: data.vocab, dict: data.dict, trend: data.trend, idiom: data.idiom, gloss: data.gloss, questions: data.questions } : null),
@@ -58,6 +63,39 @@ export default function PracticeClient() {
     setRun({ run: r, items, key: Date.now() });
     window.scrollTo(0, 0);
   };
+
+  // 같은 지문 문항은 붙여서(문제지에 지문을 한 번만 싣기 위해) 순서를 정리
+  const groupByPassage = (items: QuizItem[]) => {
+    const order: string[] = [];
+    const groups = new Map<string, QuizItem[]>();
+    items.forEach((it, i) => {
+      const key = it.passage ? `p:${it.passage}` : `q:${i}`;
+      if (!groups.has(key)) {
+        groups.set(key, []);
+        order.push(key);
+      }
+      groups.get(key)!.push(it);
+    });
+    return order.flatMap((k) => groups.get(k)!);
+  };
+  const makeSheet = () => {
+    const items = startMixedQuiz(bank, [...pdfPicks], level, Number(pdfCount));
+    if (!items.length) return;
+    setSheet(groupByPassage(items));
+    window.scrollTo(0, 0);
+  };
+
+  if (sheet) {
+    return (
+      <PrintSheet
+        items={sheet}
+        levelLabel={LEVELS.find((l) => l.value === level)?.label ?? "전체"}
+        typeLabels={[...pdfPicks].map((m) => QLABEL_KO[m])}
+        onBack={() => setSheet(null)}
+        onReshuffle={makeSheet}
+      />
+    );
+  }
 
   if (run) {
     const title =
@@ -80,6 +118,7 @@ export default function PracticeClient() {
   const count = (m: QuizMode) => modeCount(bank, m, level);
   const mockPool = MOCK_MODES.reduce((s, m) => s + count(m), 0);
   const customPool = [...picks].reduce((s, m) => s + count(m), 0);
+  const pdfPool = [...pdfPicks].reduce((s, m) => s + count(m), 0);
   const totalReview = reviewIds(progress).length;
   const wbCount = wordbook.items?.length ?? 0;
 
@@ -153,6 +192,68 @@ export default function PracticeClient() {
         <button type="button" disabled={wbCount === 0} onClick={() => begin({ kind: "wb" })} className="hsk-btn ghost mt-3 w-full py-2.5 text-[14px]">
           {wbCount ? "10문항 풀기" : "담은 단어가 없어요"}
         </button>
+      </section>
+
+      <section className="rounded-xl3 border border-hairline bg-surface p-4">
+        <p className="flex items-center gap-2">
+          <span aria-hidden>📄</span>
+          <b className="text-ink">PDF 문제지 만들기</b>
+        </p>
+        <p className="mt-0.5 text-[12.5px] text-bodytx">
+          유형을 고르면 문항을 뽑아 시험지로 만들어요. PDF로 저장해 종이에 풀 수 있고, 마지막 쪽에 정답·해설이 있어요. (듣기 유형은 제외)
+        </p>
+        <div className="mt-3 space-y-3">
+          {MODE_GROUPS.map((g) => (
+            <div key={g.label}>
+              <p className="mb-1.5 text-[11.5px] font-bold text-muted">{g.label}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {g.modes
+                  .filter((m) => m.mode !== "listen")
+                  .map((m) => {
+                    const n = count(m.mode);
+                    const on = pdfPicks.has(m.mode);
+                    return (
+                      <button
+                        key={m.mode}
+                        type="button"
+                        aria-pressed={on}
+                        disabled={!n}
+                        onClick={() =>
+                          setPdfPicks((s) => {
+                            const next = new Set(s);
+                            if (next.has(m.mode)) next.delete(m.mode);
+                            else next.add(m.mode);
+                            return next;
+                          })
+                        }
+                        className="hsk-chip disabled:opacity-40"
+                      >
+                        <span lang="zh" className="mr-1 font-cn-sans">
+                          {m.k}
+                        </span>
+                        {QLABEL_KO[m.mode]}
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3">
+          <p className="mb-1.5 text-[12px] font-semibold text-muted">문항 수</p>
+          <Seg
+            label="문항 수"
+            options={["10", "20", "30"].map((v) => ({ value: v, label: `${v}문항`, disabled: pdfPool < Number(v) }))}
+            value={pdfCount}
+            onChange={setPdfCount}
+          />
+        </div>
+        <button type="button" disabled={!pdfPicks.size || pdfPool < 1} onClick={makeSheet} className="hsk-btn mt-3 w-full py-3 text-[14px]">
+          {pdfPicks.size ? `문제지 만들기 (${Math.min(Number(pdfCount), pdfPool)}문항)` : "유형을 하나 이상 고르세요"}
+        </button>
+        {pdfPicks.size > 0 && pdfPool < Number(pdfCount) && (
+          <p className="mt-1.5 text-[12px] text-muted">고른 유형에서 출제 가능한 문항이 {pdfPool}개라 {pdfPool}문항으로 만들어요.</p>
+        )}
       </section>
 
       <section className="rounded-xl3 border border-hairline bg-surface p-4">

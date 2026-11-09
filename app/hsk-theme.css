@@ -437,3 +437,57 @@ html[data-season="winter"] {
   flex: 0 0 100%;
   scroll-snap-align: center;
 }
+
+/* ── PDF 문제지(인쇄) — components/hsk-practice/PrintSheet.tsx ──
+   화면에서도 다크 모드와 상관없이 흰 종이에 검은 글씨로 보이게 하고,
+   인쇄할 때는 문제지만 남기고 나머지(상단 바·하단 탭·배경)는 숨긴다. */
+.hsk-print-root {
+  background: #ffffff;
+  color: #111111;
+  color-scheme: light;
+}
+.hsk-print-root * {
+  color: #111111;
+}
+.hsk-print-root .blank {
+  border-bottom-color: #111111;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .hsk-print-root,
+  .hsk-print-root * {
+    visibility: visible;
+  }
+  .hsk-print-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  #scene,
+  .hsk-no-print {
+    display: none !important;
+  }
+  .hsk-print-avoid {
+    break-inside: avoid;
+  }
+  .hsk-print-break {
+    break-before: page;
+    border-top: 0 !important;
+    margin-top: 0 !important;
+  }
+}
