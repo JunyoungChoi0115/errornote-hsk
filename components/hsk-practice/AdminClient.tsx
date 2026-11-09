@@ -57,6 +57,32 @@ export default function AdminClient() {
   const [fb, setFb] = useState<Fb[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [roleBusy, setRoleBusy] = useState<string | null>(null);
+  const [roleMsg, setRoleMsg] = useState<string | null>(null);
+
+  // 교수자 지정/해제 — 확인 후 바꾸고, 표에 바로 반영
+  const changeRole = async (u: UserRow) => {
+    const next = u.role === "professor" ? "student" : "professor";
+    const label = next === "professor" ? "교수자로 지정" : "교수자에서 해제(학생으로)";
+    if (!window.confirm(`${u.email} (${u.name})\n→ ${label}할까요?\n바뀐 사람은 다시 로그인해야 화면이 바뀌어요.`)) return;
+    setRoleBusy(u.id);
+    setRoleMsg(null);
+    try {
+      const r = await fetch("/api/hsk-practice/admin", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: u.id, role: next }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "바꾸지 못했어요");
+      setUsers((list) => (list ? list.map((x) => (x.id === u.id ? { ...x, role: next } : x)) : list));
+      setRoleMsg(`${u.email} → ${next === "professor" ? "교수자" : "학생"}로 바꿨어요. 그 계정은 다시 로그인해야 적용돼요.`);
+    } catch (e) {
+      setRoleMsg((e as Error).message);
+    } finally {
+      setRoleBusy(null);
+    }
+  };
 
   useEffect(() => {
     fetch("/api/hsk-practice/admin", { cache: "no-store" })
@@ -145,8 +171,9 @@ export default function AdminClient() {
           >
             {copied ? "복사했어요 — 스프레드시트에 붙여넣기" : "CSV로 복사"}
           </button>
+          {roleMsg && <p className="rounded-lg bg-surface-2 px-3 py-2 text-[12.5px] text-ink">{roleMsg}</p>}
           <div className="overflow-x-auto rounded-xl2 border border-hairline bg-surface">
-            <table className="w-full min-w-[900px] text-left text-[12.5px]">
+            <table className="w-full min-w-[1000px] text-left text-[12.5px]">
               <thead className="bg-surface-2 text-muted">
                 <tr>
                   {COLS.map((c) => (
@@ -154,6 +181,9 @@ export default function AdminClient() {
                       {c[0]}
                     </th>
                   ))}
+                  <th scope="col" className="whitespace-nowrap px-2.5 py-2 font-semibold">
+                    교수자 권한
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -164,6 +194,20 @@ export default function AdminClient() {
                         {c[1](u)}
                       </td>
                     ))}
+                    <td className="whitespace-nowrap px-2.5 py-1.5">
+                      <button
+                        type="button"
+                        disabled={roleBusy === u.id}
+                        onClick={() => void changeRole(u)}
+                        className={`rounded-lg border px-2 py-1 text-[12px] font-semibold disabled:opacity-50 ${
+                          u.role === "professor"
+                            ? "border-seal text-seal hover:bg-seal-soft"
+                            : "border-line2 text-bodytx hover:border-jade hover:text-jade"
+                        }`}
+                      >
+                        {roleBusy === u.id ? "바꾸는 중…" : u.role === "professor" ? "교수자 해제" : "교수자로 지정"}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
