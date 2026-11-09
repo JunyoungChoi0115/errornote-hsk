@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import StudentSoundShell from "@/components/gamification/StudentSoundShell";
 import StudentShellWidth from "@/components/student/StudentShellWidth";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import LogoutButton from "@/components/auth/LogoutButton";
 import Companion from "@/components/gamification/Companion";
 import { companionStage, companionEmoji } from "@/lib/companion";
 import { BottomNav, StatChip } from "@/components/student-ui";
@@ -84,7 +85,7 @@ export default async function StudentLayout({
               subtitle={companionSubtitle}
               ariaLabel={t("ariaLabel")}
             />
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
               <StatChip type="flame" value={stats?.streak_days ?? 0} />
               <LanguageSwitcher />
               <Link
@@ -101,6 +102,7 @@ export default async function StudentLayout({
               >
                 <User size={18} aria-hidden />
               </Link>
+              <LogoutButton icon />
             </div>
           </header>
 
