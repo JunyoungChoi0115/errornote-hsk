@@ -12,6 +12,11 @@ import {
 import { useRouter } from "@/i18n/routing";
 import { pinyinToneParts, toneTextClass } from "@/lib/pinyin-tone";
 import { playNormalized } from "@/lib/normalize-audio";
+import { speak as browserSpeak, ttsSupported } from "@/lib/hsk-practice/tts";
+
+// 서버 음성(ElevenLabs)이 꺼져 있으면(키 미설정 503 등) 한 번 확인한 뒤로는 바로 브라우저 음성으로 읽는다.
+let serverTtsOff = false;
+const zhOnly = (t: string) => t.replace(/[\uac00-\ud7a3a-zA-Z]+/g, " ").replace(/\s+/g, " ").trim();
 import type { Hotword, HotwordVote } from "@/types/hotwords";
 import type { CustomHotword } from "@/lib/hotword-custom";
 
@@ -94,6 +99,11 @@ export default function HotwordCard({
   // 항상 같은 높낮이로, 크게 들리게 한다.
   async function speak(text: string) {
     if (speaking) return;
+    // 서버 음성이 없다는 걸 이미 알면 클릭 즉시(사용자 동작 안에서) 브라우저 음성으로 — 모바일 자동재생 제한 회피
+    if (serverTtsOff) {
+      if (ttsSupported()) browserSpeak(zhOnly(text) || text);
+      return;
+    }
     setSpeaking(true);
     try {
       const res = await fetch("/api/tts", {
@@ -101,10 +111,16 @@ export default function HotwordCard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, voice: "bright", gender: voiceGender }),
       });
-      if (!res.ok) return; // 미설정(503) 등은 조용히 무시
+      if (!res.ok) {
+        // 미설정(503)·한도 초과 등 → 브라우저 음성으로 대신 읽기
+        serverTtsOff = true;
+        if (ttsSupported()) browserSpeak(zhOnly(text) || text);
+        return;
+      }
       await playNormalized(await res.blob());
     } catch {
-      /* 재생 실패는 학습 흐름을 막지 않는다 */
+      // 네트워크·디코딩 실패도 브라우저 음성으로
+      if (ttsSupported()) browserSpeak(zhOnly(text) || text);
     } finally {
       setSpeaking(false);
     }
