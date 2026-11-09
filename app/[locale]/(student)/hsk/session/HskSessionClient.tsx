@@ -8,7 +8,9 @@ import WritingWorkspace from "./WritingWorkspace";
 import { isGradableItem, type QuizItem } from "@/lib/hsk-quiz";
 import { hskAreaLabel } from "@/lib/hsk";
 import type { HskSessionParams } from "@/lib/hsk";
-import type { HskQuestion, HskListeningQuestion } from "@/types/hsk";
+import type { HskQuestion } from "@/types/hsk";
+import { loadHskData } from "@/lib/hsk-practice/data";
+import { pickSessionItems } from "@/lib/hsk-practice/session-bank";
 
 interface DrillState {
   answers: Record<number, string>;
@@ -18,7 +20,8 @@ interface PersistedDrill extends DrillState {
   items: QuizItem[];
 }
 
-const SET_SIZE = 5;
+// 문제 풀이 세트 문항 수(문제은행에서 출제)
+const BANK_SET_SIZE = 10;
 
 export default function HskSessionClient({
   params,
@@ -32,7 +35,9 @@ export default function HskSessionClient({
 }) {
   const { level, area, mode } = params;
   // 다문항 세트(듣기·독해 문제 풀이) vs 단일(개념·쓰기).
-  const isQuiz = mode === "practice" && (area === "listening" || area === "reading");
+  // 문제 풀이는 HSK 문제은행(기존 문제)에서 출제 — 듣기·독해·쓰기(어순·문장 완성) 모두 다문항 세트.
+  const isQuiz = mode === "practice" && (area === "listening" || area === "reading" || area === "writing");
+  const [bankNote, setBankNote] = useState<string | null>(null);
   // 오답 적립 topic + 연습(drill) 이어풀기 저장 키(실전은 저장 안 함, A-9).
   const topic = `HSK ${level}급 ${hskAreaLabel(area)}`;
   const storageKey =
@@ -46,48 +51,6 @@ export default function HskSessionClient({
   const [single, setSingle] = useState<HskQuestion | null>(null);
   const [restored, setRestored] = useState<DrillState | null>(null);
 
-  const genListening = useCallback(async (): Promise<QuizItem | null> => {
-    const res = await fetch("/api/hsk/listening/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ level }),
-    });
-    if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? `생성 실패 (${res.status})`);
-    const { question } = (await res.json()) as { question: HskListeningQuestion };
-    return {
-      kind: "listening",
-      instructions: question.instructions,
-      question: question.question,
-      questionTranslation: question.questionTranslation,
-      options: question.options,
-      answer: question.answer,
-      explanation: question.explanation,
-      audioScript: question.audioScript,
-      scriptPinyin: question.scriptPinyin,
-      scriptTranslation: question.scriptTranslation,
-      cast: question.cast,
-    };
-  }, [level]);
-
-  const genReading = useCallback(async (): Promise<QuizItem | null> => {
-    const res = await fetch("/api/hsk/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ level, area: "reading", mode: "practice" }),
-    });
-    if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? `생성 실패 (${res.status})`);
-    const { question } = (await res.json()) as { question: HskQuestion };
-    return {
-      kind: "reading",
-      instructions: question.instructions,
-      question: question.prompt,
-      options: question.options ?? [],
-      answer: question.answer ?? "",
-      explanation: question.explanation ?? "",
-      passage: question.passage,
-    };
-  }, [level]);
-
   const generate = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -96,25 +59,22 @@ export default function HskSessionClient({
     setRestored(null);
     try {
       if (isQuiz) {
-        const gen = area === "listening" ? genListening : genReading;
-        let lastErr = "";
-        const results = await Promise.all(
-          Array.from({ length: SET_SIZE }, () =>
-            gen().catch((e: unknown) => {
-              lastErr = e instanceof Error ? e.message : String(e);
-              return null;
-            }),
-          ),
-        );
-        const valid = results.filter((x): x is QuizItem => x !== null).filter(isGradableItem);
+        // 문제 풀이: HSK 문제은행(기존 문제)에서 출제 — AI 키 없이도 동작
+        const bank = await loadHskData("questions");
+        const { items: picked, levels } = pickSessionItems(bank, area as "listening" | "reading" | "writing", level, BANK_SET_SIZE);
+        const valid = picked.filter(isGradableItem);
         if (valid.length < 2) {
-          // 서버가 알려 준 원인(예: AI 키 미설정)을 그대로 보여 준다
-          setError(lastErr ? `문제를 만들지 못했어요: ${lastErr}` : "문제를 충분히 만들지 못했어요. 다시 시도해 주세요.");
+          setError("이 급수·영역에 맞는 문제가 아직 부족해요. 다른 급수를 골라 주세요.");
           return;
         }
+        setBankNote(
+          levels.length && !(levels.length === 1 && levels[0] === level)
+            ? `HSK 문제은행에서 출제 · ${level}급 문항이 부족해 ${levels.join("·")}급 문항으로 냈어요`
+            : `HSK 문제은행에서 출제 · ${level}급`,
+        );
         setItems(valid);
       } else {
-        // 개념·쓰기: 단일 문항.
+        // 개념 학습: AI 가 단일 문항 생성
         const res = await fetch("/api/hsk/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -125,11 +85,11 @@ export default function HskSessionClient({
         setSingle(json.question);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "문제 생성에 실패했어요.");
+      setError(e instanceof Error ? e.message : "문제를 불러오지 못했어요.");
     } finally {
       setLoading(false);
     }
-  }, [isQuiz, area, mode, level, genListening, genReading]);
+  }, [isQuiz, area, mode, level]);
 
   // 마운트 시: 연습(drill) 저장 세션이 있으면 이어풀기 복원, 없으면 생성(A-9).
   const bootstrap = useCallback(() => {
@@ -178,9 +138,11 @@ export default function HskSessionClient({
     );
   }
 
-  // 다문항 세션(듣기·독해 문제 풀이)
+  // 다문항 세션(듣기·독해·쓰기 문제 풀이 — 문제은행)
   if (isQuiz && items.length > 0) {
     return (
+      <>
+      {bankNote && <p className="mb-2 text-[11.5px] font-semibold text-muted">📚 {bankNote}</p>}
       <QuizSession
         items={items}
         gradingMode={params.gradingMode ?? "immediate"}
@@ -190,6 +152,7 @@ export default function HskSessionClient({
         initialState={restored ?? undefined}
         onRetry={() => void generate()}
       />
+      </>
     );
   }
 

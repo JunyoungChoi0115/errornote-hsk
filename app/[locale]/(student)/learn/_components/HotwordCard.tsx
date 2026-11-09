@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Flame,
   RefreshCw,
   ThumbsDown,
@@ -78,7 +80,43 @@ export default function HotwordCard({
 }) {
   const router = useRouter();
 
-  const [word, setWord] = useState<DisplayWord | null>(hotword ? fromHotword(hotword) : null);
+  // 카드뉴스 덱 — 옆으로 넘겨 보는 단어 카드들. 지금 보이는 카드가 word.
+  const [deck, setDeck] = useState<DisplayWord[]>(hotword ? [fromHotword(hotword)] : []);
+  const [idx, setIdx] = useState(0);
+  const word: DisplayWord | null = deck[idx] ?? null;
+  const scroller = useRef<HTMLDivElement | null>(null);
+  // 단어 하나를 덱에 넣고 그 카드로 이동(이미 있으면 그 카드로)
+  function setWord(w: DisplayWord | null) {
+    if (!w) {
+      setDeck([]);
+      setIdx(0);
+      return;
+    }
+    const i = deck.findIndex((x) => x.id && x.id === w.id);
+    if (i >= 0) {
+      goTo(i);
+      return;
+    }
+    setDeck([...deck, w]);
+    setIdx(deck.length);
+    requestAnimationFrame(() => scrollToCard(deck.length));
+  }
+  function scrollToCard(i: number) {
+    const el = scroller.current;
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
+  }
+  function goTo(i: number) {
+    const n = Math.max(0, Math.min(i, deck.length - 1));
+    setIdx(n);
+    scrollToCard(n);
+  }
+  // 손가락으로 넘기면 보이는 카드 번호를 따라간다
+  function onScroll() {
+    const el = scroller.current;
+    if (!el || !el.clientWidth) return;
+    const n = Math.round(el.scrollLeft / el.clientWidth);
+    if (n !== idx && n >= 0 && n < deck.length) setIdx(n);
+  }
   const [uiCategory, setUiCategory] = useState<UiCategoryKey>(hotword?.category ?? "society");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [customTopic, setCustomTopic] = useState("");
@@ -151,6 +189,28 @@ export default function HotwordCard({
     };
   }, [example]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // 카드가 바뀌면 투표 표시는 초기화
+  useEffect(() => {
+    setVoted(null); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [idx]);
+
+  // 처음: 오늘의 단어 + 최신 단어들로 덱을 채운다(카드뉴스처럼 넘겨 보기)
+  useEffect(() => {
+    void (async () => {
+      try {
+        const r = await fetch("/api/hotwords/deck");
+        const j = (await r.json()) as { items?: Hotword[] };
+        if (!r.ok || !j.items?.length) return;
+        setDeck((d) => {
+          const have = new Set(d.map((x) => x.id));
+          return [...d, ...j.items!.filter((h) => !have.has(h.id)).map(fromHotword)];
+        });
+      } catch {
+        /* 덱을 못 받아도 오늘의 단어 1장은 보인다 */
+      }
+    })();
+  }, []);
+
   // 고유 노출 집계 — 풀 단어가 바뀔 때마다 1회(멱등).
   useEffect(() => {
     const id = word?.id;
@@ -218,16 +278,45 @@ export default function HotwordCard({
       return;
     }
     seenIds.current = [];
-    void loadCategory(key, []);
+    void loadDeck(key);
+  }
+
+  // 카테고리 덱(여러 장) — 없으면 예전처럼 1장 조회로 폴백
+  async function loadDeck(cat: EnumCategory) {
+    setLoading(true);
+    setError(null);
+    try {
+      const r = await fetch(`/api/hotwords/deck?category=${cat}`);
+      const j = (await r.json()) as { items?: Hotword[] };
+      if (r.ok && j.items?.length) {
+        setDeck(j.items.map(fromHotword));
+        setIdx(0);
+        requestAnimationFrame(() => scroller.current?.scrollTo({ left: 0 }));
+        return;
+      }
+    } catch {
+      /* 폴백 */
+    } finally {
+      setLoading(false);
+    }
+    setDeck([]);
+    setIdx(0);
+    void loadCategory(cat, []);
   }
 
   function refresh() {
     if (!word) return;
+    // 다음 카드가 있으면 넘기고, 마지막이면 새 단어를 더 불러온다
+    if (idx < deck.length - 1) {
+      goTo(idx + 1);
+      return;
+    }
     if (word.categoryKey === "custom") {
       if (lastTopic) void loadCustom(lastTopic);
       return;
     }
-    void loadCategory(word.categoryKey as EnumCategory, seenIds.current);
+    const shown = deck.map((d) => d.id).filter((x): x is string => !!x);
+    void loadCategory(word.categoryKey as EnumCategory, [...new Set([...seenIds.current, ...shown])]);
   }
 
   async function vote(v: HotwordVote) {
@@ -341,17 +430,27 @@ export default function HotwordCard({
               <div className="h-3 w-32 animate-pulse rounded bg-hairline" />
               <div className="h-3 w-40 animate-pulse rounded bg-hairline" />
             </div>
-          ) : word ? (
+          ) : deck.length ? (
+            <div>
+              <div
+                ref={scroller}
+                onScroll={onScroll}
+                className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                aria-roledescription="카드뉴스"
+                aria-label={`오늘의 단어 ${idx + 1}/${deck.length}`}
+              >
+                {deck.map((w, wi) => (
+                  <div key={`${w.id ?? w.term}-${wi}`} className="w-full shrink-0 snap-center px-1" aria-hidden={wi !== idx}>
             <div className="flex flex-col items-center gap-1.5 text-center">
               <div className="flex items-center gap-2">
                 <span lang="zh" className="font-cn text-2xl font-semibold leading-tight text-terra">
-                  {word.term}
+                  {w.term}
                 </span>
                 <button
                   type="button"
-                  onClick={() => speak(word.term)}
+                  onClick={() => speak(w.term)}
                   disabled={speaking}
-                  aria-label={`단어 ${word.term} 발음 듣기`}
+                  aria-label={`단어 ${w.term} 발음 듣기`}
                   title="단어 발음 듣기"
                   className={`${iconBtn} disabled:opacity-50`}
                 >
@@ -368,39 +467,39 @@ export default function HotwordCard({
                   <RefreshCw size={15} aria-hidden />
                 </button>
               </div>
-              {word.pinyin && (
+              {w.pinyin && (
                 <div lang="zh" className="font-cn text-sm">
-                  {pinyinToneParts(word.pinyin).map((p, i) => (
+                  {pinyinToneParts(w.pinyin).map((p, i) => (
                     <span key={i} className={toneTextClass(p.tone)}>
                       {p.text}
                     </span>
                   ))}
                 </div>
               )}
-              {word.meaning && <div className="text-sm font-medium text-bodytx">{word.meaning}</div>}
+              {w.meaning && <div className="text-sm font-medium text-bodytx">{w.meaning}</div>}
               {/* 예문 — 단어를 포함한 문장 + 예문 전용 재생 버튼(단어/예문 독립 재생). */}
-              {word.example && (
+              {w.example && (
                 <div className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-ivory px-2.5 py-1.5">
                   <div className="min-w-0">
-                    <p lang="zh" className="font-cn text-sm leading-relaxed text-ink">{word.example}</p>
-                    {gloss[word.example] ? (
+                    <p lang="zh" className="font-cn text-sm leading-relaxed text-ink">{w.example}</p>
+                    {gloss[w.example] ? (
                       <>
                         <p lang="zh-Latn" className="mt-0.5 text-[12px] leading-snug">
-                          {pinyinToneParts(gloss[word.example]!.pinyin).map((p, i) => (
+                          {pinyinToneParts(gloss[w.example]!.pinyin).map((p, i) => (
                             <span key={i} className={toneTextClass(p.tone)}>
                               {p.text}
                             </span>
                           ))}
                         </p>
-                        <p className="mt-0.5 text-[12px] leading-snug text-bodytx">{gloss[word.example]!.meaning}</p>
+                        <p className="mt-0.5 text-[12px] leading-snug text-bodytx">{gloss[w.example]!.meaning}</p>
                       </>
-                    ) : !(word.example in gloss) ? (
+                    ) : !(w.example in gloss) ? (
                       <p className="mt-0.5 h-3 w-40 animate-pulse rounded bg-hairline" aria-label="병음·뜻 불러오는 중" />
                     ) : null}
                   </div>
                   <button
                     type="button"
-                    onClick={() => speak(word.example)}
+                    onClick={() => speak(w.example)}
                     disabled={speaking}
                     aria-label="예문 발음 듣기"
                     title="예문 듣기"
@@ -434,6 +533,29 @@ export default function HotwordCard({
                   </button>
                 ))}
               </div>
+            </div>
+                  </div>
+                ))}
+              </div>
+              {deck.length > 1 && (
+                <div className="mt-3 flex items-center justify-center gap-3">
+                  <button type="button" onClick={() => goTo(idx - 1)} disabled={idx === 0} aria-label="이전 단어" className={`${iconBtn} h-7 w-7 disabled:opacity-30`}>
+                    <ChevronLeft size={15} aria-hidden />
+                  </button>
+                  <div className="flex items-center gap-1" aria-hidden>
+                    {deck.slice(0, 12).map((_, di) => (
+                      <span key={di} className={`h-1.5 rounded-full transition-all ${di === idx ? "w-4 bg-terra" : "w-1.5 bg-terra/25"}`} />
+                    ))}
+                  </div>
+                  <span className="text-[11px] font-semibold tabular-nums text-muted">
+                    {idx + 1}/{deck.length}
+                  </span>
+                  <button type="button" onClick={() => refresh()} aria-label="다음 단어" className={`${iconBtn} h-7 w-7`}>
+                    <ChevronRight size={15} aria-hidden />
+                  </button>
+                </div>
+              )}
+              {deck.length > 1 && <p className="mt-1 text-center text-[10.5px] text-muted">옆으로 밀어서 다음 단어를 넘겨 보세요</p>}
             </div>
           ) : (
             <p className="text-center text-sm text-muted">

@@ -5,6 +5,10 @@ import { Play, Pause, Repeat, Gauge } from "lucide-react";
 import { formatDialogueScript } from "@/lib/hsk-quiz";
 import type { HskSessionType } from "@/types";
 import type { HskSpeaker } from "@/types/hsk";
+import { speak as browserSpeak, ttsSupported } from "@/lib/hsk-practice/tts";
+
+// 서버 음성이 없을 때 기기 음성으로 읽을 텍스트 — 화자 표시(男：/女：/问：)는 빼고 읽는다.
+const spokenOnly = (t: string) => t.replace(/(^|\n)\s*[^\n：:]{1,4}[：:]/g, "$1").replace(/\s+/g, " ").trim();
 
 // A-6 듣기 재생 컨트롤 — 속도(0.75/1/1.25)·반복(1/2/무제한)·재생/일시정지.
 // 음성은 ElevenLabs(서버 /api/tts)로 통일. 마운트 시 사전 생성·캐싱.
@@ -94,6 +98,24 @@ export default function ListeningPlayer({
   }, [ensureAudio]);
 
   async function togglePlay() {
+    // 서버 음성(ElevenLabs)이 없으면 기기 음성으로 읽는다(대본을 보여 주면 정답이 드러나므로)
+    if (ttsDown) {
+      if (!ttsSupported()) return;
+      if (playing) {
+        window.speechSynthesis.cancel();
+        setPlaying(false);
+        return;
+      }
+      browserSpeak(spokenOnly(speechText ?? audioScript));
+      setPlaying(true);
+      const poll = window.setInterval(() => {
+        if (!window.speechSynthesis.speaking) {
+          window.clearInterval(poll);
+          setPlaying(false);
+        }
+      }, 400);
+      return;
+    }
     const audio = await ensureAudio();
     if (!audio) return;
     if (playing) {
@@ -122,7 +144,7 @@ export default function ListeningPlayer({
         <button
           type="button"
           onClick={togglePlay}
-          disabled={synth || ttsDown}
+          disabled={synth || (ttsDown && !ttsSupported())}
           aria-label={playing ? "일시정지" : "듣기 재생"}
           className="inline-flex items-center gap-1.5 rounded-full bg-blue px-4 py-2 text-sm font-bold text-white disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/60"
         >
@@ -170,10 +192,13 @@ export default function ListeningPlayer({
         )}
       </div>
 
-      {ttsDown && (
+      {ttsDown && ttsSupported() && (
+        <p className="text-[11px] text-muted">기기 음성으로 읽어 줘요. 소리가 안 나면 기기 볼륨·무음 모드를 확인해 주세요.</p>
+      )}
+      {ttsDown && !ttsSupported() && (
         <div className="rounded-md border border-gold-soft bg-gold-soft px-3 py-2">
           <p className="text-[11px] font-semibold text-gold-dark">
-            음성이 아직 설정되지 않았어요(관리자: ELEVENLABS_API_KEY). 대본으로 대신 볼게요.
+            이 기기에서는 음성을 낼 수 없어 대본으로 대신 볼게요.
           </p>
           <p lang="zh" className="mt-1 whitespace-pre-wrap font-cn text-sm leading-relaxed text-ink">{formatDialogueScript(audioScript)}</p>
         </div>
