@@ -1,12 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
-import { Bell, User } from "lucide-react";
+import { Bell } from "lucide-react";
 import { createServerClient } from "@/lib/supabase";
 import { getCurrentUser } from "@/lib/auth";
 import StudentSoundShell from "@/components/gamification/StudentSoundShell";
 import StudentShellWidth from "@/components/student/StudentShellWidth";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
-import LogoutButton from "@/components/auth/LogoutButton";
+import ProfileMenu from "@/components/student-ui/ProfileMenu";
 import Companion from "@/components/gamification/Companion";
 import { companionStage, companionEmoji } from "@/lib/companion";
 import { BottomNav, StatChip } from "@/components/student-ui";
@@ -87,7 +86,6 @@ export default async function StudentLayout({
             />
             <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
               <StatChip type="flame" value={stats?.streak_days ?? 0} />
-              <LanguageSwitcher />
               <Link
                 href="/notifications/inbox"
                 aria-label="알림"
@@ -95,14 +93,8 @@ export default async function StudentLayout({
               >
                 <Bell size={18} aria-hidden />
               </Link>
-              <Link
-                href="/settings"
-                aria-label="프로필"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface text-bodytx"
-              >
-                <User size={18} aria-hidden />
-              </Link>
-              <LogoutButton icon />
+              {/* 설정·언어·로그아웃은 👤 메뉴 안으로 */}
+              <ProfileMenu />
             </div>
           </header>
 

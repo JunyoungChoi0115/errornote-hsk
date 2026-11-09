@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useHskData } from "@/lib/hsk-practice/data";
-import { indexBank } from "@/lib/hsk-practice/assignment";
+import { ASSIGNABLE_MODES, indexBank } from "@/lib/hsk-practice/assignment";
+import type { QuizMode } from "@/lib/hsk-practice/types";
 import { QLABEL, QLABEL_KO } from "@/lib/hsk-practice/constants";
 import type { ProfClass } from "./HskAssignClient";
 import { LoadState, Notice, Seg } from "./ui";
@@ -31,11 +32,17 @@ export default function HskAnalysisPanel({ classes }: { classes: ProfClass[] }) 
   const [src, setSrc] = useState<Src>("all");
   const [raw, setRaw] = useState<{ students: Student[]; records: Rec[] } | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  // 약한 유형 보충 과제
+  const [fixModes, setFixModes] = useState<Set<string> | null>(null);
+  const [fixBusy, setFixBusy] = useState(false);
+  const [fixMsg, setFixMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     if (!classId) return;
     let alive = true;
     setRaw(null);
+    setFixModes(null);
+    setFixMsg(null);
     setErr(null);
     void (async () => {
       const r = await fetch(`/api/hsk-practice/analysis?classId=${classId}`, { cache: "no-store" });
@@ -121,6 +128,40 @@ export default function HskAnalysisPanel({ classes }: { classes: ProfClass[] }) 
     return { n, ok, recCount: recs.length, modes, students, hardest };
   }, [raw, idx, src]);
 
+  // 정답률 70% 미만·2문항 이상 푼 배포 가능 유형 중 낮은 순 3개를 기본 선택
+  const weakModes = (stats?.modes ?? []).filter((m) => m.n >= 2 && m.pct < 70 && ASSIGNABLE_MODES.includes(m.mode as QuizMode));
+  const chosenFix = fixModes ?? new Set(weakModes.slice(0, 3).map((m) => m.mode));
+
+  const sendFix = async () => {
+    if (!chosenFix.size) return;
+    setFixBusy(true);
+    setFixMsg(null);
+    try {
+      const labels = [...chosenFix].map((m) => QLABEL_KO[m] ?? m);
+      const due = new Date(Date.now() + 7 * 86_400_000);
+      due.setHours(23, 59, 0, 0);
+      const r = await fetch("/api/hsk-practice/assignments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          classId,
+          title: `보충: ${labels.join("·")}`,
+          modes: [...chosenFix],
+          level: "all",
+          count: 10,
+          dueDate: due.toISOString(),
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "배포하지 못했어요.");
+      setFixMsg({ ok: true, text: `보충 과제 ${j.count}문항을 배포했어요(마감 일주일 뒤). '문제 배포' 탭에서 결과를 볼 수 있어요.` });
+    } catch (e) {
+      setFixMsg({ ok: false, text: (e as Error).message });
+    } finally {
+      setFixBusy(false);
+    }
+  };
+
   if (!classes.length) return <Notice>먼저 수업 반을 만들어 주세요.</Notice>;
   if (!data) return <LoadState error={error} />;
 
@@ -179,6 +220,44 @@ export default function HskAnalysisPanel({ classes }: { classes: ProfClass[] }) 
               <div className="text-[11.5px] font-semibold text-muted">전체 정답률</div>
             </div>
           </div>
+
+          <section className="hsk-card accent p-4">
+            <h2 className="text-base text-ink">🎯 약한 유형 보충 과제</h2>
+            {weakModes.length ? (
+              <>
+                <p className="mt-0.5 text-[12.5px] text-bodytx">
+                  반 전체 정답률이 70% 아래인 유형이에요. 골라서 버튼을 누르면 그 유형으로 10문항 보충 과제가 이 반에 바로 나가요.
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {weakModes.map((m) => {
+                    const on = chosenFix.has(m.mode);
+                    return (
+                      <button
+                        key={m.mode}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => {
+                          const next = new Set(chosenFix);
+                          if (on) next.delete(m.mode);
+                          else next.add(m.mode);
+                          setFixModes(next);
+                        }}
+                        className="hsk-chip"
+                      >
+                        {QLABEL_KO[m.mode] ?? m.mode} <span className="text-seal">{m.pct}%</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <button type="button" disabled={fixBusy || !chosenFix.size} onClick={() => void sendFix()} className="hsk-btn mt-3 w-full">
+                  {fixBusy ? "배포하는 중…" : `보충 과제 바로 배포 (${chosenFix.size}개 유형 · 10문항)`}
+                </button>
+              </>
+            ) : (
+              <p className="mt-0.5 text-[12.5px] text-jade">정답률 70% 아래인 유형이 없어요. 👏</p>
+            )}
+            {fixMsg && <p className={`mt-2 text-[12.5px] ${fixMsg.ok ? "text-jade" : "text-seal"}`}>{fixMsg.text}</p>}
+          </section>
 
           <section className="rounded-xl3 border border-hairline bg-surface p-4">
             <h2 className="text-base text-ink">유형별 정답률 (낮은 순)</h2>

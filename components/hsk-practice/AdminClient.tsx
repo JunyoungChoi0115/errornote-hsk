@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PageHead, LoadState, Seg } from "./ui";
+import AdminHotwords from "./AdminHotwords";
 
 // 운영자 화면 — 전체 가입자 HSK 학습 현황 시트 + 피드백 모아보기 (hsk_admins 에 등록된 계정만).
 
@@ -51,7 +52,7 @@ const COLS: [string, (r: UserRow) => string | number][] = [
 ];
 
 export default function AdminClient() {
-  const [tab, setTab] = useState<"users" | "self" | "feedback">("users");
+  const [tab, setTab] = useState<"users" | "self" | "hotwords" | "feedback">("users");
   const [selfCls, setSelfCls] = useState<SelfClass[]>([]);
   const [users, setUsers] = useState<UserRow[] | null>(null);
   const [fb, setFb] = useState<Fb[] | null>(null);
@@ -115,12 +116,15 @@ export default function AdminClient() {
         options={[
           { value: "users", label: `가입자 ${users.length}명` },
           { value: "self", label: `개인 학습 ${selfCls.length}` },
+          { value: "hotwords", label: "今日热词" },
           { value: "feedback", label: `피드백 ${fb.length}건` },
         ]}
         value={tab}
         onChange={setTab}
       />
-      {tab === "self" ? (
+      {tab === "hotwords" ? (
+        <AdminHotwords />
+      ) : tab === "self" ? (
         <>
           <p className="text-[12.5px] leading-relaxed text-bodytx">
             가입할 때 계정마다 자동으로 생기는 &lsquo;개인 학습&rsquo; 반이에요. 반에 들어가지 않고 혼자 쓴 글이 여기에 쌓여요. 교수 화면에는 보이지 않고, 다른
