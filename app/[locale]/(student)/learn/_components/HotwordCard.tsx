@@ -88,6 +88,8 @@ export default function HotwordCard({
   const [voted, setVoted] = useState<HotwordVote | null>(null);
   const [busy, setBusy] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  // 예문 병음·뜻(서버에서 생성, 예문별 캐시)
+  const [gloss, setGloss] = useState<Record<string, { pinyin: string; meaning: string } | null>>({});
   // 발음 성우 성별 — 이용자 선택(기본 여성). speak() 가 서버에 전달해 해당 성별 풀에서 랜덤.
   const [voiceGender, setVoiceGender] = useState<"female" | "male">("female");
   const seenIds = useRef<string[]>(hotword ? [hotword.id] : []);
@@ -101,7 +103,7 @@ export default function HotwordCard({
     if (speaking) return;
     // 서버 음성이 없다는 걸 이미 알면 클릭 즉시(사용자 동작 안에서) 브라우저 음성으로 — 모바일 자동재생 제한 회피
     if (serverTtsOff) {
-      if (ttsSupported()) browserSpeak(zhOnly(text) || text);
+      if (ttsSupported()) browserSpeak(zhOnly(text) || text, voiceGender);
       return;
     }
     setSpeaking(true);
@@ -114,17 +116,40 @@ export default function HotwordCard({
       if (!res.ok) {
         // 미설정(503)·한도 초과 등 → 브라우저 음성으로 대신 읽기
         serverTtsOff = true;
-        if (ttsSupported()) browserSpeak(zhOnly(text) || text);
+        if (ttsSupported()) browserSpeak(zhOnly(text) || text, voiceGender);
         return;
       }
       await playNormalized(await res.blob());
     } catch {
       // 네트워크·디코딩 실패도 브라우저 음성으로
-      if (ttsSupported()) browserSpeak(zhOnly(text) || text);
+      if (ttsSupported()) browserSpeak(zhOnly(text) || text, voiceGender);
     } finally {
       setSpeaking(false);
     }
   }
+
+  // 예문이 바뀌면 병음·뜻을 받아 온다(실패하면 예문만 보여 준다).
+  const example = word?.example ?? "";
+  useEffect(() => {
+    if (!example || example in gloss) return;
+    let alive = true;
+    void (async () => {
+      try {
+        const r = await fetch("/api/hotwords/example-gloss", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: example }),
+        });
+        const j = r.ok ? await r.json() : null;
+        if (alive) setGloss((g) => ({ ...g, [example]: j?.pinyin ? { pinyin: j.pinyin, meaning: j.meaning } : null }));
+      } catch {
+        if (alive) setGloss((g) => ({ ...g, [example]: null }));
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [example]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 고유 노출 집계 — 풀 단어가 바뀔 때마다 1회(멱등).
   useEffect(() => {
@@ -356,7 +381,23 @@ export default function HotwordCard({
               {/* 예문 — 단어를 포함한 문장 + 예문 전용 재생 버튼(단어/예문 독립 재생). */}
               {word.example && (
                 <div className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-ivory px-2.5 py-1.5">
-                  <p lang="zh" className="font-cn text-sm leading-relaxed text-ink">{word.example}</p>
+                  <div className="min-w-0">
+                    <p lang="zh" className="font-cn text-sm leading-relaxed text-ink">{word.example}</p>
+                    {gloss[word.example] ? (
+                      <>
+                        <p lang="zh-Latn" className="mt-0.5 text-[12px] leading-snug">
+                          {pinyinToneParts(gloss[word.example]!.pinyin).map((p, i) => (
+                            <span key={i} className={toneTextClass(p.tone)}>
+                              {p.text}
+                            </span>
+                          ))}
+                        </p>
+                        <p className="mt-0.5 text-[12px] leading-snug text-bodytx">{gloss[word.example]!.meaning}</p>
+                      </>
+                    ) : !(word.example in gloss) ? (
+                      <p className="mt-0.5 h-3 w-40 animate-pulse rounded bg-hairline" aria-label="병음·뜻 불러오는 중" />
+                    ) : null}
+                  </div>
                   <button
                     type="button"
                     onClick={() => speak(word.example)}
