@@ -52,7 +52,7 @@ export default function HskSessionClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ level }),
     });
-    if (!res.ok) return null;
+    if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? `생성 실패 (${res.status})`);
     const { question } = (await res.json()) as { question: HskListeningQuestion };
     return {
       kind: "listening",
@@ -75,7 +75,7 @@ export default function HskSessionClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ level, area: "reading", mode: "practice" }),
     });
-    if (!res.ok) return null;
+    if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? `생성 실패 (${res.status})`);
     const { question } = (await res.json()) as { question: HskQuestion };
     return {
       kind: "reading",
@@ -97,12 +97,19 @@ export default function HskSessionClient({
     try {
       if (isQuiz) {
         const gen = area === "listening" ? genListening : genReading;
+        let lastErr = "";
         const results = await Promise.all(
-          Array.from({ length: SET_SIZE }, () => gen().catch(() => null)),
+          Array.from({ length: SET_SIZE }, () =>
+            gen().catch((e: unknown) => {
+              lastErr = e instanceof Error ? e.message : String(e);
+              return null;
+            }),
+          ),
         );
         const valid = results.filter((x): x is QuizItem => x !== null).filter(isGradableItem);
         if (valid.length < 2) {
-          setError("문제를 충분히 만들지 못했어요. 다시 시도해 주세요.");
+          // 서버가 알려 준 원인(예: AI 키 미설정)을 그대로 보여 준다
+          setError(lastErr ? `문제를 만들지 못했어요: ${lastErr}` : "문제를 충분히 만들지 못했어요. 다시 시도해 주세요.");
           return;
         }
         setItems(valid);

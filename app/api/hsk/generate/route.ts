@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import Anthropic from '@anthropic-ai/sdk'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { generateHskQuestion, logHskQuestion } from '@/lib/hsk-generate'
 import { isHskArea, isHskLevel, isHskMode } from '@/lib/hsk'
@@ -45,6 +46,18 @@ export async function POST(req: Request) {
     return NextResponse.json(res)
   } catch (err) {
     console.error('[api/hsk/generate]', err)
+    if (err instanceof Error && err.message.includes('ANTHROPIC_API_KEY')) {
+      return NextResponse.json(
+        { error: 'AI 키(ANTHROPIC_API_KEY)가 서버에 설정되지 않아 문제를 만들 수 없어요. 운영자에게 알려 주세요.' },
+        { status: 503 },
+      )
+    }
+    if (err instanceof Anthropic.RateLimitError) {
+      return NextResponse.json({ error: 'AI 호출 한도를 넘었어요. 잠시 후 다시 시도해 주세요.' }, { status: 429 })
+    }
+    if (err instanceof Anthropic.APIError) {
+      return NextResponse.json({ error: `AI 오류(${err.status ?? '?'}): ${err.message}` }, { status: 502 })
+    }
     return NextResponse.json({ error: 'HSK 문제 생성 실패' }, { status: 500 })
   }
 }

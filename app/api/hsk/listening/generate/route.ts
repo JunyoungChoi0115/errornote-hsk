@@ -38,6 +38,12 @@ export async function POST(req: Request) {
     return NextResponse.json(res)
   } catch (err) {
     console.error('[api/hsk/listening/generate]', err)
+    if (err instanceof Error && err.message.includes('ANTHROPIC_API_KEY')) {
+      return NextResponse.json(
+        { error: 'AI 키(ANTHROPIC_API_KEY)가 서버에 설정되지 않아 문제를 만들 수 없어요. 운영자에게 알려 주세요.' },
+        { status: 503 },
+      )
+    }
     if (err instanceof Anthropic.RateLimitError) {
       return NextResponse.json({ error: 'Claude API 호출 한도 초과' }, { status: 429 })
     }
