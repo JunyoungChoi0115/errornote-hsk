@@ -40,7 +40,7 @@ const STUDENT_PREFIXES = [
   // '/hsk-admin' 은 교수 계정 운영자도 열 수 있게 가드에서 뺐다(API 가 hsk_admins 로 막는다).
 ]
 
-const PROFESSOR_PREFIXES = ['/dashboard', '/classes', '/marketplace']
+const PROFESSOR_PREFIXES = ['/dashboard', '/classes', '/marketplace', '/hsk-assign']
 
 const AUTH_PAGES = ['/login', '/signup']
 

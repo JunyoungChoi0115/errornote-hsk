@@ -16,9 +16,12 @@ interface Props {
   typeLabels: string[];
   onBack: () => void;
   onReshuffle: () => void;
+  /** 교수 배포 세트 등: 제목 바꾸기 / "다시 뽑기" 숨기기 */
+  title?: string;
+  hideReshuffle?: boolean;
 }
 
-export default function PrintSheet({ items, levelLabel, typeLabels, onBack, onReshuffle }: Props) {
+export default function PrintSheet({ items, levelLabel, typeLabels, onBack, onReshuffle, title, hideReshuffle }: Props) {
   const today = new Date();
   const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, "0")}.${String(today.getDate()).padStart(2, "0")}`;
 
@@ -29,9 +32,11 @@ export default function PrintSheet({ items, levelLabel, typeLabels, onBack, onRe
           <button type="button" onClick={onBack} className="rounded-lg border border-line2 bg-raise px-2.5 py-1 text-[12px] font-semibold text-bodytx hover:text-ink">
             ← 문제 화면으로
           </button>
-          <button type="button" onClick={onReshuffle} className="rounded-lg border border-line2 bg-raise px-2.5 py-1 text-[12px] font-semibold text-bodytx hover:text-ink">
-            다른 문제로 다시 뽑기
-          </button>
+          {!hideReshuffle && (
+            <button type="button" onClick={onReshuffle} className="rounded-lg border border-line2 bg-raise px-2.5 py-1 text-[12px] font-semibold text-bodytx hover:text-ink">
+              다른 문제로 다시 뽑기
+            </button>
+          )}
         </div>
         <button type="button" onClick={() => window.print()} className="hsk-btn inline-flex w-full items-center justify-center gap-2">
           <Printer size={17} aria-hidden /> PDF로 저장 · 인쇄
@@ -44,7 +49,7 @@ export default function PrintSheet({ items, levelLabel, typeLabels, onBack, onRe
       <article className="hsk-print-root rounded-xl2 border border-hairline p-5 shadow-hsk">
         <header className="border-b-2 border-[#111] pb-3">
           <p className="text-[11px] tracking-[0.2em] text-[#555]">errornote · HSK 练习</p>
-          <h1 className="mt-1 font-serif text-[22px] font-semibold">HSK 유형별 연습 문제지</h1>
+          <h1 className="mt-1 font-serif text-[22px] font-semibold">{title || "HSK 유형별 연습 문제지"}</h1>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-[#333]">
             <span>급수: {levelLabel}</span>
             <span>문항 수: {items.length}</span>

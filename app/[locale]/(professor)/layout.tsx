@@ -13,10 +13,12 @@ type NavKey =
   | 'dataExport'
   | 'apiKeys'
   | 'ltiPlatforms'
+  | 'hskAssign'
 
 const NAV: Array<{ href: string; key: NavKey; fallback: string }> = [
   { href: '/dashboard', key: 'dashboard', fallback: '대시보드' },
   { href: '/classes', key: 'classes', fallback: '수업 관리' },
+  { href: '/hsk-assign', key: 'hskAssign', fallback: 'HSK 문제 배포' },
   { href: '/live-class', key: 'live', fallback: '실시간 수업' },
   { href: '/reports', key: 'reports', fallback: '리포트' },
   { href: '/inbox', key: 'inbox', fallback: '알림함' },

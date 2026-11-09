@@ -18,6 +18,7 @@ import {
 import type { QuizItem, QuizMode } from "@/lib/hsk-practice/types";
 import QuizRunner from "./QuizRunner";
 import PrintSheet from "./PrintSheet";
+import ClassAssignments, { type ClassActive } from "./ClassAssignments";
 import { LoadState, Notice, PageHead, Seg } from "./ui";
 
 // 문제 풀이 — HSK 대비 사이트의 "문제" 탭.
@@ -43,6 +44,8 @@ export default function PracticeClient() {
   const [pdfPicks, setPdfPicks] = useState<Set<QuizMode>>(new Set());
   const [pdfCount, setPdfCount] = useState("10");
   const [sheet, setSheet] = useState<QuizItem[] | null>(null);
+  // 교수님 배포 세트를 푸는 중이면 그 화면만 보인다
+  const [classActive, setClassActive] = useState<ClassActive | null>(null);
 
   const words = useMemo(
     () => (data ? { vocab: data.vocab, dict: data.dict, trend: data.trend, idiom: data.idiom, gloss: data.gloss, questions: data.questions } : null),
@@ -84,6 +87,8 @@ export default function PracticeClient() {
     setSheet(groupByPassage(items));
     window.scrollTo(0, 0);
   };
+
+  if (classActive) return <ClassAssignments bank={bank} active={classActive} onActive={setClassActive} />;
 
   if (sheet) {
     return (
@@ -140,6 +145,8 @@ export default function PracticeClient() {
         sub="급수를 고르고 유형을 골라 풀어요. 한번 틀린 문제는 같은 유형을 풀 때 앞쪽에 🔁 복습으로 다시 나와요."
       />
       {progErr && <Notice>{progErr}</Notice>}
+
+      <ClassAssignments bank={bank} active={null} onActive={setClassActive} />
 
       <div>
         <p className="mb-1.5 text-[12px] font-semibold text-muted">급수 선택</p>

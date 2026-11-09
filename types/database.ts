@@ -2353,6 +2353,78 @@ export type Database = {
         Update: { user_id?: string; created_at?: string }
         Relationships: []
       }
+      hsk_assignments: {
+        Row: {
+          id: string
+          class_id: string
+          professor_id: string
+          title: string
+          modes: string[]
+          level: string
+          question_ids: string[]
+          due_date: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          class_id: string
+          professor_id: string
+          title: string
+          modes?: string[]
+          level?: string
+          question_ids: string[]
+          due_date?: string | null
+          created_at?: string
+        }
+        Update: {
+          title?: string
+          due_date?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'hsk_assignments_class_id_fkey'
+            columns: ['class_id']
+            isOneToOne: false
+            referencedRelation: 'classes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      hsk_assignment_submissions: {
+        Row: {
+          id: string
+          assignment_id: string
+          student_id: string
+          answers: Json
+          score: number
+          total: number
+          submitted_at: string
+        }
+        Insert: {
+          id?: string
+          assignment_id: string
+          student_id: string
+          answers?: Json
+          score?: number
+          total?: number
+          submitted_at?: string
+        }
+        Update: {
+          answers?: Json
+          score?: number
+          total?: number
+          submitted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'hsk_assignment_submissions_assignment_id_fkey'
+            columns: ['assignment_id']
+            isOneToOne: false
+            referencedRelation: 'hsk_assignments'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       hsk_feedback: {
         Row: {
           id: string

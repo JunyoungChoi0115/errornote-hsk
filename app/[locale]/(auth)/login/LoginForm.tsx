@@ -30,16 +30,16 @@ function authErrorText(message: string): string {
 
 export default function LoginForm({ redirectTo }: Props) {
   const t = useTranslations("auth.login");
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const callbackUrl = () => {
+  const callbackUrl = (next = redirectTo) => {
     const callback = new URL("/api/auth/callback", window.location.origin);
-    if (redirectTo) callback.searchParams.set("next", redirectTo);
+    if (next) callback.searchParams.set("next", next);
     return callback.toString();
   };
 
@@ -55,6 +55,24 @@ export default function LoginForm({ redirectTo }: Props) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const em = email.trim();
+    if (mode === "reset") {
+      if (!em) return setMsg({ ok: false, text: "가입한 이메일을 입력해 주세요." });
+      setBusy(true);
+      setMsg(null);
+      try {
+        // 메일 링크 → /api/auth/callback(세션 생성) → /reset-password 에서 새 비밀번호 설정
+        const { error } = await createBrowserClient().auth.resetPasswordForEmail(em, {
+          redirectTo: callbackUrl("/reset-password"),
+        });
+        if (error) throw error;
+        setMsg({ ok: true, text: "비밀번호 재설정 메일을 보냈어요. 메일의 링크를 누르면 새 비밀번호를 정할 수 있어요." });
+      } catch (err) {
+        setMsg({ ok: false, text: authErrorText((err as Error).message || "처리하지 못했어요.") });
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (!em || !password) return setMsg({ ok: false, text: "이메일과 비밀번호를 입력해 주세요." });
     if (mode === "signup" && password.length < 6) return setMsg({ ok: false, text: "비밀번호는 6자 이상이어야 해요." });
     setBusy(true);
@@ -103,12 +121,12 @@ export default function LoginForm({ redirectTo }: Props) {
             key={m}
             type="button"
             role="tab"
-            aria-selected={mode === m}
+            aria-selected={mode === m || (m === "login" && mode === "reset")}
             onClick={() => {
               setMode(m);
               setMsg(null);
             }}
-            className={`flex-1 rounded-lg py-1.5 text-sm font-semibold ${mode === m ? "bg-surface text-ink shadow-sm" : "text-bodytx"}`}
+            className={`flex-1 rounded-lg py-1.5 text-sm font-semibold ${mode === m || (m === "login" && mode === "reset") ? "bg-surface text-ink shadow-sm" : "text-bodytx"}`}
           >
             {label}
           </button>
@@ -138,6 +156,7 @@ export default function LoginForm({ redirectTo }: Props) {
             required
           />
         </div>
+        {mode !== "reset" && (
         <div>
           <label htmlFor="auth-password" className="mb-1 block text-xs font-semibold text-muted">
             비밀번호{mode === "signup" ? " (6자 이상)" : ""}
@@ -152,9 +171,34 @@ export default function LoginForm({ redirectTo }: Props) {
             required
           />
         </div>
+        )}
         <button type="submit" disabled={busy} className="hsk-btn w-full">
-          {busy ? "처리 중…" : mode === "login" ? "로그인" : "가입하기"}
+          {busy ? "처리 중…" : mode === "login" ? "로그인" : mode === "signup" ? "가입하기" : "재설정 메일 보내기"}
         </button>
+        {mode === "login" && (
+          <button
+            type="button"
+            onClick={() => {
+              setMode("reset");
+              setMsg(null);
+            }}
+            className="block w-full text-center text-[12.5px] text-muted underline underline-offset-2 hover:text-ink"
+          >
+            비밀번호를 잊으셨나요?
+          </button>
+        )}
+        {mode === "reset" && (
+          <button
+            type="button"
+            onClick={() => {
+              setMode("login");
+              setMsg(null);
+            }}
+            className="block w-full text-center text-[12.5px] text-muted underline underline-offset-2 hover:text-ink"
+          >
+            ← 로그인으로 돌아가기
+          </button>
+        )}
         {msg && (
           <p role="status" className={`text-[13px] ${msg.ok ? "text-jade" : "text-seal"}`}>
             {msg.text}
