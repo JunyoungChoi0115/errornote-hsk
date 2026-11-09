@@ -10,6 +10,7 @@ import { resolveSpeciesCode } from '@/lib/graduation'
 import { recordDexEncounter } from '@/lib/error-dex'
 import { addLeaguePoints, LEAGUE_POINTS_PER_SUBMISSION } from '@/lib/league'
 import type { AnalyzeRequest, AnalysisResponse, FossilizationWarning, IclExample } from '@/types'
+import { isAiConfigured } from '@/lib/ai-available'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -20,6 +21,13 @@ const MAX_DRAFT_LENGTH = 8000
 type AnalyzeBody = Omit<AnalyzeRequest, 'studentId'>
 
 export async function POST(req: Request) {
+  // 무료 모드(AI 키 없음): 분석 대신 안내
+  if (!isAiConfigured()) {
+    return NextResponse.json(
+      { error: 'AI 분석은 지금 꺼져 있어요(무료 모드). 작문은 저장해 두고, HSK 문제·단어·오답 복습을 이용해 주세요.', code: 'ai_off' },
+      { status: 503 },
+    )
+  }
   let body: Partial<AnalyzeBody>
   try {
     body = (await req.json()) as Partial<AnalyzeBody>

@@ -127,6 +127,11 @@ export default function HskSessionClient({
     return (
       <Card className="space-y-3 p-6 text-center">
         <p className="text-sm text-terra">{error}</p>
+        {mode === "concept" && (
+          <a href="/grammar" className="inline-block rounded-md border border-blue/30 px-3 py-1.5 text-xs font-semibold text-blue-dark">
+            문법 탭에서 개념 보기 →
+          </a>
+        )}
         <button
           type="button"
           onClick={() => void generate()}

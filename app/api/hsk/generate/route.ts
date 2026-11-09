@@ -3,6 +3,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { generateHskQuestion, logHskQuestion } from '@/lib/hsk-generate'
 import { isHskArea, isHskLevel, isHskMode } from '@/lib/hsk'
+import { AI_OFF_MESSAGE, isAiConfigured } from '@/lib/ai-available'
 import type { HskGenerateResponse } from '@/types/hsk'
 
 export const runtime = 'nodejs'
@@ -37,6 +38,10 @@ export async function POST(req: Request) {
   }
   if (area === 'listening') {
     return NextResponse.json({ error: '듣기는 /api/hsk/listening/generate 를 사용하세요' }, { status: 400 })
+  }
+
+  if (!isAiConfigured()) {
+    return NextResponse.json({ error: AI_OFF_MESSAGE, code: 'ai_off' }, { status: 503 })
   }
 
   try {

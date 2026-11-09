@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { completeJSON, FAST_MODEL_ID } from '@/lib/claude'
 import { extractFirstJsonObject } from '@/lib/parser'
+import { isAiConfigured } from '@/lib/ai-available'
 
 export const runtime = 'nodejs'
 export const maxDuration = 20
@@ -24,6 +25,9 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as { text?: unknown }
   const text = typeof body.text === 'string' ? body.text.trim().slice(0, MAX) : ''
   if (!text) return NextResponse.json({ error: 'text 는 필수입니다' }, { status: 400 })
+
+  // 무료 모드(AI 키 없음)면 바로 돌려보낸다 — 화면은 예문만 보여 준다
+  if (!isAiConfigured()) return NextResponse.json({ error: 'ai_off' }, { status: 503 })
 
   const hit = cache.get(text)
   if (hit) return NextResponse.json(hit)
