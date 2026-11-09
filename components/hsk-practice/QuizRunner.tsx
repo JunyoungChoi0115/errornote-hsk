@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Plus, RotateCcw, Volume2, X } from "lucide-react";
+import { Check, Loader2, Plus, RotateCcw, Volume2, X } from "lucide-react";
 import { LEVEL_BADGE_MODES, QLABEL } from "@/lib/hsk-practice/constants";
 import { escapeHtml, qhtmlFor, SENTENCE_MODES } from "@/lib/hsk-practice/quiz";
-import { speak, ttsSupported } from "@/lib/hsk-practice/tts";
+import { ttsSupported } from "@/lib/hsk-practice/tts";
+import { playListening, stopListening } from "@/lib/hsk-practice/listen-audio";
 import { todayStr } from "@/lib/hsk-practice/progress";
 import { wordInfo, type WordSources } from "@/lib/hsk-practice/word-info";
 import type { HskProgress, QuizItem, QuizMode } from "@/lib/hsk-practice/types";
@@ -45,6 +46,8 @@ export default function QuizRunner({ items, title, progress, update, words, word
   const [score, setScore] = useState(0);
   const [wrong, setWrong] = useState<QuizItem[]>([]);
   const [added, setAdded] = useState<Set<string>>(new Set());
+  // 듣기 음성 상태(성우 음성 생성 중 표시)
+  const [audioState, setAudioState] = useState<"loading" | "playing" | "idle">("idle");
   // 문항별로 고른 보기(텍스트) — 결과지 PDF·교수님께 보내기에 쓴다
   const [log, setLog] = useState<{ item: QuizItem; chosen: string | null }[]>([]);
   const [showSheet, setShowSheet] = useState(false);
@@ -56,9 +59,12 @@ export default function QuizRunner({ items, title, progress, update, words, word
 
   // 듣기 문제는 열릴 때 자동 재생
   useEffect(() => {
-    if (!done && item.mode === "listen" && item.audio && ttsSupported()) {
-      const t = setTimeout(() => speak(item.audio!), 350);
-      return () => clearTimeout(t);
+    if (!done && item.mode === "listen" && item.audio) {
+      const t = setTimeout(() => void playListening(item.audio!, setAudioState), 350);
+      return () => {
+        clearTimeout(t);
+        stopListening();
+      };
     }
   }, [i, done, item]);
 
@@ -210,11 +216,16 @@ export default function QuizRunner({ items, title, progress, update, words, word
 
         {item.mode === "listen" && (
           <div className="mb-3 flex flex-wrap items-center gap-3">
-            <button type="button" className="hsk-btn inline-flex items-center gap-1.5 px-4 py-2.5" onClick={() => item.audio && speak(item.audio)}>
-              <Volume2 size={16} aria-hidden /> 다시 듣기
+            <button type="button" className="hsk-btn inline-flex items-center gap-1.5 px-4 py-2.5" onClick={() => item.audio && void playListening(item.audio, setAudioState)}>
+              {audioState === "loading" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Volume2 size={16} aria-hidden />}
+              {audioState === "loading" ? "음성 만드는 중…" : "다시 듣기"}
             </button>
             <span className="text-[12px] text-muted">
-              {ttsSupported() ? "문장을 듣고 알맞은 답을 고르세요." : "이 브라우저는 음성 합성을 지원하지 않아 아래 스크립트를 읽고 푸세요."}
+              {audioState === "loading"
+                ? "성우 음성을 만드는 중이에요(처음 한 번 2~5초)."
+                : ttsSupported()
+                  ? "문장을 듣고 알맞은 답을 고르세요."
+                  : "이 브라우저는 음성 합성을 지원하지 않아 아래 스크립트를 읽고 푸세요."}
             </span>
             {!ttsSupported() && (
               <p lang="zh" className="w-full rounded-xl bg-surface-2 p-3 font-cn-sans text-[14px] text-ink">

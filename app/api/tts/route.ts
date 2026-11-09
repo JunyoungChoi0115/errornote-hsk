@@ -8,6 +8,8 @@ import {
   pickBrightVoice,
   getBrightVoicePool,
   getVoicePools,
+  getVoiceCatalog,
+  type VoicePools,
   BRIGHT_VOICE_SETTINGS,
   ElevenLabsError,
   TTS_MAX_CHARS,
@@ -20,6 +22,26 @@ export const runtime = 'nodejs'
 export const maxDuration = 30
 
 const AGES: readonly SpeakerAge[] = ['child', 'young', 'adult', 'senior']
+
+// 듣기 지문용 voice_settings — 성우마다 빠르기·억양이 들쭉날쭉하지 않게 안정도(stability)를 올리고
+// 과장된 연기(style)를 끄고, 말 빠르기(speed)를 모든 성우에 똑같이 고정한다(HSK 듣기처럼 또박또박).
+const LISTEN_VOICE_SETTINGS = {
+  stability: 0.75,
+  similarity_boost: 0.8,
+  style: 0,
+  use_speaker_boost: true,
+  speed: 0.92,
+} as const
+/** 화자가 바뀔 때 넣는 쉼(초) — 대화가 숨 없이 붙어 들리지 않게 */
+const TURN_PAUSE_SEC = 0.45
+
+/** HSK 듣기용 성우 풀 — 어린이·노인 목소리는 빼고 청년·성인만(대화 어투가 어색하지 않게). 내레이션은 성인 여성 고정. */
+function listeningPools(): VoicePools {
+  const c = getVoiceCatalog()
+  const male = [...c.male.young, ...c.male.adult]
+  const female = [...c.female.young, ...c.female.adult]
+  return { male, female, narrator: c.female.adult[0] ?? female[0] }
+}
 
 // 멀티보이스 화자별 합성의 동시 호출 수(ElevenLabs tier 동시요청 한도 회피 — 예: Creator≈5).
 // 기본 3(안전 마진). env TTS_CONCURRENCY 로 조정.
@@ -121,8 +143,8 @@ export async function POST(req: Request): Promise<Response> {
       const distinct = turns.map((t) => ({ label: t.label, speaker: t.speaker }))
       const bodyCast = parseBodyCast(body)
       const voiceByLabel = bodyCast.length
-        ? { ...assignSpeakerVoices(distinct, seed), ...assignCastVoices(bodyCast, seed) }
-        : assignSpeakerVoices(distinct, seed)
+        ? { ...assignSpeakerVoices(distinct, seed, listeningPools()), ...assignCastVoices(bodyCast, seed) }
+        : assignSpeakerVoices(distinct, seed, listeningPools())
 
       const loudnessOn =
         process.env.TTS_MULTIVOICE_LOUDNESS !== '0' && process.env.TTS_MULTIVOICE_LOUDNESS !== 'off'
@@ -138,12 +160,14 @@ export async function POST(req: Request): Promise<Response> {
             synthesizeSpeech(t.spoken, {
               voiceId: voiceByLabel[t.label],
               outputFormat: `pcm_${TTS_PCM_SAMPLE_RATE}`,
+              voiceSettings: { ...LISTEN_VOICE_SETTINGS },
             }),
           )
-          const segments = parts.map((p) => {
+          const pause = new Int16Array(Math.round(TTS_PCM_SAMPLE_RATE * TURN_PAUSE_SEC))
+          const segments = parts.flatMap((p, i) => {
             const seg = pcmBufferToInt16(p.audio)
             normalizePcm(seg)
-            return seg
+            return i < parts.length - 1 ? [seg, pause] : [seg]
           })
           return new Response(pcmSegmentsToWav(segments), {
             status: 200,
@@ -157,7 +181,7 @@ export async function POST(req: Request): Promise<Response> {
       // 2) mp3 이어붙이기(정규화 없음).
       try {
         const parts = await mapWithConcurrency(turns, TTS_CONCURRENCY, (t) =>
-          synthesizeSpeech(t.spoken, { voiceId: voiceByLabel[t.label] }),
+          synthesizeSpeech(t.spoken, { voiceId: voiceByLabel[t.label], voiceSettings: { ...LISTEN_VOICE_SETTINGS } }),
         )
         const combined = Buffer.concat(parts.map((p) => Buffer.from(p.audio)))
         return new Response(combined, {
@@ -182,7 +206,7 @@ export async function POST(req: Request): Promise<Response> {
             ),
             voiceSettings: { ...BRIGHT_VOICE_SETTINGS },
           }
-        : {}
+        : { voiceId: listeningPools().narrator, voiceSettings: { ...LISTEN_VOICE_SETTINGS } }
     const { audio, contentType } = await synthesizeSpeech(turns.map((t) => t.spoken).join(' '), brightOpts)
     return new Response(audio, {
       status: 200,

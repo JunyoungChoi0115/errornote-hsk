@@ -6,7 +6,8 @@ import { useHskData } from "@/lib/hsk-practice/data";
 import { AREA_UNITS, CONCEPT_UNITS, pickConceptItems, type ConceptArea } from "@/lib/hsk-practice/concepts";
 import { QLABEL } from "@/lib/hsk-practice/constants";
 import { escapeHtml, qhtmlFor } from "@/lib/hsk-practice/quiz";
-import { speak, ttsSupported } from "@/lib/hsk-practice/tts";
+import { ttsSupported } from "@/lib/hsk-practice/tts";
+import { playListening } from "@/lib/hsk-practice/listen-audio";
 import type { QuizItem } from "@/lib/hsk-practice/types";
 import WorksheetSolver from "./WorksheetSolver";
 import { LoadState, Rich } from "./ui";
@@ -113,7 +114,7 @@ export default function ConceptStudy({ area, level }: { area: ConceptArea; level
             {it.audio && (
               <div className="mt-2 rounded-lg bg-surface-2 p-3">
                 {ttsSupported() && (
-                  <button type="button" onClick={() => speak(it.audio!)} className="hsk-chip mb-1.5 inline-flex items-center gap-1">
+                  <button type="button" onClick={() => void playListening(it.audio!)} className="hsk-chip mb-1.5 inline-flex items-center gap-1">
                     <Volume2 size={14} aria-hidden /> 대본 듣기
                   </button>
                 )}

@@ -8,7 +8,8 @@ import ResultSheet from "./ResultSheet";
 import SendToProfessor from "./SendToProfessor";
 import { Rich } from "./ui";
 import { Volume2 } from "lucide-react";
-import { speak, ttsSupported } from "@/lib/hsk-practice/tts";
+import { ttsSupported } from "@/lib/hsk-practice/tts";
+import { playListening } from "@/lib/hsk-practice/listen-audio";
 
 // 문제지 온라인 풀이 — 한 화면에 모든 문항을 띄워 답을 고르고, 다 풀면 채점해
 // 결과지(고른 답·정답·해설, PDF 저장)를 보여주고 그대로 교수님께 제출할 수 있다.
@@ -67,7 +68,7 @@ export default function WorksheetSolver({ items, title, onBack }: { items: QuizI
                 {it.lv ? ` · HSK ${it.lv}급` : ""}
               </p>
               {it.audio && ttsSupported() && (
-                <button type="button" onClick={() => speak(it.audio!)} className="hsk-chip mt-1.5 inline-flex items-center gap-1">
+                <button type="button" onClick={() => void playListening(it.audio!)} className="hsk-chip mt-1.5 inline-flex items-center gap-1">
                   <Volume2 size={14} aria-hidden /> 듣기
                 </button>
               )}
