@@ -27,19 +27,19 @@ interface Row {
   likes: number;
   dislikes: number;
 }
-type NewWord = { term: string; pinyin: string; meaning: string; example: string; category: string };
+type NewWord = { term: string; pinyin: string; meaning: string; example: string; example_pinyin: string; example_meaning: string; category: string };
 
-const empty: NewWord = { term: "", pinyin: "", meaning: "", example: "", category: "meme" };
+const empty: NewWord = { term: "", pinyin: "", meaning: "", example: "", example_pinyin: "", example_meaning: "", category: "meme" };
 
-/** 한 줄: 한자 | 병음 | 뜻 | 예문 | 분야  (구분자는 | 또는 탭) */
+/** 한 줄: 한자 | 병음 | 뜻 | 예문 | 분야 | 예문 병음 | 예문 뜻  (구분자는 | 또는 탭, 뒤 두 칸은 선택) */
 function parseLines(text: string): NewWord[] {
   return text
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean)
     .map((l) => {
-      const [term = "", pinyin = "", meaning = "", example = "", cat = ""] = l.split(/\s*[|\t]\s*/);
-      return { term, pinyin, meaning, example, category: CAT_BY_LABEL[cat.trim()] ?? "meme" };
+      const [term = "", pinyin = "", meaning = "", example = "", cat = "", example_pinyin = "", example_meaning = ""] = l.split(/\s*[|\t]\s*/);
+      return { term, pinyin, meaning, example, example_pinyin, example_meaning, category: CAT_BY_LABEL[cat.trim()] ?? "meme" };
     })
     .filter((w) => w.term && w.meaning);
 }
@@ -115,6 +115,8 @@ export default function AdminHotwords() {
           <input aria-label="병음" placeholder="병음 (예: tǎng píng)" value={one.pinyin} onChange={(e) => setOne({ ...one, pinyin: e.target.value })} className={input} />
           <input aria-label="뜻" placeholder="뜻 (예: 경쟁을 포기하고 드러눕다)" value={one.meaning} onChange={(e) => setOne({ ...one, meaning: e.target.value })} className={`${input} sm:col-span-2`} />
           <input aria-label="예문" placeholder="예문 (중국어)" lang="zh" value={one.example} onChange={(e) => setOne({ ...one, example: e.target.value })} className={`${input} sm:col-span-2`} />
+          <input aria-label="예문 병음" placeholder="예문 병음 (예: Wǒ yòu tǎngpíng le.)" value={one.example_pinyin} onChange={(e) => setOne({ ...one, example_pinyin: e.target.value })} className={`${input} sm:col-span-2`} />
+          <input aria-label="예문 뜻" placeholder="예문 뜻 (한국어)" value={one.example_meaning} onChange={(e) => setOne({ ...one, example_meaning: e.target.value })} className={`${input} sm:col-span-2`} />
           <select aria-label="분야" value={one.category} onChange={(e) => setOne({ ...one, category: e.target.value })} className={input}>
             {CATS.map((c) => (
               <option key={c.key} value={c.key}>
@@ -131,14 +133,14 @@ export default function AdminHotwords() {
       <section className="hsk-card p-4">
         <h3 className="text-[14px] font-bold text-ink">여러 개 한 번에 (붙여넣기)</h3>
         <p className="mt-0.5 text-[12px] text-muted">
-          한 줄에 하나씩 <code className="rounded bg-surface-2 px-1">한자 | 병음 | 뜻 | 예문 | 분야</code> — 엑셀에서 다섯 칸을 복사해 붙여도 돼요(탭 구분). 분야: 시사·경제·연예·문화·게임·밈
+          한 줄에 하나씩 <code className="rounded bg-surface-2 px-1">한자 | 병음 | 뜻 | 예문 | 분야 | 예문 병음 | 예문 뜻</code>(뒤 두 칸은 선택) — 엑셀에서 다섯 칸을 복사해 붙여도 돼요(탭 구분). 분야: 시사·경제·연예·문화·게임·밈
         </p>
         <textarea
           aria-label="여러 줄 붙여넣기"
           rows={5}
           value={bulk}
           onChange={(e) => setBulk(e.target.value)}
-          placeholder={"内卷 | nèi juǎn | 과도한 내부 경쟁 | 现在学校里内卷太严重了。 | 시사\n摆烂 | bǎi làn | 될 대로 되라며 손 놓다 | 考试前一天他直接摆烂了。 | 밈"}
+          placeholder={"内卷 | nèijuǎn | 과도한 내부 경쟁 | 现在学校里内卷太严重了。 | 시사 | Xiànzài xuéxiào lǐ nèijuǎn tài yánzhòng le. | 요즘 학교 안 경쟁이 너무 심하다.\n摆烂 | bǎilàn | 될 대로 되라며 손 놓다 | 考试前一天他直接摆烂了。 | 밈"}
           className={`${input} mt-2 font-mono text-[12.5px]`}
         />
         <button type="button" disabled={busy || !preview.length} onClick={() => void add(preview)} className="hsk-btn mt-2 w-full">

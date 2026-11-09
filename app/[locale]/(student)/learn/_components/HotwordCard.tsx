@@ -10,6 +10,7 @@ import {
   ThumbsDown,
   ThumbsUp,
   Volume2,
+  Loader2,
 } from "lucide-react";
 import { useRouter } from "@/i18n/routing";
 import { pinyinToneParts, toneTextClass } from "@/lib/pinyin-tone";
@@ -49,16 +50,23 @@ interface DisplayWord {
   pinyin: string;
   meaning: string;
   example: string;
+  /** 예문 병음·뜻(운영자가 넣은 값) */
+  examplePinyin?: string;
+  exampleMeaning?: string;
   categoryKey: UiCategoryKey;
 }
 
-function fromHotword(h: Hotword): DisplayWord {
+type DeckHotword = Hotword & { examplePinyin?: string | null; exampleMeaning?: string | null };
+
+function fromHotword(h: DeckHotword): DisplayWord {
   return {
     id: h.id,
     term: h.term,
     pinyin: h.pinyin ?? "",
     meaning: h.meaning ?? "",
     example: h.example ?? "",
+    examplePinyin: h.examplePinyin ?? undefined,
+    exampleMeaning: h.exampleMeaning ?? undefined,
     categoryKey: h.category,
   };
 }
@@ -126,6 +134,9 @@ export default function HotwordCard({
   const [voted, setVoted] = useState<HotwordVote | null>(null);
   const [busy, setBusy] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  // 지금 음성을 만드는 중인 글(단어/예문) — 버튼에 "생성 중" 표시
+  const [speakingText, setSpeakingText] = useState<string | null>(null);
+  const audioCache = useRef<Map<string, Blob>>(new Map());
   // 예문 병음·뜻(서버에서 생성, 예문별 캐시)
   const [gloss, setGloss] = useState<Record<string, { pinyin: string; meaning: string } | null>>({});
   // 발음 성우 성별 — 이용자 선택(기본 여성). speak() 가 서버에 전달해 해당 성별 풀에서 랜덤.
@@ -144,7 +155,19 @@ export default function HotwordCard({
       if (ttsSupported()) browserSpeak(zhOnly(text) || text, voiceGender);
       return;
     }
+    // 한 번 만든 음성은 기억해 두고 다시 누르면 바로 재생
+    const key = `${voiceGender}:${text}`;
+    const cached = audioCache.current.get(key);
+    if (cached) {
+      try {
+        await playNormalized(cached);
+        return;
+      } catch {
+        /* 아래에서 새로 만든다 */
+      }
+    }
     setSpeaking(true);
+    setSpeakingText(text);
     try {
       const res = await fetch("/api/tts", {
         method: "POST",
@@ -157,19 +180,23 @@ export default function HotwordCard({
         if (ttsSupported()) browserSpeak(zhOnly(text) || text, voiceGender);
         return;
       }
-      await playNormalized(await res.blob());
+      const blob = await res.blob();
+      audioCache.current.set(key, blob);
+      await playNormalized(blob);
     } catch {
       // 네트워크·디코딩 실패도 브라우저 음성으로
       if (ttsSupported()) browserSpeak(zhOnly(text) || text, voiceGender);
     } finally {
       setSpeaking(false);
+      setSpeakingText(null);
     }
   }
 
   // 예문이 바뀌면 병음·뜻을 받아 온다(실패하면 예문만 보여 준다).
   const example = word?.example ?? "";
+  const storedGloss = !!word?.examplePinyin;
   useEffect(() => {
-    if (!example || example in gloss) return;
+    if (!example || storedGloss || example in gloss) return;
     let alive = true;
     void (async () => {
       try {
@@ -187,7 +214,7 @@ export default function HotwordCard({
     return () => {
       alive = false;
     };
-  }, [example]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [example, storedGloss]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 카드가 바뀌면 투표 표시는 초기화
   useEffect(() => {
@@ -199,11 +226,13 @@ export default function HotwordCard({
     void (async () => {
       try {
         const r = await fetch("/api/hotwords/deck");
-        const j = (await r.json()) as { items?: Hotword[] };
+        const j = (await r.json()) as { items?: DeckHotword[] };
         if (!r.ok || !j.items?.length) return;
         setDeck((d) => {
+          // 이미 있는 카드(오늘의 단어)는 예문 병음·뜻이 담긴 덱 버전으로 바꾸고, 나머지는 뒤에 붙인다
+          const byId = new Map(j.items!.map((h) => [h.id, fromHotword(h)] as const));
           const have = new Set(d.map((x) => x.id));
-          return [...d, ...j.items!.filter((h) => !have.has(h.id)).map(fromHotword)];
+          return [...d.map((x) => (x.id && byId.has(x.id) ? byId.get(x.id)! : x)), ...j.items!.filter((h) => !have.has(h.id)).map(fromHotword)];
         });
       } catch {
         /* 덱을 못 받아도 오늘의 단어 1장은 보인다 */
@@ -287,7 +316,7 @@ export default function HotwordCard({
     setError(null);
     try {
       const r = await fetch(`/api/hotwords/deck?category=${cat}`);
-      const j = (await r.json()) as { items?: Hotword[] };
+      const j = (await r.json()) as { items?: DeckHotword[] };
       if (r.ok && j.items?.length) {
         setDeck(j.items.map(fromHotword));
         setIdx(0);
@@ -450,11 +479,11 @@ export default function HotwordCard({
                   type="button"
                   onClick={() => speak(w.term)}
                   disabled={speaking}
-                  aria-label={`단어 ${w.term} 발음 듣기`}
+                  aria-label={speakingText === w.term ? "음성 생성 중" : `단어 ${w.term} 발음 듣기`}
                   title="단어 발음 듣기"
                   className={`${iconBtn} disabled:opacity-50`}
                 >
-                  <Volume2 size={15} aria-hidden />
+                  {speakingText === w.term ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Volume2 size={15} aria-hidden />}
                 </button>
                 <button
                   type="button"
@@ -482,18 +511,22 @@ export default function HotwordCard({
                 <div className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-ivory px-2.5 py-1.5">
                   <div className="min-w-0">
                     <p lang="zh" className="font-cn text-sm leading-relaxed text-ink">{w.example}</p>
-                    {gloss[w.example] ? (
-                      <>
-                        <p lang="zh-Latn" className="mt-0.5 text-[12px] leading-snug">
-                          {pinyinToneParts(gloss[w.example]!.pinyin).map((p, i) => (
-                            <span key={i} className={toneTextClass(p.tone)}>
-                              {p.text}
-                            </span>
-                          ))}
-                        </p>
-                        <p className="mt-0.5 text-[12px] leading-snug text-bodytx">{gloss[w.example]!.meaning}</p>
-                      </>
-                    ) : !(w.example in gloss) ? (
+                    {(() => {
+                      const g = w.examplePinyin ? { pinyin: w.examplePinyin, meaning: w.exampleMeaning ?? "" } : gloss[w.example];
+                      return g ? (
+                        <>
+                          <p lang="zh-Latn" className="mt-0.5 text-[12px] leading-snug">
+                            {pinyinToneParts(g.pinyin).map((p, i) => (
+                              <span key={i} className={toneTextClass(p.tone)}>
+                                {p.text}
+                              </span>
+                            ))}
+                          </p>
+                          {g.meaning && <p className="mt-0.5 text-[12px] leading-snug text-bodytx">{g.meaning}</p>}
+                        </>
+                      ) : null;
+                    })()}
+                    {w.examplePinyin || gloss[w.example] ? null : !(w.example in gloss) ? (
                       <p className="mt-0.5 h-3 w-40 animate-pulse rounded bg-hairline" aria-label="병음·뜻 불러오는 중" />
                     ) : null}
                   </div>
@@ -501,13 +534,19 @@ export default function HotwordCard({
                     type="button"
                     onClick={() => speak(w.example)}
                     disabled={speaking}
-                    aria-label="예문 발음 듣기"
+                    aria-label={speakingText === w.example ? "음성 생성 중" : "예문 발음 듣기"}
                     title="예문 듣기"
                     className={`${iconBtn} h-7 w-7 shrink-0 disabled:opacity-50`}
                   >
-                    <Volume2 size={14} aria-hidden />
+                    {speakingText === w.example ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Volume2 size={14} aria-hidden />}
                   </button>
                 </div>
+              )}
+              {/* 음성 생성 대기 안내 — 성우 음성은 처음 만들 때 2~4초 걸린다(두 번째부터는 바로 재생) */}
+              {(speakingText === w.term || speakingText === w.example) && (
+                <p role="status" className="flex items-center gap-1.5 rounded-full bg-terra-soft px-3 py-1 text-[11.5px] font-semibold text-terra-dark">
+                  <Loader2 size={12} className="animate-spin" aria-hidden /> 성우 음성을 만드는 중이에요… 2~4초 걸려요
+                </p>
               )}
               {/* 성우 성별 선택 — 여/남. 선택한 성별 풀에서 재생 시 랜덤으로 고른다. */}
               <div className="mt-1 flex items-center gap-1.5" role="group" aria-label="성우 성별">

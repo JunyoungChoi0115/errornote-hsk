@@ -957,6 +957,9 @@ export type Database = {
           literal: string | null
           meaning: string | null
           example: string | null
+          // 20261109000007 추가 — 기존 select(HOTWORD_COLS)엔 없어서 선택 필드로 둔다
+          example_pinyin?: string | null
+          example_meaning?: string | null
           origin: string | null
           register_tag: string | null
           sources: Json
@@ -977,6 +980,8 @@ export type Database = {
           literal?: string | null
           meaning?: string | null
           example?: string | null
+          example_pinyin?: string | null
+          example_meaning?: string | null
           origin?: string | null
           register_tag?: string | null
           sources?: Json
@@ -997,6 +1002,8 @@ export type Database = {
           literal?: string | null
           meaning?: string | null
           example?: string | null
+          example_pinyin?: string | null
+          example_meaning?: string | null
           origin?: string | null
           register_tag?: string | null
           sources?: Json

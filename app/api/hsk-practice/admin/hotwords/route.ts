@@ -27,14 +27,14 @@ export async function GET() {
   if (g.fail) return g.fail
   const { data, error } = await createAdminClient()
     .from('hotwords')
-    .select('id, term, category, pinyin, meaning, example, status, first_seen, impressions, likes, dislikes')
+    .select('id, term, category, pinyin, meaning, example, example_pinyin, example_meaning, status, first_seen, impressions, likes, dislikes')
     .order('created_at', { ascending: false })
     .limit(300)
   if (error) return NextResponse.json({ error: '불러오지 못했어요' }, { status: 500 })
   return NextResponse.json({ items: data ?? [] })
 }
 
-/** body: { items: [{ term, category, pinyin?, meaning?, example?, literal? }] } — 같은 한자는 건너뛴다 */
+/** body: { items: [{ term, category, pinyin?, meaning?, example?, example_pinyin?, example_meaning?, literal? }] } — 같은 한자는 건너뛴다 */
 export async function POST(req: Request) {
   const g = await adminGuard()
   if (g.fail) return g.fail
@@ -52,6 +52,8 @@ export async function POST(req: Request) {
         pinyin: s(o.pinyin, 80) || null,
         meaning: s(o.meaning, 200) || null,
         example: s(o.example, 200) || null,
+        example_pinyin: s(o.example_pinyin, 300) || null,
+        example_meaning: s(o.example_meaning, 300) || null,
         literal: s(o.literal, 200) || null,
         status: 'active' as const,
         exposure_until: until,
