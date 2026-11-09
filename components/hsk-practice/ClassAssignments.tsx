@@ -38,10 +38,12 @@ export default function ClassAssignments({
   bank,
   active,
   onActive,
+  backLabel = "← 문제 화면으로",
 }: {
   bank: QuestionBank;
   active: ClassActive | null;
   onActive: (a: ClassActive | null) => void;
+  backLabel?: string;
 }) {
   const [list, setList] = useState<SetItem[] | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -93,6 +95,7 @@ export default function ClassAssignments({
         typeLabels={active.set.modes.map((m) => QLABEL_KO[m] ?? m)}
         title={active.set.title}
         hideReshuffle
+        backLabel={backLabel}
         onBack={close}
         onReshuffle={close}
       />
@@ -131,7 +134,7 @@ export default function ClassAssignments({
     return (
       <div className="space-y-4">
         <button type="button" onClick={close} className="rounded-lg border border-line2 bg-raise px-2.5 py-1 text-[12px] font-semibold text-bodytx hover:text-ink">
-          ← 문제 화면으로
+          {backLabel}
         </button>
         <header>
           <p className="hsk-eyebrow">📮 {set.classes?.name ?? "수업"} · 교수님 배포</p>

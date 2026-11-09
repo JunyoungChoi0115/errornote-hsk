@@ -19,9 +19,10 @@ interface Props {
   /** 교수 배포 세트 등: 제목 바꾸기 / "다시 뽑기" 숨기기 */
   title?: string;
   hideReshuffle?: boolean;
+  backLabel?: string;
 }
 
-export default function PrintSheet({ items, levelLabel, typeLabels, onBack, onReshuffle, title, hideReshuffle }: Props) {
+export default function PrintSheet({ items, levelLabel, typeLabels, onBack, onReshuffle, title, hideReshuffle, backLabel = "← 문제 화면으로" }: Props) {
   const today = new Date();
   const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, "0")}.${String(today.getDate()).padStart(2, "0")}`;
 
@@ -30,7 +31,7 @@ export default function PrintSheet({ items, levelLabel, typeLabels, onBack, onRe
       <div className="hsk-no-print mb-3 space-y-2">
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={onBack} className="rounded-lg border border-line2 bg-raise px-2.5 py-1 text-[12px] font-semibold text-bodytx hover:text-ink">
-            ← 문제 화면으로
+            {backLabel}
           </button>
           {!hideReshuffle && (
             <button type="button" onClick={onReshuffle} className="rounded-lg border border-line2 bg-raise px-2.5 py-1 text-[12px] font-semibold text-bodytx hover:text-ink">

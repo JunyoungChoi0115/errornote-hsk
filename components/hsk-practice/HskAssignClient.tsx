@@ -46,7 +46,7 @@ const LEVELS: { value: AssignLevel; label: string }[] = [
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "-");
 
-export default function HskAssignClient({ classes }: { classes: ProfClass[] }) {
+export default function HskAssignClient({ classes, initialClassId }: { classes: ProfClass[]; initialClassId?: string }) {
   const { data, error } = useHskData("questions");
   const [list, setList] = useState<SetRow[] | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -54,7 +54,7 @@ export default function HskAssignClient({ classes }: { classes: ProfClass[] }) {
 
   // 만들기 폼
   const today = new Date();
-  const [classId, setClassId] = useState(classes[0]?.id ?? "");
+  const [classId, setClassId] = useState(classes.find((c) => c.id === initialClassId)?.id ?? classes[0]?.id ?? "");
   const [title, setTitle] = useState(`HSK 연습 ${today.getMonth() + 1}/${today.getDate()}`);
   const [level, setLevel] = useState<AssignLevel>("all");
   const [modes, setModes] = useState<Set<QuizMode>>(new Set());
@@ -232,7 +232,7 @@ export default function HskAssignClient({ classes }: { classes: ProfClass[] }) {
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "배포하지 못했어요.");
-      setMsg({ ok: true, text: `${j.count}문항을 배포했어요. 학생들의 '문제' 화면 맨 위에 나타나요.` });
+      setMsg({ ok: true, text: `${j.count}문항을 배포했어요. 학생들의 '과제' 탭과 '문제' 화면 맨 위에 나타나요.` });
       setModes(new Set());
       void load();
     } catch (err) {
@@ -265,7 +265,7 @@ export default function HskAssignClient({ classes }: { classes: ProfClass[] }) {
       <PageHead
         eyebrow="HSK · 문제 배포"
         title="HSK 문제 배포"
-        sub="반을 고르고 문제 유형·급수·문항 수를 정하면, 같은 문항 세트가 반 학생 모두에게 나가요. 학생은 온라인으로 풀거나 PDF로 받아 풀 수 있고, 제출 결과는 여기서 볼 수 있어요."
+        sub="반을 고르고 문제 유형·급수·문항 수를 정하면, 같은 문항 세트가 반 학생 모두에게 나가요. 학생은 '과제' 탭에서 온라인으로 풀거나 PDF로 받아 풀 수 있고, 제출 결과는 여기서 볼 수 있어요."
       />
       {msg && <Notice>{msg.text}</Notice>}
 

@@ -3,6 +3,31 @@ import { getCurrentUser } from "@/lib/auth";
 import { getTranslations } from "next-intl/server";
 import { listAssignmentsForStudent } from "@/lib/assignments";
 import Card from "@/components/ui/Card";
+import { createServerClient } from "@/lib/supabase";
+import { QLABEL_KO } from "@/lib/hsk-practice/constants";
+
+// 교수님이 배포한 HSK 문제 세트(hsk_assignments) — RLS 로 수강 중인 반 것만 보인다.
+interface HskSetRow {
+  id: string;
+  title: string;
+  modes: string[];
+  question_ids: string[];
+  due_date: string | null;
+  classes: { name: string } | null;
+}
+async function loadHskSets(userId: string) {
+  const supabase = createServerClient();
+  const [{ data: sets }, { data: subs }] = await Promise.all([
+    supabase
+      .from("hsk_assignments")
+      .select("id, title, modes, question_ids, due_date, classes(name)")
+      .order("created_at", { ascending: false })
+      .limit(50),
+    supabase.from("hsk_assignment_submissions").select("assignment_id, score, total").eq("student_id", userId),
+  ]);
+  const subMap = new Map<string, { score: number; total: number }>((subs ?? []).map((s) => [s.assignment_id as string, s as { score: number; total: number }]));
+  return ((sets ?? []) as unknown as HskSetRow[]).map((a) => ({ ...a, sub: subMap.get(a.id) ?? null }));
+}
 
 function formatDue(
   iso: string | null,
@@ -27,13 +52,53 @@ export default async function StudentAssignmentsPage() {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  const items = await listAssignmentsForStudent(user.id);
+  const [items, hskSets] = await Promise.all([
+    listAssignmentsForStudent(user.id),
+    loadHskSets(user.id).catch(() => []),
+  ]);
   const pending = items.filter((i) => !i.submitted);
   const submitted = items.filter((i) => i.submitted);
 
   return (
     <main className="space-y-5">
       <h1 className="text-lg font-bold text-ink">{t("title")}</h1>
+
+      {hskSets.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold text-bodytx">📮 HSK 문제 과제 ({hskSets.length})</h2>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {hskSets.map((a) => (
+              <li key={a.id}>
+                <Card className="p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-ink">{a.title}</p>
+                      <p className="mt-1 text-xs text-muted">
+                        {a.classes?.name} · {a.question_ids.length}문항 · {t("dueLabel")}
+                        {formatDue(a.due_date, t)}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted">{a.modes.map((m) => QLABEL_KO[m] ?? m).join(" · ")}</p>
+                    </div>
+                    {a.sub && (
+                      <span className="shrink-0 rounded bg-jade/10 px-2 py-1 text-xs font-semibold text-jade">
+                        {a.sub.score}/{a.sub.total}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Link href={`/assignments/hsk/${a.id}`} className="hsk-chip">
+                      {a.sub ? "결과·해설 보기" : "온라인으로 풀기"}
+                    </Link>
+                    <Link href={`/assignments/hsk/${a.id}?view=pdf`} className="hsk-chip">
+                      PDF로 받기
+                    </Link>
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-bodytx">
