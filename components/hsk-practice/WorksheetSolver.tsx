@@ -7,6 +7,8 @@ import type { QuizItem } from "@/lib/hsk-practice/types";
 import ResultSheet from "./ResultSheet";
 import SendToProfessor from "./SendToProfessor";
 import { Rich } from "./ui";
+import { Volume2 } from "lucide-react";
+import { speak, ttsSupported } from "@/lib/hsk-practice/tts";
 
 // 문제지 온라인 풀이 — 한 화면에 모든 문항을 띄워 답을 고르고, 다 풀면 채점해
 // 결과지(고른 답·정답·해설, PDF 저장)를 보여주고 그대로 교수님께 제출할 수 있다.
@@ -64,6 +66,11 @@ export default function WorksheetSolver({ items, title, onBack }: { items: QuizI
                 {i + 1}. {QLABEL[it.mode] ?? it.mode}
                 {it.lv ? ` · HSK ${it.lv}급` : ""}
               </p>
+              {it.audio && ttsSupported() && (
+                <button type="button" onClick={() => speak(it.audio!)} className="hsk-chip mt-1.5 inline-flex items-center gap-1">
+                  <Volume2 size={14} aria-hidden /> 듣기
+                </button>
+              )}
               <Rich html={qhtmlFor(it, escapeHtml)} className="mt-1 font-cn-sans text-[15px] leading-relaxed text-ink" />
               <div className="mt-2.5 grid gap-1.5" role="radiogroup" aria-label={`${i + 1}번 보기`}>
                 {it.o.map((opt, k) => {

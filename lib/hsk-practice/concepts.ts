@@ -1,0 +1,180 @@
+// 실전 HSK '개념 학습' 무료 모드 — 문법 강의 노트(grammar.json) + 개념 설명 + 문제은행 예제·확인 문제를 묶는다.
+// AI 없이 동작한다. 영역(듣기·독해·쓰기)마다 맞는 개념 단원을 고른다.
+
+import type { Question, QuestionBank, QuizItem, QuizMode } from './types'
+import { isAllowedQuestion } from './assignment'
+
+export type ConceptArea = 'listening' | 'reading' | 'writing'
+
+export interface ConceptUnit {
+  id: string
+  title: string
+  /** 짧은 설명(HTML: <p>, <b>, .fa-ex 예문 블록) */
+  html: string
+  /** 함께 펼쳐 볼 문법 강의 노트 번호(grammar.json articles 인덱스) */
+  articles?: number[]
+  modes: QuizMode[]
+}
+
+const ex = (z: string, k: string) => `<div class="fa-ex"><div class="z">${z}</div><div class="k">${k}</div></div>`
+
+export const CONCEPT_UNITS: Record<string, ConceptUnit> = {
+  components: {
+    id: 'components',
+    title: '문장성분과 어순',
+    html:
+      '<p>중국어는 조사 대신 <b>어순</b>으로 문법 관계를 나타내요. 기본 틀은 <b>(관형어)주어 + 부사어 + 서술어 + 보어 + (관형어)목적어</b>예요. 시간·장소·부사·전치사구는 모두 서술어 <b>앞</b>(부사어 자리)에 와요.</p>' +
+      ex('我<b>昨天在图书馆</b>看了两个小时书。', '나는 어제 도서관에서 두 시간 동안 책을 봤다. — 시간·장소는 동사 앞'),
+    articles: [0, 1, 2, 3, 4, 5, 6, 7],
+    modes: ['build', 'order'],
+  },
+  ba: {
+    id: 'ba',
+    title: '把자문 (처치문)',
+    html:
+      '<p><b>주어 + 把 + 목적어 + 동사 + 기타 성분</b>. 목적어를 어떻게 "처리"했는지 말할 때 써요. 동사 뒤에는 반드시 了·결과보어·방향보어 같은 <b>기타 성분</b>이 붙고, 목적어는 듣는 사람도 아는 <b>특정한 것</b>이어야 해요. 부정사(没·不)와 조동사(要·能)는 <b>把 앞</b>에 와요.</p>' +
+      ex('我<b>把</b>作业写<b>完</b>了。', '나는 숙제를 다 했다.') +
+      ex('他<b>没把</b>门关上。', '그는 문을 닫지 않았다. — 没는 把 앞'),
+    modes: ['ba'],
+  },
+  bei: {
+    id: 'bei',
+    title: '被자문 (피동문)',
+    html:
+      '<p><b>주어(당하는 쪽) + 被(+ 행위자) + 동사 + 기타 성분</b>. 주로 좋지 않은 일을 당했을 때 써요. 행위자는 생략할 수 있고, 把자문처럼 동사 뒤에 기타 성분이 필요해요. 부정사·조동사는 <b>被 앞</b>.</p>' +
+      ex('我的自行车<b>被</b>偷了。', '내 자전거를 도둑맞았다.') +
+      ex('杯子<b>没被</b>他打破。', '컵은 그에게 깨지지 않았다.'),
+    modes: ['bei'],
+  },
+  buyu: {
+    id: 'buyu',
+    title: '동량·시량보어의 위치',
+    html:
+      '<p>동작의 <b>횟수(동량)</b>·<b>지속 시간(시량)</b>은 동사 <b>뒤</b>에 와요. 목적어가 <b>대명사</b>면 「동사 + 대명사 + 횟수」, <b>일반 명사</b>면 「동사 + 횟수 + 명사」 순서예요. 시량보어는 「동사 + 了 + 기간 + 명사」 또는 동사를 한 번 더 써서 「동사 + 명사 + 동사 + 了 + 기간」.</p>' +
+      ex('我见过<b>他一次</b>。 / 我看过<b>一次</b>这部电影。', '나는 그를 한 번 본 적 있다. / 이 영화를 한 번 봤다.') +
+      ex('我学了<b>三年</b>汉语。 = 我学汉语学了<b>三年</b>。', '나는 중국어를 3년 배웠다.'),
+    articles: [6],
+    modes: ['buyu'],
+  },
+  liang: {
+    id: 'liang',
+    title: '양사와 수량 표현',
+    html:
+      '<p>숫자와 명사 사이에는 <b>양사</b>가 꼭 들어가요: 一<b>本</b>书, 一<b>件</b>衣服, 一<b>条</b>河, 一<b>张</b>纸. 어림수는 <b>多</b>(十多个人: 열 몇 명), <b>来</b>(三十来岁: 서른 살 안팎), <b>左右</b>(一个小时左右: 한 시간쯤)로 나타내고, 大约와 左右를 같이 쓰면 의미가 겹쳐 틀린 문장이 돼요.</p>' +
+      ex('教室里有<b>二十多</b>个学生。', '교실에 학생이 스무 명 남짓 있다.'),
+    modes: ['liang', 'qpass', 'gaishu', 'qtrans'],
+  },
+  pandan: {
+    id: 'pandan',
+    title: '판단문 (是·不是·就是·倒是)',
+    html:
+      '<p>「A <b>是</b> B」는 A가 무엇인지 판단해요. 부정은 <b>不是</b>(没是 ✗). <b>就是</b>는 "바로 ~이다"로 강조하고, <b>倒是</b>는 "~이긴 한데"처럼 예상과 다른 점을 말할 때 써요. 형용사 서술어 앞에는 是를 쓰지 않아요.</p>' +
+      ex('他<b>就是</b>我们的新老师。', '그가 바로 우리 새 선생님이다.') + ex('这件衣服好看<b>倒是</b>好看，就是太贵了。', '이 옷이 예쁘긴 예쁜데, 너무 비싸다.'),
+    modes: ['pandan'],
+  },
+  cunxian: {
+    id: 'cunxian',
+    title: '존현문 (존재·출현·소실)',
+    html:
+      '<p><b>장소 + 동사 + 着/了 + 수량 + 명사</b>. 어떤 곳에 무엇이 있거나(존재) 나타나거나(출현) 사라졌음(소실)을 말해요. 문장 앞은 장소(在를 붙이지 않음), 뒤에 오는 사람·사물은 <b>불특정</b>(수량사)이에요.</p>' +
+      ex('桌子上放<b>着</b>一本书。', '책상 위에 책 한 권이 놓여 있다.') + ex('前面走来了<b>一个人</b>。', '앞에서 한 사람이 걸어왔다.'),
+    modes: ['cunxian'],
+  },
+  yiwen: {
+    id: 'yiwen',
+    title: '의문문 (吗·의문사·到底·难道)',
+    html:
+      '<p>의문사(谁·什么·哪儿·为什么)가 있으면 <b>吗를 붙이지 않아요</b> — 你去哪儿吗? ✗. <b>到底</b>는 의문사·정반의문문과 함께 "도대체", <b>难道…吗</b>는 반어(설마 ~란 말인가), 선택은 <b>还是</b>, 서면어로 "~인지 아닌지"는 <b>是否</b>.</p>' +
+      ex('你<b>到底</b>去不去？', '너 도대체 갈 거야 말 거야?') + ex('<b>难道</b>你不知道<b>吗</b>？', '설마 너 모른단 말이야?'),
+    modes: ['yiwen'],
+  },
+  xingrong: {
+    id: 'xingrong',
+    title: '형용사 술어문',
+    html:
+      '<p>형용사가 서술어일 때 <b>是를 쓰지 않고</b> 보통 很 같은 정도부사를 붙여요(她是漂亮 ✗ → 她很漂亮). 대상은 「<b>对 + 대상 + 형용사</b>」로 앞에 놓아요.</p>' +
+      ex('他<b>对</b>我很好。', '그는 나에게 잘해 준다.'),
+    modes: ['xingrong'],
+  },
+  chongdie: {
+    id: 'chongdie',
+    title: '동사·형용사 중첩',
+    html:
+      '<p>동사 중첩(<b>看看, 休息休息</b>)은 "좀 ~해 보다"처럼 가볍게 말할 때, 형용사 중첩(<b>高高兴兴, 干干净净</b>)은 정도를 생생하게 강조할 때 써요. 중첩한 형용사 앞에는 <b>很을 붙이지 않아요</b>.</p>' +
+      ex('你<b>尝尝</b>这个菜。', '이 음식 좀 맛봐.') + ex('孩子们<b>高高兴兴</b>地回家了。', '아이들이 신나게 집에 돌아갔다.'),
+    modes: ['chongdie'],
+  },
+  lihe: {
+    id: 'lihe',
+    title: '이합동사 (见面·帮忙·生气)',
+    html:
+      '<p>见面·帮忙·生气·睡觉는 이미 「동사+목적어」 구조라 <b>뒤에 목적어를 또 붙일 수 없어요</b>(见面他 ✗ → 跟他见面). 了·수량·대상은 두 글자 <b>사이</b>에 넣어요.</p>' +
+      ex('我们见了<b>一次</b>面。', '우리는 한 번 만났다.') + ex('他帮了<b>我一个</b>忙。', '그는 나를 한 번 도와줬다.'),
+    modes: ['lihe'],
+  },
+  bing: {
+    id: 'bing',
+    title: '오류 문장 판별 (病句)',
+    html:
+      '<p>틀린 문장은 대개 몇 가지 유형이에요: ① 성분이 <b>빠지거나 남음</b>(주어·목적어 누락, 是 남용) ② <b>어순</b>(부사어가 동사 뒤로) ③ <b>호응</b>(주어–서술어, 동사–목적어가 안 맞음) ④ <b>의미 중복</b>(大约…左右, 凡是…都 누락). 문장을 주어·서술어·목적어 뼈대로 줄여서 확인해 보세요.</p>' +
+      ex('大约有一百人<b>左右</b>。 ✗ → 大约有一百人。', '의미 중복: 大约와 左右는 함께 쓰지 않는다'),
+    articles: [0, 7],
+    modes: ['bing'],
+  },
+  vocab: {
+    id: 'vocab',
+    title: '어휘 선택 · 빈칸 채우기',
+    html:
+      '<p>보기 단어들의 <b>품사</b>(동사/명사/형용사/부사)를 먼저 나누고, 빈칸 앞뒤와의 <b>호응</b>(提高+水平, 解决+问题, 养成+习惯)을 따져요. 뜻이 비슷한 단어는 문맥의 <b>어감</b>(긍정·부정, 서면·구어)으로 고르면 돼요.</p>' +
+      ex('我们要努力<b>提高</b>汉语水平。', '提高 + 水平은 짝이 되는 호응'),
+    modes: ['fill', 'cloze'],
+  },
+  readstrat: {
+    id: 'readstrat',
+    title: '독해 전략',
+    html:
+      '<p>지문보다 <b>질문을 먼저</b> 읽고 무엇을 찾을지 정해요. 지문의 첫 문장과 마지막 문장, 但是·所以·其实 뒤에 핵심이 오는 경우가 많아요. "与内容一致的是"는 지문에 <b>그대로</b> 근거가 있는 보기만 고르세요.</p>',
+    modes: ['read', 'qpass'],
+  },
+  listen: {
+    id: 'listen',
+    title: '듣기 전략',
+    html:
+      '<p>듣기 전에 <b>보기를 먼저 훑어서</b> 무엇이 나올지(장소·시간·사람·태도) 예상해요. 마지막 문장이나 但是·其实 뒤의 말에 답이 있는 경우가 많아요. 예제에서는 대본을 보면서 들어 보고, 확인 문제는 소리만 듣고 풀어 보세요.</p>',
+    modes: ['listen'],
+  },
+}
+
+export const AREA_UNITS: Record<ConceptArea, string[]> = {
+  listening: ['listen'],
+  reading: ['readstrat', 'vocab', 'bing', 'components', 'liang', 'pandan', 'cunxian', 'yiwen'],
+  writing: ['components', 'ba', 'bei', 'buyu', 'lihe', 'chongdie', 'xingrong', 'liang'],
+}
+
+function shuffle<T>(a: T[]): T[] {
+  const r = [...a]
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[r[i], r[j]] = [r[j], r[i]]
+  }
+  return r
+}
+
+/** 단원 유형에서 급수가 가까운 문항 n개(같은 지문은 하나, exclude 제외) */
+export function pickConceptItems(bank: QuestionBank, modes: QuizMode[], level: number, n: number, exclude: string[] = []): QuizItem[] {
+  const ex = new Set(exclude)
+  const pool: { mode: QuizMode; q: Question }[] = []
+  modes.forEach((m) => (bank[m] || []).forEach((q) => isAllowedQuestion(q) && !ex.has(q.id) && q.o?.length && pool.push({ mode: m, q })))
+  const ranked = shuffle(pool).sort((a, b) => Math.abs((a.q.lv ?? level) - level) - Math.abs((b.q.lv ?? level) - level))
+  const seen = new Set<string>()
+  const out: QuizItem[] = []
+  for (const { mode, q } of ranked) {
+    if (out.length >= n) break
+    if (q.passage) {
+      if (seen.has(q.passage)) continue
+      seen.add(q.passage)
+    }
+    out.push({ id: q.id, mode, q: q.q, o: q.o, a: q.a, e: q.e, lv: q.lv, passage: q.passage, audio: q.audio })
+  }
+  return out
+}

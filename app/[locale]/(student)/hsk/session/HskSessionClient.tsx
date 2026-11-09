@@ -11,6 +11,7 @@ import type { HskSessionParams } from "@/lib/hsk";
 import type { HskQuestion } from "@/types/hsk";
 import { loadHskData } from "@/lib/hsk-practice/data";
 import { pickSessionItems } from "@/lib/hsk-practice/session-bank";
+import ConceptStudy from "@/components/hsk-practice/ConceptStudy";
 
 interface DrillState {
   answers: Record<number, string>;
@@ -73,8 +74,10 @@ export default function HskSessionClient({
             : `HSK 문제은행에서 출제 · ${level}급`,
         );
         setItems(valid);
+      } else if (mode === "concept" && (area === "listening" || area === "reading" || area === "writing")) {
+        // 개념 학습(무료): 문법 노트 + 문제은행 예제·확인 문제 — 화면(ConceptStudy)이 직접 불러온다
       } else {
-        // 개념 학습: AI 가 단일 문항 생성
+        // (그 밖) AI 가 단일 문항 생성
         const res = await fetch("/api/hsk/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -122,6 +125,10 @@ export default function HskSessionClient({
   }, [bootstrap]);
 
   if (loading) return <SessionSkeleton />;
+
+  if (mode === "concept" && (area === "listening" || area === "reading" || area === "writing")) {
+    return <ConceptStudy area={area} level={level} />;
+  }
 
   if (error) {
     return (
