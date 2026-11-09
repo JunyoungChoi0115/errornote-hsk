@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowLeft, Check, Loader2, RotateCcw, Volume2, X } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { pinyinToneParts, toneTextClass } from "@/lib/pinyin-tone";
 import { playNormalized } from "@/lib/normalize-audio";
 import { speak as browserSpeak, ttsSupported } from "@/lib/hsk-practice/tts";
 import { useHskData } from "@/lib/hsk-practice/data";
+import { catOf } from "@/lib/hsk-practice/constants";
+import type { TrendItem } from "@/lib/hsk-practice/types";
 import { useWordbook } from "@/lib/hsk-practice/use-progress";
 import { LoadState } from "./ui";
 
-// 今日热词 '문장으로 표현해 볼까요!' 무료 학습 — AI 없이:
+// 今日热词 '이 단어로 연습해 볼까요!' — 조사해 둔 신조어 데이터(trend.json)로 AI 없이:
 // ① 단어·예문 익히기 ② 뜻 고르기 ③ 예문 빈칸 ④ 예문 어순 맞추기 ⑤ 내 문장 쓰기(자가 점검 + 단어장 담기)
 
 interface Word {
@@ -141,29 +143,38 @@ function Choice({
   );
 }
 
-export default function HotwordPractice({ hotwordId }: { hotwordId: string | null }) {
-  const { data } = useHskData("dict");
+/** 신조어 → 연습용 단어(예문은 ex, 없으면 그 단어가 들어간 대화 줄) */
+function fromTrend(t: TrendItem): Word {
+  const line = t.ex ?? t.d?.find((l) => l.z.includes(t.h)) ?? t.d?.[0];
+  return {
+    id: t.h,
+    term: t.h,
+    pinyin: t.p,
+    meaning: t.k,
+    example: line?.z ?? null,
+    examplePinyin: line?.p ?? null,
+    exampleMeaning: line?.k ?? null,
+  };
+}
+
+export default function HotwordPractice({ term }: { term: string | null }) {
+  const { data } = useHskData("dict", "trend");
   const wordbook = useWordbook();
-  const [deck, setDeck] = useState<Word[] | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const [speaking, setSpeaking] = useState<string | null>(null);
   const [score, setScore] = useState<{ meaning?: boolean; blank?: boolean; order?: boolean }>({});
   const [order, setOrder] = useState<string[]>([]);
   const [mine, setMine] = useState("");
-  const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
-    fetch("/api/hotwords/deck", { cache: "no-store" })
-      .then(async (r) => {
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.error || "단어를 불러오지 못했어요");
-        setDeck(j.items ?? []);
-      })
-      .catch((e: Error) => setErr(e.message));
-  }, []);
-
-  const word = useMemo(() => deck?.find((w) => w.id === hotwordId) ?? deck?.[0] ?? null, [deck, hotwordId]);
-  const others = useMemo(() => (deck ?? []).filter((w) => w.id !== word?.id), [deck, word]);
+  const trendItem = useMemo(() => data?.trend.find((t) => t.h === term) ?? data?.trend[0] ?? null, [data, term]);
+  const word = useMemo(() => (trendItem ? fromTrend(trendItem) : null), [trendItem]);
+  // 보기(오답)는 같은 분야 단어에서
+  const others = useMemo(() => {
+    if (!data || !trendItem) return [];
+    const same = data.trend.filter((t) => t.h !== trendItem.h && catOf(t) === catOf(trendItem));
+    const pool = same.length >= 3 ? same : data.trend.filter((t) => t.h !== trendItem.h);
+    return pool.map(fromTrend);
+  }, [data, trendItem]);
 
   const meaningOpts = useMemo(
     () => (word?.meaning ? shuffle([word.meaning, ...shuffle(others.filter((o) => o.meaning).map((o) => o.meaning!)).slice(0, 3)]) : []),
@@ -181,8 +192,7 @@ export default function HotwordPractice({ hotwordId }: { hotwordId: string | nul
     return s;
   }, [tokens]);
 
-  if (err) return <LoadState error={err} />;
-  if (!deck || !word) return deck && !word ? <LoadState error="등록된 단어가 없어요." /> : <LoadState />;
+  if (!data || !word) return <LoadState />;
 
   async function say(text: string) {
     if (speaking) return;
@@ -275,7 +285,7 @@ export default function HotwordPractice({ hotwordId }: { hotwordId: string | nul
       )}
 
       {/* ③ 예문 빈칸 */}
-      {word.example && termOpts.length >= 2 && (
+      {word.example && word.example.includes(word.term) && termOpts.length >= 2 && (
         <section className="rounded-xl3 border border-hairline bg-surface p-4">
           <p className="hsk-eyebrow">③ 빈칸 채우기</p>
           <p lang="zh" className="mt-1 font-cn text-[16px] leading-relaxed text-ink">

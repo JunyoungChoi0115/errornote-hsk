@@ -2,11 +2,9 @@ import { ArrowRight, BookA, BookOpen, Bookmark, Target, Sparkles, PenLine, Layer
 import { HeroCard, HubGrid, LipButton, type HubLink } from "@/components/student-ui";
 import { loadLearnData } from "@/lib/student-dashboard";
 import { getCurrentUser } from "@/lib/auth";
-import { getTodayHotword } from "@/lib/hotwords";
 import CardNewsRail from "./_components/CardNewsRail";
 import GoalCard from "./_components/GoalCard";
-import HotwordCard from "./_components/HotwordCard";
-import { isAiConfigured } from "@/lib/ai-available";
+import TrendWordCard from "./_components/TrendWordCard";
 import HskEntryCard from "./_components/HskEntryCard";
 import LearnEmptyState from "./_components/LearnEmptyState";
 import MiniGrid from "./_components/MiniGrid";
@@ -34,16 +32,8 @@ export default async function LearnHomePage() {
   // getCurrentUser 는 getClaims 로 로컬 검증(네트워크 왕복 없음)이라 먼저 받고,
   // 무거운 홈 데이터와 오늘의 단어 조회를 병렬로 돌려 순차 왕복을 없앤다.
   const user = await getCurrentUser();
-  const [data, todayHotword] = await Promise.all([
-    loadLearnData(),
-    // 오늘의 단어는 부가 기능 — 실패해도(관리자 키 미설정 등) 홈 전체가 깨지지 않게 null 로 대체
-    user
-      ? getTodayHotword(user.id).catch((err) => {
-          console.error("[learn] 오늘의 단어 조회 실패:", err);
-          return null;
-        })
-      : Promise.resolve(null),
-  ]);
+  // 今日热词는 조사해 둔 신조어 데이터(trend.json)를 화면에서 바로 읽는다 — 서버 조회 불필요
+  const data = await loadLearnData();
   const studentName = data?.studentName ?? "학생";
   const active = data?.hasActiveClass ?? false;
 
@@ -67,7 +57,7 @@ export default async function LearnHomePage() {
           {/* 좌측 — 실전 HSK · 今日热词 */}
           <div className="flex flex-col gap-5">
             <HskEntryCard chapterId={data.today.chapterId} />
-            <HotwordCard hotword={todayHotword} chapterId={data.today.chapterId} aiOn={isAiConfigured()} />
+            <TrendWordCard />
           </div>
 
           {/* 우측(중앙) — 기존 대시보드 */}
