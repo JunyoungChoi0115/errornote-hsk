@@ -43,7 +43,7 @@ export default async function ClassesPage() {
       </header>
 
       {classes.length === 0 ? (
-        <p className="rounded-xl2 border border-dashed border-hairline bg-white p-8 text-center text-sm text-muted">
+        <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-8 text-center text-sm text-muted">
           아직 개설한 수업이 없어요. 대시보드에서 수업을 만들어보세요.
         </p>
       ) : (

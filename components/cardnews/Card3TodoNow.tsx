@@ -32,7 +32,7 @@ export default function Card3TodoNow({ data }: Props) {
         {data.action_detail}
       </p>
 
-      <footer className="mt-4 rounded-xl bg-white/70 p-3">
+      <footer className="mt-4 rounded-xl bg-surface/70 p-3">
         <div className="flex items-center justify-between text-[11px] text-orange-800">
           <span>{data.goal_label ?? "학습 목표 달성률"}</span>
           <span className="tabular-nums font-semibold">{percent}%</span>

@@ -226,7 +226,7 @@ export default async function ReportDetailPage(
           ) : (
             <ul className="space-y-2">
               {report.focus_points.map((f, i) => (
-                <li key={i} className="rounded-lg bg-white p-2">
+                <li key={i} className="rounded-lg bg-surface p-2">
                   <p className="text-sm font-medium text-ink">
                     {f.error_subtype}{' '}
                     <span className="text-xs text-muted">
@@ -246,7 +246,7 @@ export default async function ReportDetailPage(
           ) : (
             <ul className="space-y-2">
               {report.praise_students.map(p => (
-                <li key={p.student_id} className="rounded-lg bg-white p-2">
+                <li key={p.student_id} className="rounded-lg bg-surface p-2">
                   <p className="text-sm font-medium text-ink">{p.name}</p>
                   <p className="mt-1 text-xs text-bodytx">{p.highlight}</p>
                 </li>
@@ -261,7 +261,7 @@ export default async function ReportDetailPage(
           ) : (
             <ul className="space-y-2">
               {report.care_students.map(c => (
-                <li key={c.student_id} className="rounded-lg bg-white p-2">
+                <li key={c.student_id} className="rounded-lg bg-surface p-2">
                   <p className="text-sm font-medium text-ink">{c.name}</p>
                   <p className="mt-1 text-xs text-bodytx">{c.concern}</p>
                   <p className="mt-1 text-xs text-blue-dark">→ {c.suggested_action}</p>
@@ -279,7 +279,7 @@ export default async function ReportDetailPage(
               {report.fossilization_alerts.map((a, i) => (
                 <li
                   key={`${a.student_id}-${a.error_subtype}-${i}`}
-                  className="flex items-center justify-between rounded-lg bg-white px-2 py-1.5"
+                  className="flex items-center justify-between rounded-lg bg-surface px-2 py-1.5"
                 >
                   <span className="font-medium text-ink">{a.name}</span>
                   <span className="text-bodytx">{a.error_subtype}</span>

@@ -78,7 +78,7 @@ export default async function ReportsListPage(
           </select>
           <button
             type="submit"
-            className="rounded-lg border border-hairline bg-white px-3 py-1.5 text-xs text-bodytx hover:bg-ivory"
+            className="rounded-lg border border-hairline bg-surface px-3 py-1.5 text-xs text-bodytx hover:bg-ivory"
           >
             필터
           </button>
@@ -88,7 +88,7 @@ export default async function ReportsListPage(
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-bodytx">리포트 생성</h2>
         {classes.length === 0 ? (
-          <p className="rounded-xl2 border border-dashed border-hairline bg-white p-4 text-center text-xs text-muted">
+          <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-4 text-center text-xs text-muted">
             수업을 먼저 개설해야 리포트를 만들 수 있습니다.
           </p>
         ) : (
@@ -103,7 +103,7 @@ export default async function ReportsListPage(
           저장된 리포트 {reports.length > 0 && <span className="text-muted">({reports.length})</span>}
         </h2>
         {reports.length === 0 ? (
-          <p className="rounded-xl2 border border-dashed border-hairline bg-white p-8 text-center text-sm text-muted">
+          <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-8 text-center text-sm text-muted">
             아직 생성된 리포트가 없습니다. 위에서 주차를 선택해 생성하세요.
           </p>
         ) : (

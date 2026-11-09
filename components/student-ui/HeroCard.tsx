@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 /**
- * 오늘의 학습 hero — blue 그라데이션, 흰 글씨, 우상단 반투명 원 장식. 스펙 §4.
- * 내부에 <LipButton variant="white"> 등을 children 으로 넣는다.
+ * 오늘의 학습 hero — HSK 대비 사이트 스타일: 면 카드 + 상단 seal→jade 선, Spectral 제목.
+ * 내부에 <LipButton> 등을 children 으로 넣는다.
  */
 export default function HeroCard({
   title,
@@ -17,15 +17,12 @@ export default function HeroCard({
 }) {
   return (
     <div
-      className={`card-pop relative overflow-hidden rounded-xl3 bg-gradient-to-br from-blue to-blue-dark p-5 text-white ${className}`}
+      className={`hsk-card accent card-pop p-5 text-ink ${className}`}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10"
-      />
       <div className="relative">
-        <h2 className="text-lg font-extrabold leading-tight">{title}</h2>
-        {subtitle && <p className="mt-1 text-sm text-white/80">{subtitle}</p>}
+        <p className="hsk-eyebrow">今日 · 오늘의 학습</p>
+        <h2 className="mt-1 font-serif text-[clamp(22px,5vw,28px)] font-semibold leading-tight">{title}</h2>
+        {subtitle && <p className="mt-1.5 text-[13.5px] leading-relaxed text-bodytx">{subtitle}</p>}
         {children && <div className="mt-4">{children}</div>}
       </div>
     </div>

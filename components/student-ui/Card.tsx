@@ -11,7 +11,7 @@ export default function Card({
 }: HTMLAttributes<HTMLDivElement> & { children?: ReactNode }) {
   return (
     <div
-      className={`card-pop rounded-xl3 border border-hairline bg-white ${className}`}
+      className={`card-pop rounded-xl3 border border-hairline bg-surface ${className}`}
       {...rest}
     >
       {children}

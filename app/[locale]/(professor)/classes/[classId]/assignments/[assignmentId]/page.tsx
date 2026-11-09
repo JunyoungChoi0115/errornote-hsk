@@ -64,7 +64,7 @@ export default async function AssignmentDetailPage(
             })}
           </p>
         )}
-        <details className="mt-2 rounded-xl2 border border-hairline bg-white p-2 text-xs text-bodytx">
+        <details className="mt-2 rounded-xl2 border border-hairline bg-surface p-2 text-xs text-bodytx">
           <summary className="cursor-pointer text-muted">{t('promptToggle')}</summary>
           <p className="mt-2 whitespace-pre-wrap">{assignment.prompt_text}</p>
         </details>

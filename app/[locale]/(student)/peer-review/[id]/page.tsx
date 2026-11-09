@@ -31,7 +31,7 @@ function ScoreSelect({
               ${
                 value === n
                   ? 'border-blue bg-blue text-white'
-                  : 'border-hairline bg-white text-bodytx hover:border-blue'
+                  : 'border-hairline bg-surface text-bodytx hover:border-blue'
               }
               disabled:cursor-not-allowed disabled:opacity-50`}
           >

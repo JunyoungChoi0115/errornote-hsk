@@ -65,7 +65,7 @@ export default async function LearnHomePage() {
             />
 
             <HeroCard title={data.today.title} subtitle={data.today.subtitle}>
-              <LipButton variant="white" href={`/learn/${data.today.chapterId}`}>
+              <LipButton href={`/learn/${data.today.chapterId}`}>
                 시작하기
                 <ArrowRight size={16} aria-hidden />
               </LipButton>

@@ -5,12 +5,13 @@ import { Link } from "@/i18n/routing";
 
 type Variant = "blue" | "jade" | "gold" | "white";
 
-// 듀오링고식 입체 버튼 — 하단 4px 진한 테두리 + press 시 눌림(.lip, globals.css §1.2).
+// HSK 대비 사이트의 .bigbtn 스타일 — 평평한 면 + 부드러운 색 그림자, hover 시 살짝 떠오름.
+// (API·variant 이름은 기존 그대로 유지: blue = HSK seal 주 버튼, white = ghost 버튼)
 const VARIANT: Record<Variant, string> = {
-  blue: "bg-blue text-white border-blue-dark",
-  jade: "bg-jade text-white border-jade-dark",
-  gold: "bg-gold text-white border-gold-dark",
-  white: "bg-white text-ink border-hairline",
+  blue: "bg-seal text-seal-ink border-transparent shadow-[0_8px_20px_-12px_color-mix(in_srgb,var(--seal)_70%,transparent)]",
+  jade: "bg-jade text-raise border-transparent shadow-[0_8px_20px_-12px_color-mix(in_srgb,var(--jade)_70%,transparent)]",
+  gold: "bg-gold text-raise border-transparent shadow-[0_8px_20px_-12px_color-mix(in_srgb,var(--gold)_70%,transparent)]",
+  white: "bg-surface text-ink border-line2 hover:border-muted",
 };
 
 interface LipButtonProps {
@@ -32,7 +33,7 @@ export default function LipButton({
   className = "",
   children,
 }: LipButtonProps) {
-  const cls = `lip inline-flex items-center justify-center gap-1.5 rounded-2xl border-b-4 px-5 py-3 font-extrabold ${VARIANT[variant]} ${full ? "w-full" : ""} ${className}`;
+  const cls = `lip inline-flex items-center justify-center gap-1.5 rounded-[13px] border px-5 py-3 text-[15px] font-semibold ${VARIANT[variant]} ${full ? "w-full" : ""} ${className}`;
 
   if (href) {
     return (

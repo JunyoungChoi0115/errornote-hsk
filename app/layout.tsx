@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-// 한글 전역 Pretendard (스펙 §1.1). 중국어 예문만 Noto Serif SC(아래 <link>).
-// dynamic-subset: 단일 2MB woff2 대신 unicode-range 별 청크(~30KB×92)로 분할 —
-// 브라우저가 실제 렌더하는 글자 범위만 내려받아 첫 로드 대역폭을 크게 줄인다.
-import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+// 글꼴은 HSK 대비 사이트와 동일(Spectral · IBM Plex · Noto SC, 아래 Google Fonts <link>).
 import "./globals.css";
+import SeasonScene from "@/components/theme/SeasonScene";
+import { THEME_INIT_SCRIPT } from "@/lib/theme/preferences";
 
 export const viewport: Viewport = {
-  themeColor: "#4F46E5",
+  // HSK 사이트 배경색(라이트 #e8f0ee / 다크 #141a1c)
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e8f0ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#141a1c" },
+  ],
   // Lock to device width / no auto-zoom on input focus (iOS Safari) but still
   // let users pinch-zoom for accessibility — `maximumScale` is intentionally
   // omitted so the WCAG 1.4.4 zoom requirement is preserved.
@@ -31,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     appleWebApp: {
       capable: true,
-      // 'default' = white status bar text on the indigo theme color.
+      // 'default' = 상태바를 테마 색(HSK 배경색)에 맞춤.
       // 'black-translucent' overlays content behind the status bar; we don't
       // because our app pages haven't been audited for safe-area insets.
       statusBarStyle: "default",
@@ -76,27 +79,30 @@ export default async function RootLayout({
 }) {
   const locale = await getLocale();
   return (
-    <html lang={locale}>
+    // data-theme / data-season 은 THEME_INIT_SCRIPT 가 서버 렌더 후 붙이므로 경고 억제
+    <html lang={locale} suppressHydrationWarning>
       <head>
-        {/* 중국어 예문/브랜드 글자 전용 — .font-cn 에서만 사용(본문 UI 는 Pretendard).
-            대형 CJK 스타일시트가 매 페이지 첫 페인트를 막지 않도록 논블로킹으로 로드한다:
-            preconnect 로 왕복을 앞당기고, media="print" 로 받아 로드 후 all 로 승격한다. */}
+        {/* 테마·계절을 첫 페인트 전에 적용(깜빡임 방지) */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* HSK 대비 사이트와 같은 글꼴 묶음. 대형 CJK 스타일시트가 첫 페인트를 막지 않도록
+            media="print" 로 받아 로드 후 all 로 승격한다. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          id="cjk-font"
-          href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap"
+          id="hsk-fonts"
+          href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500&display=swap"
           rel="stylesheet"
           media="print"
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: "var l=document.getElementById('cjk-font');if(l){l.media='all'}",
+            __html: "var l=document.getElementById('hsk-fonts');if(l){l.media='all'}",
           }}
         />
       </head>
       <body>
+        <SeasonScene />
         {children}
       </body>
     </html>

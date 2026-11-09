@@ -31,7 +31,7 @@ export default function DocumentEditor({ value, onChange, onSubmit, isSubmitting
   }
 
   return (
-    <div className="flex h-full flex-col bg-white">
+    <div className="flex h-full flex-col bg-surface">
       <div className="flex items-center justify-between gap-2 border-b border-hairline p-3">
         <h2 className="flex items-center gap-1.5 text-sm font-bold text-ink">📄 {t("heading")}</h2>
         <div className="flex items-center gap-2">

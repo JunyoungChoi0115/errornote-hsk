@@ -78,7 +78,7 @@ export default function JoinClassForm({ onJoined }: Props) {
         value={code}
         onChange={(e) => setCode(e.target.value)}
         placeholder="예: ERR-2025-CHN"
-        className="w-full rounded-2xl border border-hairline bg-white px-4 py-3 text-center text-base font-bold tracking-wide text-ink placeholder:font-normal placeholder:tracking-normal placeholder:text-muted focus:border-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/60 disabled:opacity-60"
+        className="w-full rounded-2xl border border-hairline bg-surface px-4 py-3 text-center text-base font-bold tracking-wide text-ink placeholder:font-normal placeholder:tracking-normal placeholder:text-muted focus:border-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/60 disabled:opacity-60"
       />
       {error && (
         <p role="alert" className="text-sm font-medium text-terra-dark">

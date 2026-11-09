@@ -259,7 +259,7 @@ export default function QuizSession({
             onClick={() => setIndex((i) => Math.max(0, i - 1))}
             disabled={index === 0}
             aria-label="이전 문항"
-            className="inline-flex items-center gap-1 rounded-md border border-hairline bg-white px-3 py-1.5 text-xs font-semibold text-bodytx disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-bodytx disabled:opacity-40"
           >
             <ChevronLeft size={14} aria-hidden /> 이전
           </button>
@@ -268,7 +268,7 @@ export default function QuizSession({
             onClick={() => setIndex((i) => Math.min(items.length - 1, i + 1))}
             disabled={index === items.length - 1}
             aria-label="다음 문항"
-            className="inline-flex items-center gap-1 rounded-md border border-hairline bg-white px-3 py-1.5 text-xs font-semibold text-bodytx disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-bodytx disabled:opacity-40"
           >
             다음 <ChevronRight size={14} aria-hidden />
           </button>
@@ -283,7 +283,7 @@ export default function QuizSession({
             {items.map((_, i) => {
               const isCur = i === index;
               const isAns = answers[i] !== undefined;
-              let cls = "border-hairline bg-white text-muted";
+              let cls = "border-hairline bg-surface text-muted";
               if (isAns) cls = "border-jade bg-jade-soft text-jade-dark";
               return (
                 <button
@@ -412,7 +412,7 @@ function ResultsView({
           index={selected}
         />
       ) : (
-        <p className="rounded-xl2 border border-dashed border-hairline bg-white px-4 py-8 text-center text-sm text-muted">
+        <p className="rounded-xl2 border border-dashed border-hairline bg-surface px-4 py-8 text-center text-sm text-muted">
           위 문항 번호를 누르면 지문·해설·AI 과외가 여기에 나와요.
         </p>
       )}
@@ -512,7 +512,7 @@ function ResultDetail({
       </Card>
 
       {/* AI 과외 채팅 — 문항별(전환 시 초기화). TutorChat 자체 헤더 사용. */}
-      <div className="mt-3 flex h-[440px] flex-col overflow-hidden rounded-xl2 border border-hairline bg-white lg:mt-0">
+      <div className="mt-3 flex h-[440px] flex-col overflow-hidden rounded-xl2 border border-hairline bg-surface lg:mt-0">
         <TutorChat focusedError={null} />
       </div>
     </div>
@@ -539,7 +539,7 @@ function Choices({
       {options.map((opt) => {
         const isAnswer = opt === answer;
         const isPicked = opt === selected;
-        let cls = "border-hairline bg-white text-bodytx";
+        let cls = "border-hairline bg-surface text-bodytx";
         if (reveal && isAnswer) cls = "border-jade bg-jade-soft text-jade-dark";
         else if (reveal && isPicked) cls = "border-terra bg-terra-soft text-terra-dark";
         else if (!reveal && isPicked) cls = "border-blue bg-blue-soft text-blue-dark";
@@ -578,7 +578,7 @@ function ExplainColumn({
   immediate: boolean;
 }) {
   return (
-    <div className="mt-3 flex flex-col overflow-hidden rounded-xl2 border border-hairline bg-white lg:mt-0 lg:sticky lg:top-4 lg:h-[min(540px,calc(100dvh-10.5rem))]">
+    <div className="mt-3 flex flex-col overflow-hidden rounded-xl2 border border-hairline bg-surface lg:mt-0 lg:sticky lg:top-4 lg:h-[min(540px,calc(100dvh-10.5rem))]">
       <div className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-3">
         <span className="flex items-center gap-1.5 text-sm font-bold text-ink">
           <Lightbulb size={15} className="text-gold" aria-hidden /> 해설
@@ -591,7 +591,7 @@ function ExplainColumn({
             disabled={!canOpen}
             aria-label="해설 보기"
             title={canOpen ? "해설 보기" : "정답을 고르면 볼 수 있어요"}
-            className="inline-flex items-center gap-1 rounded-md border border-gold/40 bg-white px-2.5 py-1 text-xs font-semibold text-gold-dark transition-colors hover:bg-gold-soft disabled:cursor-not-allowed disabled:opacity-45 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+            className="inline-flex items-center gap-1 rounded-md border border-gold/40 bg-surface px-2.5 py-1 text-xs font-semibold text-gold-dark transition-colors hover:bg-gold-soft disabled:cursor-not-allowed disabled:opacity-45 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
           >
             <Eye size={13} aria-hidden />
             해설 보기
@@ -608,7 +608,7 @@ function ExplainColumn({
 // 우측 열 — AI 과외 채팅(TutorChat 자체 헤더 사용). 실전은 잠금.
 function ChatColumn({ isExam }: { isExam: boolean }) {
   return (
-    <div className="mt-3 flex h-[440px] flex-col overflow-hidden rounded-xl2 border border-hairline bg-white lg:mt-0 lg:sticky lg:top-4 lg:h-[min(540px,calc(100dvh-10.5rem))]">
+    <div className="mt-3 flex h-[440px] flex-col overflow-hidden rounded-xl2 border border-hairline bg-surface lg:mt-0 lg:sticky lg:top-4 lg:h-[min(540px,calc(100dvh-10.5rem))]">
       {isExam ? (
         <>
           <div className="flex items-center gap-1.5 border-b border-hairline px-4 py-3 text-sm font-bold text-ink">

@@ -69,9 +69,9 @@ export default async function StudentLayout({
       streakDays={stats?.streak_days ?? null}
       earnedBadgeIds={earnedBadgeIds}
     >
-      <div className="min-h-dvh bg-ivory text-ink">
+      <div className="min-h-dvh text-ink">
         <StudentShellWidth>
-          <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-hairline bg-ivory/90 px-4 py-3 backdrop-blur">
+          <header className="sticky top-0 z-30 flex items-center gap-2 hsk-glass border-b border-hairline px-4 py-3">
             <Link
               href="/learn"
               className="text-base font-extrabold tracking-tight text-ink"
@@ -90,14 +90,14 @@ export default async function StudentLayout({
               <Link
                 href="/notifications/inbox"
                 aria-label="알림"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-white text-bodytx"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface text-bodytx"
               >
                 <Bell size={18} aria-hidden />
               </Link>
               <Link
                 href="/settings"
                 aria-label="프로필"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-white text-bodytx"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface text-bodytx"
               >
                 <User size={18} aria-hidden />
               </Link>

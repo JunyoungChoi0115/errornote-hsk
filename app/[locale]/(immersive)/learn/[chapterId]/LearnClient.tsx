@@ -30,7 +30,7 @@ interface Props {
 
 // 각 패널 공통 — 데스크톱에서는 카드(둥근 테두리+그림자), 모바일에서는 풀블리드.
 const PANE =
-  "min-h-0 flex-1 flex-col overflow-hidden bg-white lg:flex lg:rounded-xl2 lg:border lg:border-hairline lg:shadow-sm";
+  "min-h-0 flex-1 flex-col overflow-hidden bg-surface lg:flex lg:rounded-xl2 lg:border lg:border-hairline lg:shadow-sm";
 
 export default function LearnClient({
   classId,
@@ -132,7 +132,7 @@ export default function LearnClient({
   return (
     <div className="flex h-dvh flex-col bg-ivory">
       {/* 상단 바 — 학습 홈으로 돌아가기 + 챕터 라벨 */}
-      <header className="flex items-center gap-2 border-b border-hairline bg-white px-4 py-2.5">
+      <header className="flex items-center gap-2 border-b border-hairline bg-surface px-4 py-2.5">
         <Link
           href="/learn"
           aria-label="학습 홈으로"
@@ -235,7 +235,7 @@ export default function LearnClient({
 
       {/* 진행 스텝퍼 — 데스크톱 전용(모바일은 하단 탭이 대신함) */}
       <nav
-        className="hidden items-center justify-center gap-1 border-t border-hairline bg-white px-4 py-2.5 lg:flex"
+        className="hidden items-center justify-center gap-1 border-t border-hairline bg-surface px-4 py-2.5 lg:flex"
         aria-label={t("tabNavAria")}
       >
         {steps.map((label, i) => {
@@ -274,7 +274,7 @@ export default function LearnClient({
 
       {/* 모바일 탭 — 데스크톱에서는 분할로 모두 보이므로 숨김 */}
       <nav
-        className="grid grid-cols-3 border-t border-hairline bg-white lg:hidden"
+        className="grid grid-cols-3 border-t border-hairline bg-surface lg:hidden"
         role="tablist"
         aria-label={t("tabNavAria")}
       >

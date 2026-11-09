@@ -23,7 +23,7 @@ import type {
 const chip =
   "card-pop rounded-lg py-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/50 focus-visible:ring-offset-1 focus-visible:ring-offset-blue-soft";
 const chipOn = "bg-blue text-white";
-const chipOff = "bg-white text-blue-dark border border-blue/25 hover:bg-white/70";
+const chipOff = "bg-surface text-blue-dark border border-blue/25 hover:bg-surface/70";
 const groupLabel = "mb-2 text-[10px] font-bold uppercase tracking-wider text-blue";
 
 export default function HskEntryCard({
@@ -77,7 +77,7 @@ export default function HskEntryCard({
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl2 border border-blue bg-white">
+    <div className="flex flex-col overflow-hidden rounded-xl2 border border-blue bg-surface">
       {/* 헤더 — A-1: "AI 무한생성" 배지 제거 */}
       <div className="flex items-center gap-2.5 px-4 py-3.5">
         <Target size={20} className="text-blue" aria-hidden />
@@ -124,7 +124,7 @@ export default function HskEntryCard({
                   }
                   title={speakingRequested ? "신청 완료" : "출시 알림 신청"}
                   className={`rounded-lg py-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/50 inline-flex items-center justify-center gap-1 border border-dashed border-blue/30 text-muted ${
-                    speakingRequested ? "bg-blue-soft" : "bg-white/50 hover:bg-white"
+                    speakingRequested ? "bg-blue-soft" : "bg-surface/50 hover:bg-surface"
                   }`}
                 >
                   {a.label}
@@ -171,7 +171,7 @@ export default function HskEntryCard({
                   aria-pressed={mode === m.value}
                   title={disabled ? "듣기는 문제풀이만 지원해요" : m.desc}
                   className={`${chip} ${mode === m.value ? chipOn : chipOff} ${
-                    disabled ? "cursor-not-allowed opacity-40 hover:bg-white" : ""
+                    disabled ? "cursor-not-allowed opacity-40 hover:bg-surface" : ""
                   }`}
                 >
                   {m.label}

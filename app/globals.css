@@ -1,70 +1,272 @@
 @import "tailwindcss";
+@import "./hsk-theme.css";
 
 /* content 경로 명시(v4 는 자동 감지하나 범위를 좁혀 불필요한 스캔을 줄인다). */
 @source "../app";
 @source "../components";
 
 /* ───────────────────────────────────────────────────────────────────────────
-   디자인 토큰 (errornote 학생 UI 리디자인) — Tailwind v4 @theme
-   스펙: docs/errornote-ui-redesign.md §2. 인라인 hex 금지, 토큰만 사용.
+   디자인 토큰 — HSK 대비 사이트(hskpractice100) 디자인으로 교체 (2026-11 통합)
+   실제 색 값은 app/hsk-theme.css 의 :root / 다크 테마 변수(--paper, --ink, --seal …)에
+   있고, 여기서는 errornote 가 쓰던 토큰 이름을 그 변수에 연결한다. 그래서 라이트/다크
+   전환 시 모든 화면이 함께 바뀐다. 새 코드도 인라인 hex 대신 토큰만 쓴다.
    ─────────────────────────────────────────────────────────────────────────── */
-@theme {
-  /* 폰트 — 한글 전부 Pretendard, 중국어 예문/브랜드만 Noto Serif SC */
-  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+@theme inline {
+  /* 폰트 — HSK 사이트와 동일: 본문 IBM Plex Sans, 제목 Spectral, 중국어 Noto SC */
+  --font-sans: "IBM Plex Sans", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Spectral", "Noto Serif SC", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-cn: "Noto Serif SC", serif;
+  --font-cn-sans: "Noto Sans SC", "IBM Plex Sans", sans-serif;
 
-  /* 캔버스 / 텍스트 */
-  --color-ivory: #faf8f3; /* Hanji Ivory 캔버스 */
-  --color-ink: #1c1917;
-  --color-bodytx: #57534e;
-  --color-muted: #8b847b;
-  --color-hairline: #efeae1;
+  /* 캔버스 / 면 / 텍스트 */
+  --color-ivory: var(--paper);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-raise: var(--raise);
+  --color-ink: var(--ink);
+  --color-bodytx: var(--ink-2);
+  --color-muted: var(--ink-3);
+  --color-hairline: var(--line);
+  --color-line2: var(--line-2);
 
-  /* 메인 액션 */
-  --color-blue: #3b6fb6;
-  --color-blue-dark: #2e5894;
-  --color-blue-soft: #eaf1fa;
+  /* 메인 액션 — HSK 의 seal(인주 빨강) */
+  --color-blue: var(--seal);
+  --color-blue-dark: color-mix(in srgb, var(--seal) 82%, var(--ink));
+  --color-blue-soft: var(--seal-soft);
+  --color-seal: var(--seal);
+  --color-seal-ink: var(--seal-ink);
+  --color-seal-soft: var(--seal-soft);
 
-  /* 성공 / 교정 / 동료리뷰 */
-  --color-jade: #1d9e75;
-  --color-jade-dark: #178a66;
-  --color-jade-soft: #e5f6ef;
+  /* 성공 / 교정 */
+  --color-jade: var(--jade);
+  --color-jade-dark: color-mix(in srgb, var(--jade) 82%, var(--ink));
+  --color-jade-soft: var(--jade-soft);
 
-  /* 오류 마킹 · 마감 경고 전용 (화면의 5% 이하) */
-  --color-terra: #d97757;
-  --color-terra-dark: #c25e3e;
-  --color-terra-soft: #fbeee7;
+  /* 오류 마킹 — HSK 에서 오답 표시도 seal 계열 */
+  --color-terra: var(--seal);
+  --color-terra-dark: color-mix(in srgb, var(--seal) 82%, var(--ink));
+  --color-terra-soft: var(--seal-soft);
 
   /* 연속 학습 불꽃 / 트로피 */
-  --color-gold: #e59a35;
-  --color-gold-dark: #c77f1f;
-  --color-gold-soft: #fbf0dc;
+  --color-gold: var(--gold);
+  --color-gold-dark: color-mix(in srgb, var(--gold) 82%, var(--ink));
+  --color-gold-soft: var(--gold-soft);
 
-  /* 보석 */
-  --color-gem: #2fb5a6;
-  --color-gem-dark: #259488;
-  --color-gem-soft: #e1f5f2;
+  /* 보석 — HSK focus(청록) */
+  --color-gem: var(--focus);
+  --color-gem-dark: color-mix(in srgb, var(--focus) 82%, var(--ink));
+  --color-gem-soft: color-mix(in srgb, var(--focus) 14%, var(--surface));
+  --color-focus: var(--focus);
 
-  /* 라운드 */
-  --radius-xl2: 20px;
-  --radius-xl3: 24px;
-  --radius-xl4: 26px;
+  /* 기존 화면에 남아 있는 Tailwind 기본 팔레트(slate/indigo/emerald …)도
+     HSK 색에 연결해 다크 모드에서 함께 바뀌게 한다. */
+  --color-slate-50: var(--n-50);
+  --color-slate-100: var(--n-100);
+  --color-slate-200: var(--n-200);
+  --color-slate-300: var(--n-300);
+  --color-slate-400: var(--n-400);
+  --color-slate-500: var(--n-500);
+  --color-slate-600: var(--n-600);
+  --color-slate-700: var(--n-700);
+  --color-slate-800: var(--n-800);
+  --color-slate-900: var(--n-900);
+  --color-slate-950: var(--n-950);
+  --color-gray-50: var(--n-50);
+  --color-gray-100: var(--n-100);
+  --color-gray-200: var(--n-200);
+  --color-gray-300: var(--n-300);
+  --color-gray-400: var(--n-400);
+  --color-gray-500: var(--n-500);
+  --color-gray-600: var(--n-600);
+  --color-gray-700: var(--n-700);
+  --color-gray-800: var(--n-800);
+  --color-gray-900: var(--n-900);
+  --color-gray-950: var(--n-950);
+  --color-stone-50: var(--n-50);
+  --color-stone-100: var(--n-100);
+  --color-stone-200: var(--n-200);
+  --color-stone-300: var(--n-300);
+  --color-stone-400: var(--n-400);
+  --color-stone-500: var(--n-500);
+  --color-stone-600: var(--n-600);
+  --color-stone-700: var(--n-700);
+  --color-stone-800: var(--n-800);
+  --color-stone-900: var(--n-900);
+  --color-stone-950: var(--n-950);
+  --color-zinc-50: var(--n-50);
+  --color-zinc-100: var(--n-100);
+  --color-zinc-200: var(--n-200);
+  --color-zinc-300: var(--n-300);
+  --color-zinc-400: var(--n-400);
+  --color-zinc-500: var(--n-500);
+  --color-zinc-600: var(--n-600);
+  --color-zinc-700: var(--n-700);
+  --color-zinc-800: var(--n-800);
+  --color-zinc-900: var(--n-900);
+  --color-zinc-950: var(--n-950);
+  --color-neutral-50: var(--n-50);
+  --color-neutral-100: var(--n-100);
+  --color-neutral-200: var(--n-200);
+  --color-neutral-300: var(--n-300);
+  --color-neutral-400: var(--n-400);
+  --color-neutral-500: var(--n-500);
+  --color-neutral-600: var(--n-600);
+  --color-neutral-700: var(--n-700);
+  --color-neutral-800: var(--n-800);
+  --color-neutral-900: var(--n-900);
+  --color-neutral-950: var(--n-950);
+  --color-indigo-50: color-mix(in srgb, var(--seal) 8%, var(--surface));
+  --color-indigo-100: color-mix(in srgb, var(--seal) 15%, var(--surface));
+  --color-indigo-200: color-mix(in srgb, var(--seal) 28%, var(--surface));
+  --color-indigo-300: color-mix(in srgb, var(--seal) 45%, var(--surface));
+  --color-indigo-400: color-mix(in srgb, var(--seal) 72%, var(--surface));
+  --color-indigo-500: var(--seal);
+  --color-indigo-600: color-mix(in srgb, var(--seal) 88%, var(--ink));
+  --color-indigo-700: color-mix(in srgb, var(--seal) 74%, var(--ink));
+  --color-indigo-800: color-mix(in srgb, var(--seal) 60%, var(--ink));
+  --color-indigo-900: color-mix(in srgb, var(--seal) 48%, var(--ink));
+  --color-indigo-950: color-mix(in srgb, var(--seal) 36%, var(--ink));
+  --color-blue-50: color-mix(in srgb, var(--seal) 8%, var(--surface));
+  --color-blue-100: color-mix(in srgb, var(--seal) 15%, var(--surface));
+  --color-blue-200: color-mix(in srgb, var(--seal) 28%, var(--surface));
+  --color-blue-300: color-mix(in srgb, var(--seal) 45%, var(--surface));
+  --color-blue-400: color-mix(in srgb, var(--seal) 72%, var(--surface));
+  --color-blue-500: var(--seal);
+  --color-blue-600: color-mix(in srgb, var(--seal) 88%, var(--ink));
+  --color-blue-700: color-mix(in srgb, var(--seal) 74%, var(--ink));
+  --color-blue-800: color-mix(in srgb, var(--seal) 60%, var(--ink));
+  --color-blue-900: color-mix(in srgb, var(--seal) 48%, var(--ink));
+  --color-blue-950: color-mix(in srgb, var(--seal) 36%, var(--ink));
+  --color-red-50: color-mix(in srgb, var(--seal) 8%, var(--surface));
+  --color-red-100: color-mix(in srgb, var(--seal) 15%, var(--surface));
+  --color-red-200: color-mix(in srgb, var(--seal) 28%, var(--surface));
+  --color-red-300: color-mix(in srgb, var(--seal) 45%, var(--surface));
+  --color-red-400: color-mix(in srgb, var(--seal) 72%, var(--surface));
+  --color-red-500: var(--seal);
+  --color-red-600: color-mix(in srgb, var(--seal) 88%, var(--ink));
+  --color-red-700: color-mix(in srgb, var(--seal) 74%, var(--ink));
+  --color-red-800: color-mix(in srgb, var(--seal) 60%, var(--ink));
+  --color-red-900: color-mix(in srgb, var(--seal) 48%, var(--ink));
+  --color-red-950: color-mix(in srgb, var(--seal) 36%, var(--ink));
+  --color-rose-50: color-mix(in srgb, var(--seal) 8%, var(--surface));
+  --color-rose-100: color-mix(in srgb, var(--seal) 15%, var(--surface));
+  --color-rose-200: color-mix(in srgb, var(--seal) 28%, var(--surface));
+  --color-rose-300: color-mix(in srgb, var(--seal) 45%, var(--surface));
+  --color-rose-400: color-mix(in srgb, var(--seal) 72%, var(--surface));
+  --color-rose-500: var(--seal);
+  --color-rose-600: color-mix(in srgb, var(--seal) 88%, var(--ink));
+  --color-rose-700: color-mix(in srgb, var(--seal) 74%, var(--ink));
+  --color-rose-800: color-mix(in srgb, var(--seal) 60%, var(--ink));
+  --color-rose-900: color-mix(in srgb, var(--seal) 48%, var(--ink));
+  --color-rose-950: color-mix(in srgb, var(--seal) 36%, var(--ink));
+  --color-emerald-50: color-mix(in srgb, var(--jade) 8%, var(--surface));
+  --color-emerald-100: color-mix(in srgb, var(--jade) 15%, var(--surface));
+  --color-emerald-200: color-mix(in srgb, var(--jade) 28%, var(--surface));
+  --color-emerald-300: color-mix(in srgb, var(--jade) 45%, var(--surface));
+  --color-emerald-400: color-mix(in srgb, var(--jade) 72%, var(--surface));
+  --color-emerald-500: var(--jade);
+  --color-emerald-600: color-mix(in srgb, var(--jade) 88%, var(--ink));
+  --color-emerald-700: color-mix(in srgb, var(--jade) 74%, var(--ink));
+  --color-emerald-800: color-mix(in srgb, var(--jade) 60%, var(--ink));
+  --color-emerald-900: color-mix(in srgb, var(--jade) 48%, var(--ink));
+  --color-emerald-950: color-mix(in srgb, var(--jade) 36%, var(--ink));
+  --color-green-50: color-mix(in srgb, var(--jade) 8%, var(--surface));
+  --color-green-100: color-mix(in srgb, var(--jade) 15%, var(--surface));
+  --color-green-200: color-mix(in srgb, var(--jade) 28%, var(--surface));
+  --color-green-300: color-mix(in srgb, var(--jade) 45%, var(--surface));
+  --color-green-400: color-mix(in srgb, var(--jade) 72%, var(--surface));
+  --color-green-500: var(--jade);
+  --color-green-600: color-mix(in srgb, var(--jade) 88%, var(--ink));
+  --color-green-700: color-mix(in srgb, var(--jade) 74%, var(--ink));
+  --color-green-800: color-mix(in srgb, var(--jade) 60%, var(--ink));
+  --color-green-900: color-mix(in srgb, var(--jade) 48%, var(--ink));
+  --color-green-950: color-mix(in srgb, var(--jade) 36%, var(--ink));
+  --color-teal-50: color-mix(in srgb, var(--jade) 8%, var(--surface));
+  --color-teal-100: color-mix(in srgb, var(--jade) 15%, var(--surface));
+  --color-teal-200: color-mix(in srgb, var(--jade) 28%, var(--surface));
+  --color-teal-300: color-mix(in srgb, var(--jade) 45%, var(--surface));
+  --color-teal-400: color-mix(in srgb, var(--jade) 72%, var(--surface));
+  --color-teal-500: var(--jade);
+  --color-teal-600: color-mix(in srgb, var(--jade) 88%, var(--ink));
+  --color-teal-700: color-mix(in srgb, var(--jade) 74%, var(--ink));
+  --color-teal-800: color-mix(in srgb, var(--jade) 60%, var(--ink));
+  --color-teal-900: color-mix(in srgb, var(--jade) 48%, var(--ink));
+  --color-teal-950: color-mix(in srgb, var(--jade) 36%, var(--ink));
+  --color-orange-50: color-mix(in srgb, var(--gold) 8%, var(--surface));
+  --color-orange-100: color-mix(in srgb, var(--gold) 15%, var(--surface));
+  --color-orange-200: color-mix(in srgb, var(--gold) 28%, var(--surface));
+  --color-orange-300: color-mix(in srgb, var(--gold) 45%, var(--surface));
+  --color-orange-400: color-mix(in srgb, var(--gold) 72%, var(--surface));
+  --color-orange-500: var(--gold);
+  --color-orange-600: color-mix(in srgb, var(--gold) 88%, var(--ink));
+  --color-orange-700: color-mix(in srgb, var(--gold) 74%, var(--ink));
+  --color-orange-800: color-mix(in srgb, var(--gold) 60%, var(--ink));
+  --color-orange-900: color-mix(in srgb, var(--gold) 48%, var(--ink));
+  --color-orange-950: color-mix(in srgb, var(--gold) 36%, var(--ink));
+  --color-amber-50: color-mix(in srgb, var(--gold) 8%, var(--surface));
+  --color-amber-100: color-mix(in srgb, var(--gold) 15%, var(--surface));
+  --color-amber-200: color-mix(in srgb, var(--gold) 28%, var(--surface));
+  --color-amber-300: color-mix(in srgb, var(--gold) 45%, var(--surface));
+  --color-amber-400: color-mix(in srgb, var(--gold) 72%, var(--surface));
+  --color-amber-500: var(--gold);
+  --color-amber-600: color-mix(in srgb, var(--gold) 88%, var(--ink));
+  --color-amber-700: color-mix(in srgb, var(--gold) 74%, var(--ink));
+  --color-amber-800: color-mix(in srgb, var(--gold) 60%, var(--ink));
+  --color-amber-900: color-mix(in srgb, var(--gold) 48%, var(--ink));
+  --color-amber-950: color-mix(in srgb, var(--gold) 36%, var(--ink));
+  --color-yellow-50: color-mix(in srgb, var(--gold) 8%, var(--surface));
+  --color-yellow-100: color-mix(in srgb, var(--gold) 15%, var(--surface));
+  --color-yellow-200: color-mix(in srgb, var(--gold) 28%, var(--surface));
+  --color-yellow-300: color-mix(in srgb, var(--gold) 45%, var(--surface));
+  --color-yellow-400: color-mix(in srgb, var(--gold) 72%, var(--surface));
+  --color-yellow-500: var(--gold);
+  --color-yellow-600: color-mix(in srgb, var(--gold) 88%, var(--ink));
+  --color-yellow-700: color-mix(in srgb, var(--gold) 74%, var(--ink));
+  --color-yellow-800: color-mix(in srgb, var(--gold) 60%, var(--ink));
+  --color-yellow-900: color-mix(in srgb, var(--gold) 48%, var(--ink));
+  --color-yellow-950: color-mix(in srgb, var(--gold) 36%, var(--ink));
+  --color-sky-50: color-mix(in srgb, var(--focus) 8%, var(--surface));
+  --color-sky-100: color-mix(in srgb, var(--focus) 15%, var(--surface));
+  --color-sky-200: color-mix(in srgb, var(--focus) 28%, var(--surface));
+  --color-sky-300: color-mix(in srgb, var(--focus) 45%, var(--surface));
+  --color-sky-400: color-mix(in srgb, var(--focus) 72%, var(--surface));
+  --color-sky-500: var(--focus);
+  --color-sky-600: color-mix(in srgb, var(--focus) 88%, var(--ink));
+  --color-sky-700: color-mix(in srgb, var(--focus) 74%, var(--ink));
+  --color-sky-800: color-mix(in srgb, var(--focus) 60%, var(--ink));
+  --color-sky-900: color-mix(in srgb, var(--focus) 48%, var(--ink));
+  --color-sky-950: color-mix(in srgb, var(--focus) 36%, var(--ink));
+  --color-cyan-50: color-mix(in srgb, var(--focus) 8%, var(--surface));
+  --color-cyan-100: color-mix(in srgb, var(--focus) 15%, var(--surface));
+  --color-cyan-200: color-mix(in srgb, var(--focus) 28%, var(--surface));
+  --color-cyan-300: color-mix(in srgb, var(--focus) 45%, var(--surface));
+  --color-cyan-400: color-mix(in srgb, var(--focus) 72%, var(--surface));
+  --color-cyan-500: var(--focus);
+  --color-cyan-600: color-mix(in srgb, var(--focus) 88%, var(--ink));
+  --color-cyan-700: color-mix(in srgb, var(--focus) 74%, var(--ink));
+  --color-cyan-800: color-mix(in srgb, var(--focus) 60%, var(--ink));
+  --color-cyan-900: color-mix(in srgb, var(--focus) 48%, var(--ink));
+  --color-cyan-950: color-mix(in srgb, var(--focus) 36%, var(--ink));
+
+  /* 라운드 · 그림자 (HSK: 카드 22px, 기본 16px) */
+  --radius-xl2: 16px;
+  --radius-xl3: 22px;
+  --radius-xl4: 22px;
+  --shadow-hsk: var(--shadow);
 }
 
 @layer base {
-  /* v4 호환: 색 미지정 border/divide 기본색이 v3(gray-200) → v4(currentColor) 로
-     바뀌어 외형이 달라진다. v3 동작을 보존해 시각 회귀를 막는다. */
+  /* v4 호환: 색 미지정 border/divide 기본색 → HSK line */
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
+    border-color: var(--line, currentColor);
   }
 
-  /* 한글 전역 Pretendard 강제 — 시스템 폰트 누수 방지(스펙 §1.1).
-     중국어는 .font-cn / [lang="zh"] 로 예외 처리. */
   html,
   body,
   button,
@@ -72,6 +274,26 @@
   textarea,
   select {
     font-family: var(--font-sans);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* HSK: 제목은 Spectral 세리프 */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
   }
 }
 
@@ -91,14 +313,16 @@
     transition:
       transform 0.2s cubic-bezier(0.22, 0.61, 0.36, 1),
       box-shadow 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
-    box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+    box-shadow: var(--shadow);
     will-change: transform;
   }
+  /* HSK 카드 hover: 살짝 떠오르며 선 색이 진해짐 */
   .card-pop:hover {
-    transform: translateY(-5px) scale(1.018);
+    transform: translateY(-3px);
+    border-color: var(--line-2);
     box-shadow:
-      0 18px 34px rgba(28, 25, 23, 0.13),
-      0 5px 12px rgba(28, 25, 23, 0.07);
+      0 18px 34px -14px color-mix(in srgb, var(--ink) 22%, transparent),
+      0 5px 12px -6px color-mix(in srgb, var(--ink) 10%, transparent);
   }
   .card-pop:active {
     transform: translateY(-1px) scale(1);
@@ -147,5 +371,20 @@
   }
   .animate-\[gachaPop_0\.4s_ease-out\] {
     animation: none;
+  }
+}
+
+/* components/ui(수정 금지 영역)의 bg-white 를 다크 모드에서도 HSK 면 색으로 보이게 한다.
+   나머지 화면의 bg-white 는 bg-surface 로 바꿨다. */
+@layer utilities {
+  .bg-white {
+    background-color: var(--raise);
+  }
+}
+
+/* 강조색 면 위 흰 글씨 → HSK seal-ink(라이트 흰색 / 다크 짙은 갈색)로 대비 유지 */
+@layer utilities {
+  .text-white:is(.bg-blue, .bg-blue-dark, .bg-terra, .bg-jade, .bg-gold, .bg-gem, .bg-seal, [class*="from-blue"], [class*="from-jade"], [class*="from-gold"], [class*="from-terra"], [class*="from-gem"]) {
+    color: var(--seal-ink);
   }
 }

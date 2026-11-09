@@ -83,7 +83,7 @@ export default function CorpusUploader({ classId, disabled, disabledReason }: Pr
         className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl2 border-2 border-dashed p-6 text-center text-sm transition ${
           dragging
             ? "border-blue bg-blue-soft text-blue-dark"
-            : "border-hairline bg-white text-muted"
+            : "border-hairline bg-surface text-muted"
         }`}
       >
         <input

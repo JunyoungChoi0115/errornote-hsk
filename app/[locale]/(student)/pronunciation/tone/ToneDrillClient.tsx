@@ -175,7 +175,7 @@ export default function ToneDrillClient() {
                 className={`flex flex-col items-center rounded-xl2 border px-2 py-2 transition-colors ${
                   selected
                     ? "border-blue bg-blue-soft text-blue-dark"
-                    : "border-hairline bg-white text-bodytx"
+                    : "border-hairline bg-surface text-bodytx"
                 }`}
               >
                 <span lang="zh" className="font-cn text-xl text-ink">

@@ -34,7 +34,7 @@ export default function ErrorPanel({
   }, [isLoading]);
   return (
     <div className="flex h-full flex-col overflow-hidden bg-ivory">
-      <header className="flex items-center justify-between gap-2 border-b border-hairline bg-white px-4 py-3">
+      <header className="flex items-center justify-between gap-2 border-b border-hairline bg-surface px-4 py-3">
         <h2 className="flex items-center gap-1.5 text-sm font-bold text-ink">
           🎴 {analysis ? t("headingWithCount", { count: analysis.error_count }) : t("headingBase")}
         </h2>
@@ -68,7 +68,7 @@ export default function ErrorPanel({
             {[0, 1].map((i) => (
               <div
                 key={i}
-                className="h-28 animate-pulse rounded-xl2 border border-hairline bg-white/60"
+                className="h-28 animate-pulse rounded-xl2 border border-hairline bg-surface/60"
               />
             ))}
           </div>
@@ -96,7 +96,7 @@ export default function ErrorPanel({
           </div>
         )}
         {analysis?.fluency_suggestion && (
-          <div className="rounded-xl2 border border-hairline bg-white p-3 text-sm">
+          <div className="rounded-xl2 border border-hairline bg-surface p-3 text-sm">
             <p className="font-semibold text-muted">{t("fluencySuggestion")}</p>
             <p className="mt-1 text-bodytx">{analysis.fluency_suggestion}</p>
           </div>

@@ -223,7 +223,7 @@ export default function PronunciationPage() {
         </div>
         <Link
           href="/pronunciation/history"
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-hairline bg-white px-3 py-1.5 text-xs font-bold text-bodytx"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-bold text-bodytx"
         >
           <History size={14} aria-hidden />
           {t('historyLink')}
@@ -231,7 +231,7 @@ export default function PronunciationPage() {
       </header>
 
       {speechSupported === false ? (
-        <div className="rounded-xl2 border border-hairline bg-white p-6 text-center">
+        <div className="rounded-xl2 border border-hairline bg-surface p-6 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-terra-soft text-terra">
             <Mic size={22} aria-hidden />
           </div>
@@ -249,7 +249,7 @@ export default function PronunciationPage() {
                 className={`rounded-full px-4 py-2 text-sm font-bold transition-colors ${
                   language === lang
                     ? 'bg-blue text-white'
-                    : 'border border-hairline bg-white text-bodytx'
+                    : 'border border-hairline bg-surface text-bodytx'
                 }`}
               >
                 {lang === 'en-US' ? `🇺🇸 ${t('langEnUS')}` : `🇰🇷 ${t('langKoKR')}`}
@@ -268,7 +268,7 @@ export default function PronunciationPage() {
                   className={`rounded-xl2 border px-3 py-2 text-left text-sm font-medium transition-colors ${
                     selectedSample === idx
                       ? 'border-blue bg-blue-soft text-blue-dark'
-                      : 'border-hairline bg-white text-bodytx'
+                      : 'border-hairline bg-surface text-bodytx'
                   }`}
                 >
                   {sample.title}
@@ -288,7 +288,7 @@ export default function PronunciationPage() {
               }}
               placeholder={t('textInputPlaceholder')}
               rows={3}
-              className="w-full resize-none rounded-xl2 border border-hairline bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue-soft"
+              className="w-full resize-none rounded-xl2 border border-hairline bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue-soft"
             />
           </section>
 
@@ -333,7 +333,7 @@ export default function PronunciationPage() {
           {(isRecording || transcript) && (
             <div
               className={`rounded-xl2 border px-4 py-3 ${
-                isRecording ? 'border-terra-soft bg-terra-soft' : 'border-hairline bg-white'
+                isRecording ? 'border-terra-soft bg-terra-soft' : 'border-hairline bg-surface'
               }`}
             >
               <p className="mb-1 flex items-center gap-1.5 text-xs font-bold text-muted">
@@ -373,7 +373,7 @@ export default function PronunciationPage() {
                   </h3>
                   <div className="space-y-2">
                     {result.analysis.errors.map((err: PronunciationError, i: number) => (
-                      <div key={i} className="rounded-xl2 border border-hairline bg-white px-4 py-3">
+                      <div key={i} className="rounded-xl2 border border-hairline bg-surface px-4 py-3">
                         <div className="flex items-start gap-3">
                           <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${ERROR_CHIP}`}>
                             {errorTypeLabel(err.type)}
@@ -397,7 +397,7 @@ export default function PronunciationPage() {
                 <FeedbackCard title={t('stressFeedbackTitle')} body={result.analysis.stress_feedback} tone="jade" />
               </div>
 
-              <div className="rounded-xl2 border border-hairline bg-white px-4 py-3">
+              <div className="rounded-xl2 border border-hairline bg-surface px-4 py-3">
                 <p className="mb-1 text-xs font-bold text-muted">{t('overallFeedbackTitle')}</p>
                 <p className="text-sm text-bodytx">{result.analysis.overall_feedback}</p>
               </div>

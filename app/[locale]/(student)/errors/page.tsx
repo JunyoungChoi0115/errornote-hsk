@@ -20,7 +20,7 @@ export default async function ErrorsPage() {
     return (
       <section className="space-y-4">
         <h1 className="text-lg font-extrabold text-ink">오류 기록</h1>
-        <div className="flex flex-col items-center gap-3 rounded-xl3 border border-dashed border-hairline bg-white px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-xl3 border border-dashed border-hairline bg-surface px-6 py-12 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-soft text-blue-dark">
             <AlertCircle size={22} aria-hidden />
           </span>

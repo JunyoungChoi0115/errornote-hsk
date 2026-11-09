@@ -38,7 +38,7 @@ export default function BookmarksList({ items }: Props) {
 
   if (items.length === 0) {
     return (
-      <p className="rounded-xl2 border border-dashed border-hairline bg-white p-6 text-center text-sm text-muted">
+      <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-6 text-center text-sm text-muted">
         북마크한 예문이 없습니다. 오류 기록에서 ⭐ 버튼으로 추가할 수 있습니다.
       </p>
     );

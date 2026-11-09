@@ -78,7 +78,7 @@ export default function ClassGoalsManager({ classId, initialGoals, species }: Pr
       </button>
 
       {showForm && (
-        <form onSubmit={create} className="space-y-3 rounded-xl2 border border-hairline bg-white p-4 shadow-sm">
+        <form onSubmit={create} className="space-y-3 rounded-xl2 border border-hairline bg-surface p-4 shadow-sm">
           <div>
             <label className="mb-1 block text-xs font-medium text-muted">{t('species')}</label>
             <select
@@ -153,13 +153,13 @@ export default function ClassGoalsManager({ classId, initialGoals, species }: Pr
       )}
 
       {goals.length === 0 ? (
-        <p className="rounded-xl2 bg-white p-6 text-center text-sm text-muted shadow-sm">{t('empty')}</p>
+        <p className="rounded-xl2 bg-surface p-6 text-center text-sm text-muted shadow-sm">{t('empty')}</p>
       ) : (
         <ul className="space-y-3">
           {goals.map((g) => {
             const pct = Math.min(100, Math.round((g.currentCount / g.targetCount) * 100))
             return (
-              <li key={g.id} className="card-pop rounded-xl2 border border-hairline bg-white p-4 shadow-sm">
+              <li key={g.id} className="card-pop rounded-xl2 border border-hairline bg-surface p-4 shadow-sm">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-semibold text-ink">

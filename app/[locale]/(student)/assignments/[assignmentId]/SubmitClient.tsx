@@ -208,7 +208,7 @@ export default function SubmitClient({
                   </tfoot>
                 </table>
                 {evaluation.ai_feedback && (
-                  <p className="border-t border-hairline bg-white p-2 text-xs text-bodytx">
+                  <p className="border-t border-hairline bg-surface p-2 text-xs text-bodytx">
                     {evaluation.ai_feedback}
                   </p>
                 )}

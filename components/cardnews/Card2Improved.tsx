@@ -23,7 +23,7 @@ export default function Card2Improved({ data }: Props) {
       </header>
 
       {data.improved_subtype && data.delta > 0 ? (
-        <div className="mt-4 rounded-xl bg-white/70 p-3">
+        <div className="mt-4 rounded-xl bg-surface/70 p-3">
           <p className="text-[11px] uppercase tracking-wide text-emerald-700">
             개선된 오류 유형
           </p>
@@ -42,7 +42,7 @@ export default function Card2Improved({ data }: Props) {
           </div>
         </div>
       ) : (
-        <div className="mt-4 rounded-xl bg-white/70 p-3 text-xs text-emerald-800">
+        <div className="mt-4 rounded-xl bg-surface/70 p-3 text-xs text-emerald-800">
           지난주 대비 뚜렷한 감소는 없지만, 꾸준한 학습이 곧 변화로 이어집니다.
         </div>
       )}

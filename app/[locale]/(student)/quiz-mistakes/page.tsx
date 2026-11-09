@@ -55,7 +55,7 @@ function groupByDate(items: QuizMistake[]): DateGroup[] {
 
 function MistakeCard({ item }: { item: QuizMistake }) {
   return (
-    <div className="rounded-xl3 border border-hairline bg-white p-4 card-pop">
+    <div className="rounded-xl3 border border-hairline bg-surface p-4 card-pop">
       <div className="mb-2 flex flex-wrap items-center gap-1.5">
         {item.topic && (
           <span className="rounded-full bg-blue-soft px-2 py-0.5 text-[11px] font-semibold text-blue-dark">
@@ -73,7 +73,7 @@ function MistakeCard({ item }: { item: QuizMistake }) {
         {item.options.map((opt, oi) => {
           const isAnswer = oi === item.answerIndex;
           const isChosen = oi === item.chosenIndex;
-          let cls = "border-hairline bg-white text-muted";
+          let cls = "border-hairline bg-surface text-muted";
           if (isAnswer) cls = "border-jade bg-jade-soft text-jade-dark";
           else if (isChosen) cls = "border-terra bg-terra-soft text-terra";
           return (
@@ -110,7 +110,7 @@ export default async function QuizMistakesPage() {
     return (
       <section className="space-y-4">
         <h1 className="text-lg font-extrabold text-ink">오답 노트</h1>
-        <div className="flex flex-col items-center gap-3 rounded-xl3 border border-dashed border-hairline bg-white px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-xl3 border border-dashed border-hairline bg-surface px-6 py-12 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-terra-soft text-terra">
             <NotebookPen size={22} aria-hidden />
           </span>

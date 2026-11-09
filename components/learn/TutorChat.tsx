@@ -218,7 +218,7 @@ export default function TutorChat({
 
   return (
     <div className="flex h-full flex-col bg-ivory">
-      <header className="flex items-center justify-between gap-2 border-b border-hairline bg-white px-4 py-3">
+      <header className="flex items-center justify-between gap-2 border-b border-hairline bg-surface px-4 py-3">
         <span className="text-sm font-bold text-ink">{t("heading")}</span>
         {focusedError && (
           <span className="rounded-full bg-blue-soft px-2.5 py-0.5 text-xs font-medium text-blue">
@@ -243,7 +243,7 @@ export default function TutorChat({
                 className={`max-w-[85%] whitespace-pre-wrap px-3.5 py-2 text-sm leading-6 ${
                   m.role === "user"
                     ? "ml-auto rounded-2xl rounded-br-sm bg-ink text-white"
-                    : "rounded-2xl rounded-bl-sm border border-hairline bg-white text-ink"
+                    : "rounded-2xl rounded-bl-sm border border-hairline bg-surface text-ink"
                 }`}
               >
                 {m.content}
@@ -279,7 +279,7 @@ export default function TutorChat({
           e.preventDefault();
           send();
         }}
-        className="flex items-center gap-2 border-t border-hairline bg-white p-3"
+        className="flex items-center gap-2 border-t border-hairline bg-surface p-3"
       >
         <input
           value={input}

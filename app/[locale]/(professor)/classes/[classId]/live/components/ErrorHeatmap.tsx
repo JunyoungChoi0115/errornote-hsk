@@ -21,7 +21,7 @@ export default function ErrorHeatmap({ cells, maxBuckets = 24 }: Props) {
 
   if (subtypes.length === 0 || buckets.length === 0) {
     return (
-      <div className="rounded-xl2 border border-dashed border-hairline bg-white p-6 text-center text-xs text-muted">
+      <div className="rounded-xl2 border border-dashed border-hairline bg-surface p-6 text-center text-xs text-muted">
         집계된 오류가 아직 없습니다. 학생이 제출하면 실시간으로 표시됩니다.
       </div>
     )
@@ -32,7 +32,7 @@ export default function ErrorHeatmap({ cells, maxBuckets = 24 }: Props) {
       <table className="min-w-full border-separate border-spacing-0.5 text-xs">
         <thead>
           <tr>
-            <th className="sticky left-0 z-10 bg-white px-2 py-1 text-left font-medium text-muted">
+            <th className="sticky left-0 z-10 bg-surface px-2 py-1 text-left font-medium text-muted">
               오류 유형
             </th>
             {buckets.map(b => (
@@ -49,7 +49,7 @@ export default function ErrorHeatmap({ cells, maxBuckets = 24 }: Props) {
         <tbody>
           {subtypes.map(subtype => (
             <tr key={subtype}>
-              <td className="sticky left-0 z-10 bg-white px-2 py-1 font-medium text-bodytx">
+              <td className="sticky left-0 z-10 bg-surface px-2 py-1 font-medium text-bodytx">
                 {subtype}
               </td>
               {buckets.map(b => {

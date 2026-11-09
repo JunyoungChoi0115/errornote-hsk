@@ -64,7 +64,7 @@ export default function QuestBoard({ initialMissions }: Props) {
         {missions.map((m) => (
           <li
             key={m.id}
-            className={`card-pop rounded-xl2 border bg-white p-4 shadow-sm ${m.done ? "opacity-60" : ""}`}
+            className={`card-pop rounded-xl2 border bg-surface p-4 shadow-sm ${m.done ? "opacity-60" : ""}`}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">

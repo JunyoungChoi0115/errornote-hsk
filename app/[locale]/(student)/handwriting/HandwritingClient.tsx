@@ -51,9 +51,9 @@ export default function HandwritingClient() {
         padding: 12,
         showOutline: true,
         showCharacter: true,
-        strokeColor: "#1f2a37",
-        radicalColor: "#2f6df6",
-        drawingColor: "#178a66",
+        strokeColor: "#1b201e", // HSK --ink
+        radicalColor: "#cf4335", // HSK --seal
+        drawingColor: "#2a8064", // HSK --jade
         charDataLoader: (char, onLoad, onError) => {
           fetch(hanziDataUrl(char))
             .then((r) => {
@@ -134,7 +134,7 @@ export default function HandwritingClient() {
               className={`aspect-square rounded-md border font-cn text-lg transition-colors ${
                 e.char === selected.char
                   ? "border-blue bg-blue text-white"
-                  : "border-hairline bg-white text-ink hover:bg-blue-soft"
+                  : "border-hairline bg-surface text-ink hover:bg-blue-soft"
               }`}
             >
               {e.char}
@@ -155,7 +155,7 @@ export default function HandwritingClient() {
 
         {/* 田字格 배경 + hanzi-writer SVG */}
         <div
-          className="relative rounded-lg border border-hairline bg-white"
+          className="relative rounded-lg border border-hairline bg-surface"
           style={{ width: SIZE, height: SIZE }}
         >
           <div
@@ -198,7 +198,7 @@ export default function HandwritingClient() {
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-white px-3 py-1.5 text-xs font-bold text-bodytx"
+            className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-bold text-bodytx"
           >
             <RotateCcw size={14} aria-hidden />
             {t("reset")}

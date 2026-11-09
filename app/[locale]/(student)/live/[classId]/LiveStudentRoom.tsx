@@ -200,7 +200,7 @@ export default function LiveStudentRoom({
             onChange={handleTextChange}
             disabled={sessionState === 'ended'}
             placeholder={labels.textareaPlaceholder}
-            className="block min-h-[200px] w-full resize-y rounded-xl2 border border-hairline bg-white p-3 font-cn text-sm shadow-sm focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue-soft disabled:bg-ivory"
+            className="block min-h-[200px] w-full resize-y rounded-xl2 border border-hairline bg-surface p-3 font-cn text-sm shadow-sm focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue-soft disabled:bg-ivory"
             maxLength={4000}
           />
           <div className="flex items-center justify-between text-xs text-muted">
@@ -228,7 +228,7 @@ export default function LiveStudentRoom({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-xl3 border border-hairline bg-white p-6 shadow-xl">
+          <div className="w-full max-w-md rounded-xl3 border border-hairline bg-surface p-6 shadow-xl">
             <h2 className="text-base font-extrabold text-ink">
               {labels.consentTitle}
             </h2>

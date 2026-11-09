@@ -256,7 +256,7 @@ export default function RubricManager({ initialRubrics }: Props) {
       )}
 
       {rubrics.length === 0 && editingId === null ? (
-        <p className="rounded-xl2 border border-dashed border-hairline bg-white p-6 text-center text-sm text-muted">
+        <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-6 text-center text-sm text-muted">
           아직 생성한 루브릭이 없습니다.
         </p>
       ) : (

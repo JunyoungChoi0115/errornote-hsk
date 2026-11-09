@@ -15,7 +15,7 @@ export default function StudentShellWidth({
   const isWide = pathname === "/learn" || pathname.startsWith("/hsk/session");
   return (
     <div
-      className={`mx-auto flex min-h-dvh w-full flex-col bg-ivory max-w-[420px] ${
+      className={`mx-auto flex min-h-dvh w-full flex-col max-w-[420px] ${
         isWide ? "lg:max-w-[1160px]" : ""
       }`}
     >

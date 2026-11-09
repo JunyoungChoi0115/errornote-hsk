@@ -86,7 +86,7 @@ export default async function MarketplacePage(
       <p className="text-xs text-slate-500">{t('itemCount', { total })}</p>
 
       {items.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+        <p className="rounded-lg border border-dashed border-slate-300 bg-surface p-8 text-center text-sm text-slate-500">
           {t('emptyState')}
         </p>
       ) : (

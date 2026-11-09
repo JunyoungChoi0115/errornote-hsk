@@ -40,7 +40,7 @@ export default async function StudentAssignmentsPage() {
           {t("sectionPending", { count: pending.length })}
         </h2>
         {pending.length === 0 ? (
-          <p className="rounded-xl2 border border-dashed border-hairline bg-white p-6 text-center text-sm text-muted">
+          <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-6 text-center text-sm text-muted">
             {t("emptyPending")}
           </p>
         ) : (
@@ -68,7 +68,7 @@ export default async function StudentAssignmentsPage() {
           {t("sectionSubmitted", { count: submitted.length })}
         </h2>
         {submitted.length === 0 ? (
-          <p className="rounded-xl2 border border-dashed border-hairline bg-white p-6 text-center text-sm text-muted">
+          <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-6 text-center text-sm text-muted">
             {t("emptySubmitted")}
           </p>
         ) : (

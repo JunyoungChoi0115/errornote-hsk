@@ -24,7 +24,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="주요 메뉴"
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex h-[74px] w-full max-w-[420px] items-stretch border-t border-hairline bg-white/90 backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex h-[74px] w-full max-w-[420px] items-stretch hsk-glass border-t border-hairline"
     >
       {ITEMS.map((it) => {
         const active = pathname === it.href || pathname.startsWith(`${it.href}/`);
@@ -35,7 +35,7 @@ export default function BottomNav() {
             href={it.href}
             aria-current={active ? "page" : undefined}
             className={`flex flex-1 flex-col items-center justify-center gap-1 ${
-              active ? "text-blue" : "text-muted"
+              active ? "text-seal" : "text-muted"
             }`}
           >
             <Icon size={22} strokeWidth={active ? 2.4 : 2} aria-hidden />

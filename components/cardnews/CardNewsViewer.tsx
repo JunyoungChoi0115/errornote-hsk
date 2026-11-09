@@ -116,7 +116,7 @@ export default function CardNewsViewer({ payload }: Props) {
           type="button"
           onClick={() => go(index - 1)}
           disabled={index === 0}
-          className="rounded-md border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 disabled:opacity-30"
+          className="rounded-md border border-slate-200 bg-surface px-3 py-1 text-xs text-slate-700 disabled:opacity-30"
         >
           ← 이전
         </button>
@@ -127,7 +127,7 @@ export default function CardNewsViewer({ payload }: Props) {
           type="button"
           onClick={() => go(index + 1)}
           disabled={index === 3}
-          className="rounded-md border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 disabled:opacity-30"
+          className="rounded-md border border-slate-200 bg-surface px-3 py-1 text-xs text-slate-700 disabled:opacity-30"
         >
           다음 →
         </button>

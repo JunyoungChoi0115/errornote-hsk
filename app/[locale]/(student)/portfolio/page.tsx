@@ -65,7 +65,7 @@ export default async function PortfolioPage() {
             { label: t('statVocab'), value: data.vocabularyCount },
             { label: t('statBadges'), value: data.badgesEarned.length },
           ].map(({ label, value }) => (
-            <div key={label} className="rounded-xl2 border border-hairline bg-white p-4 text-center">
+            <div key={label} className="rounded-xl2 border border-hairline bg-surface p-4 text-center">
               <p className="text-2xl font-bold text-ink">{value}</p>
               <p className="mt-1 text-sm text-muted">{label}</p>
             </div>
@@ -79,7 +79,7 @@ export default async function PortfolioPage() {
           ) : (
             <div className="space-y-4">
               {data.topSessions.map((session, i) => (
-                <div key={session.id} className="rounded-xl2 border border-hairline bg-white p-4">
+                <div key={session.id} className="rounded-xl2 border border-hairline bg-surface p-4">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-sm font-medium text-bodytx">
                       {t('sessionLabel', {
@@ -124,7 +124,7 @@ export default async function PortfolioPage() {
           {data.errorStats.length === 0 ? (
             <p className="text-sm text-muted">{t('noErrors')}</p>
           ) : (
-            <div className="space-y-2 rounded-xl2 border border-hairline bg-white p-4">
+            <div className="space-y-2 rounded-xl2 border border-hairline bg-surface p-4">
               {data.errorStats.map((stat) => (
                 <div key={stat.type} className="flex items-center gap-3">
                   <span className="w-28 capitalize text-sm text-bodytx">{stat.type}</span>
@@ -164,7 +164,7 @@ export default async function PortfolioPage() {
         {data.goalsProgress.length > 0 && (
           <section>
             <h2 className="mb-4 text-xl font-semibold text-ink">{t('goalsTitle')}</h2>
-            <div className="space-y-3 rounded-xl2 border border-hairline bg-white p-4">
+            <div className="space-y-3 rounded-xl2 border border-hairline bg-surface p-4">
               {data.goalsProgress.map((goal, i) => {
                 const pct = Math.min(
                   Math.round((goal.current_value / Math.max(goal.target_value, 1)) * 100),

@@ -85,11 +85,11 @@ export default async function LeaguePage() {
       </div>
 
       {!data ? (
-        <p className="rounded-xl2 bg-white p-6 text-center text-sm text-muted shadow-sm">
+        <p className="rounded-xl2 bg-surface p-6 text-center text-sm text-muted shadow-sm">
           {t("noClass")}
         </p>
       ) : data.standings.length === 0 ? (
-        <p className="rounded-xl2 bg-white p-6 text-center text-sm text-muted shadow-sm">
+        <p className="rounded-xl2 bg-surface p-6 text-center text-sm text-muted shadow-sm">
           {t("empty")}
         </p>
       ) : (
@@ -108,7 +108,7 @@ export default async function LeaguePage() {
             </div>
           )}
 
-          <table className="w-full overflow-hidden rounded-xl2 bg-white text-sm shadow-sm">
+          <table className="w-full overflow-hidden rounded-xl2 bg-surface text-sm shadow-sm">
             <thead>
               <tr className="border-b text-left text-xs text-muted">
                 <th className="px-3 py-2 font-medium">{t("rank")}</th>

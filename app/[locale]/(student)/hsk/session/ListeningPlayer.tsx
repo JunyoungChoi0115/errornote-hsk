@@ -144,7 +144,7 @@ export default function ListeningPlayer({
                     onClick={() => applySpeed(s)}
                     aria-pressed={speed === s}
                     aria-label={`재생 속도 ${s}배`}
-                    className={`${ctrlBtn} ${speed === s ? "bg-blue text-white" : "bg-white text-blue-dark border border-blue/25"}`}
+                    className={`${ctrlBtn} ${speed === s ? "bg-blue text-white" : "bg-surface text-blue-dark border border-blue/25"}`}
                   >
                     {s}x
                   </button>
@@ -159,7 +159,7 @@ export default function ListeningPlayer({
                     onClick={() => setRepeat(r.value)}
                     aria-pressed={repeat === r.value}
                     aria-label={`반복 ${r.label}`}
-                    className={`${ctrlBtn} ${repeat === r.value ? "bg-blue text-white" : "bg-white text-blue-dark border border-blue/25"}`}
+                    className={`${ctrlBtn} ${repeat === r.value ? "bg-blue text-white" : "bg-surface text-blue-dark border border-blue/25"}`}
                   >
                     {r.label}
                   </button>

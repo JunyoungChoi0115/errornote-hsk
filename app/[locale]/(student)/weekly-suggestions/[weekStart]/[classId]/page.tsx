@@ -85,15 +85,15 @@ export default async function StudentWeeklySuggestionDetail(
       </header>
 
       <section className="grid grid-cols-3 gap-2 text-center">
-        <div className="card-pop rounded-xl2 border border-hairline bg-white p-3">
+        <div className="card-pop rounded-xl2 border border-hairline bg-surface p-3">
           <p className="text-xs text-muted">{t('statSessions')}</p>
           <p className="mt-1 text-lg font-bold text-ink">{metrics.total_sessions}</p>
         </div>
-        <div className="card-pop rounded-xl2 border border-hairline bg-white p-3">
+        <div className="card-pop rounded-xl2 border border-hairline bg-surface p-3">
           <p className="text-xs text-muted">{t('statErrors')}</p>
           <p className="mt-1 text-lg font-bold text-ink">{metrics.total_errors}</p>
         </div>
-        <div className="card-pop rounded-xl2 border border-hairline bg-white p-3">
+        <div className="card-pop rounded-xl2 border border-hairline bg-surface p-3">
           <p className="text-xs text-muted">{t('statImprovement')}</p>
           <p className="mt-1 text-lg font-bold text-ink">
             {metrics.improvement_rate === null
@@ -104,7 +104,7 @@ export default async function StudentWeeklySuggestionDetail(
       </section>
 
       {suggestions.focus_areas.length > 0 && (
-        <section className="card-pop rounded-xl2 border border-hairline bg-white p-4">
+        <section className="card-pop rounded-xl2 border border-hairline bg-surface p-4">
           <h2 className="text-sm font-semibold text-ink">{t('focusAreas')}</h2>
           <ul className="mt-3 space-y-3">
             {suggestions.focus_areas.map((f, idx) => (
@@ -121,7 +121,7 @@ export default async function StudentWeeklySuggestionDetail(
       )}
 
       {suggestions.recommended_activities.length > 0 && (
-        <section className="card-pop rounded-xl2 border border-hairline bg-white p-4">
+        <section className="card-pop rounded-xl2 border border-hairline bg-surface p-4">
           <h2 className="text-sm font-semibold text-ink">{t('activities')}</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-bodytx">
             {suggestions.recommended_activities.map((a, idx) => (

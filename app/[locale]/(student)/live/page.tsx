@@ -61,7 +61,7 @@ export default async function StudentLivePickerPage() {
       </header>
 
       {rows.length === 0 ? (
-        <p className="rounded-xl2 border border-hairline bg-white p-6 text-sm text-muted">
+        <p className="rounded-xl2 border border-hairline bg-surface p-6 text-sm text-muted">
           {t('emptyClasses')}
         </p>
       ) : (
@@ -73,7 +73,7 @@ export default async function StudentLivePickerPage() {
               <li key={c.id}>
                 <Link
                   href={`/live/${c.id}`}
-                  className="card-pop block rounded-xl3 border border-hairline bg-white p-4"
+                  className="card-pop block rounded-xl3 border border-hairline bg-surface p-4"
                 >
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-bold text-ink">{c.name}</p>

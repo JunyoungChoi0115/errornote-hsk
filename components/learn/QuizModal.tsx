@@ -80,7 +80,7 @@ export default function QuizModal({ quiz, chapterNumber, onClose }: Props) {
       onClick={onClose}
     >
       <div
-        className="flex max-h-[88vh] w-[min(94vw,42rem)] flex-col overflow-hidden rounded-xl3 border border-hairline bg-white shadow-xl"
+        className="flex max-h-[88vh] w-[min(94vw,42rem)] flex-col overflow-hidden rounded-xl3 border border-hairline bg-surface shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 헤더 */}
@@ -101,7 +101,7 @@ export default function QuizModal({ quiz, chapterNumber, onClose }: Props) {
             type="button"
             onClick={onClose}
             aria-label={t("quizCloseCta")}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-white text-bodytx hover:bg-ivory"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-bodytx hover:bg-ivory"
           >
             <X size={18} aria-hidden />
           </button>
@@ -124,12 +124,12 @@ export default function QuizModal({ quiz, chapterNumber, onClose }: Props) {
                     const isAnswer = oi === q.answerIndex;
                     const isChosen = chosen === oi;
                     let cls =
-                      "border-hairline bg-white text-ink hover:border-blue hover:bg-blue-soft/40";
+                      "border-hairline bg-surface text-ink hover:border-blue hover:bg-blue-soft/40";
                     if (answered && isAnswer)
                       cls = "border-jade bg-jade-soft text-jade-dark";
                     else if (answered && isChosen)
                       cls = "border-terra bg-terra-soft text-terra";
-                    else if (answered) cls = "border-hairline bg-white text-muted";
+                    else if (answered) cls = "border-hairline bg-surface text-muted";
                     return (
                       <li key={oi}>
                         <button
@@ -179,7 +179,7 @@ export default function QuizModal({ quiz, chapterNumber, onClose }: Props) {
           </span>
           <Link
             href="/quiz-mistakes"
-            className="shrink-0 rounded-full border border-hairline bg-white px-3 py-1.5 text-xs font-semibold text-blue-dark hover:bg-blue-soft/50"
+            className="shrink-0 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-blue-dark hover:bg-blue-soft/50"
           >
             {t("quizViewNotes")}
           </Link>

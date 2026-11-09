@@ -93,7 +93,7 @@ export default function GachaRoom({ initialInventory, initialCoins, cost }: Prop
   return (
     <div className="space-y-5">
       {/* 뽑기 콘솔 */}
-      <div className="card-pop rounded-xl2 border bg-white p-5 shadow-sm">
+      <div className="card-pop rounded-xl2 border bg-surface p-5 shadow-sm">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-xs text-muted">{t("coins")}</p>
@@ -125,7 +125,7 @@ export default function GachaRoom({ initialInventory, initialCoins, cost }: Prop
             role="status"
           >
             <span
-              className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white text-4xl shadow-lg ring-4 ${RARITY_GLOW[reveal.cell.rarity]}`}
+              className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-surface text-4xl shadow-lg ring-4 ${RARITY_GLOW[reveal.cell.rarity]}`}
               aria-hidden
             >
               {reveal.cell.icon}
@@ -163,7 +163,7 @@ export default function GachaRoom({ initialInventory, initialCoins, cost }: Prop
             <li
               key={cell.id}
               className={`flex flex-col items-center rounded-xl2 border p-3 text-center shadow-sm ${
-                cell.owned ? "border-hairline bg-white" : "border-dashed border-hairline bg-ivory"
+                cell.owned ? "border-hairline bg-surface" : "border-dashed border-hairline bg-ivory"
               }`}
             >
               <span

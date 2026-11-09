@@ -46,7 +46,7 @@ export default async function StudentWeeklySuggestionsListPage() {
       </header>
 
       {rows.length === 0 ? (
-        <p className="card-pop rounded-xl2 border border-hairline bg-white p-6 text-sm text-muted">
+        <p className="card-pop rounded-xl2 border border-hairline bg-surface p-6 text-sm text-muted">
           {t('empty')}
         </p>
       ) : (
@@ -65,7 +65,7 @@ export default async function StudentWeeklySuggestionsListPage() {
               <li key={r.id}>
                 <Link
                   href={`/weekly-suggestions/${r.week_start}/${r.class_id}`}
-                  className="card-pop block rounded-xl2 border border-hairline bg-white p-4 transition-colors hover:border-blue hover:bg-blue-soft/40"
+                  className="card-pop block rounded-xl2 border border-hairline bg-surface p-4 transition-colors hover:border-blue hover:bg-blue-soft/40"
                 >
                   <p className="text-xs text-muted">
                     {t('weekOf', { date: r.week_start })}

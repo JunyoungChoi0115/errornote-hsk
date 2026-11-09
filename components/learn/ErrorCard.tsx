@@ -37,7 +37,7 @@ export default function ErrorCard({
   return (
     <article
       onClick={onFocus}
-      className={`cursor-pointer rounded-xl2 border bg-white p-4 shadow-sm transition ${
+      className={`cursor-pointer rounded-xl2 border bg-surface p-4 shadow-sm transition ${
         isFocused ? "border-terra ring-2 ring-terra-soft" : "border-hairline hover:border-stone-300"
       }`}
     >

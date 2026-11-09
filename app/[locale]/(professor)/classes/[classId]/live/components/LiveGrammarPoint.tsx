@@ -48,7 +48,7 @@ export default function LiveGrammarPoint({ classId, initialValue, onSaved, disab
   }
 
   return (
-    <div className="card-pop rounded-xl2 border border-hairline bg-white p-3">
+    <div className="card-pop rounded-xl2 border border-hairline bg-surface p-3">
       <label className="block text-xs font-medium text-bodytx">
         당주 문법 포인트 (실시간 감지 강화)
       </label>

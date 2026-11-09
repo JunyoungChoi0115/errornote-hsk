@@ -17,7 +17,7 @@ export default function LevelBar({ level, xp }: Props) {
     range > 0 ? Math.min(100, ((xp - info.threshold) / range) * 100) : 100;
 
   return (
-    <div className="flex items-center gap-3 rounded-lg bg-white px-3 py-2 shadow-sm">
+    <div className="flex items-center gap-3 rounded-lg bg-surface px-3 py-2 shadow-sm">
       <span className="text-2xl" aria-hidden>{info.icon}</span>
       <div className="flex-1">
         <div className="flex items-baseline justify-between text-xs text-slate-600">

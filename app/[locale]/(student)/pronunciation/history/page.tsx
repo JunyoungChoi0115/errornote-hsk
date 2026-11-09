@@ -56,7 +56,7 @@ export default async function PronunciationHistoryPage() {
         </div>
         <Link
           href="/pronunciation"
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-hairline bg-white px-3 py-1.5 text-xs font-bold text-bodytx"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-bold text-bodytx"
         >
           <ArrowLeft size={14} aria-hidden />
           {t('backLink')}
@@ -65,15 +65,15 @@ export default async function PronunciationHistoryPage() {
 
       {/* 요약 통계 */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-xl2 border border-hairline bg-white p-3 text-center">
+        <div className="rounded-xl2 border border-hairline bg-surface p-3 text-center">
           <p className="text-xl font-extrabold text-ink">{stats.totalSessions}</p>
           <p className="mt-0.5 text-xs text-muted">{t('statSessions')}</p>
         </div>
-        <div className="rounded-xl2 border border-hairline bg-white p-3 text-center">
+        <div className="rounded-xl2 border border-hairline bg-surface p-3 text-center">
           <p className="text-xl font-extrabold text-blue">{stats.averageAccuracy}%</p>
           <p className="mt-0.5 text-xs text-muted">{t('statAvgAccuracy')}</p>
         </div>
-        <div className="rounded-xl2 border border-hairline bg-white p-3 text-center">
+        <div className="rounded-xl2 border border-hairline bg-surface p-3 text-center">
           <p className="text-xl font-extrabold text-jade">{stats.bestAccuracy}%</p>
           <p className="mt-0.5 text-xs text-muted">{t('statBest')}</p>
         </div>
@@ -81,7 +81,7 @@ export default async function PronunciationHistoryPage() {
 
       {/* 평균 정확도 진행바 */}
       {stats.totalSessions > 0 && (
-        <div className="rounded-xl2 border border-hairline bg-white px-4 py-3">
+        <div className="rounded-xl2 border border-hairline bg-surface px-4 py-3">
           <p className="mb-2 text-sm font-bold text-ink">{t('progressLabel')}</p>
           <div
             role="progressbar"
@@ -120,7 +120,7 @@ export default async function PronunciationHistoryPage() {
             {stats.recentSessions.map((session: PronunciationSession) => {
               const band = scoreBand(session.accuracy_score)
               return (
-                <li key={session.id} className="rounded-xl2 border border-hairline bg-white px-4 py-3">
+                <li key={session.id} className="rounded-xl2 border border-hairline bg-surface px-4 py-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-1 text-sm font-bold text-ink">{session.target_text}</p>

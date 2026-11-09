@@ -133,7 +133,7 @@ export default function PushToggle() {
   if (state === 'unsupported') return null
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5">
+    <section className="rounded-xl border border-slate-200 bg-surface p-5">
       <div className="mb-3 flex items-center gap-3">
         <span className="text-xl" aria-hidden>
           🔔

@@ -1,0 +1,354 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   HSK 대비 사이트(hskpractice100) 디자인 변수 — 원본 index.html 의 :root 를 그대로 옮김.
+   - 라이트: :root
+   - 다크: <html data-theme="dark"> 또는 시스템 다크(사용자가 라이트를 고르지 않은 경우)
+   globals.css 의 @theme 토큰(ivory, ink, blue …)이 모두 이 변수를 가리킨다.
+   ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  --paper: #e8f0ee;
+  --surface: #fafcfb;
+  --surface-2: #dae7e2;
+  --raise: #ffffff;
+  --ink: #1b201e;
+  --ink-2: #52605b;
+  --ink-3: #899590;
+  --line: #d5e2dd;
+  --line-2: #c6d6d0;
+  --seal: #cf4335;
+  --seal-ink: #ffffff;
+  --seal-soft: #f7e4e0;
+  --jade: #2a8064;
+  --jade-soft: #d6e9e0;
+  --gold: #94742f;
+  --gold-soft: #ece2cd;
+  --focus: #37697f;
+  --shadow: 0 1px 2px rgba(24, 36, 32, 0.04), 0 12px 32px -18px rgba(24, 36, 32, 0.17);
+  --r: 16px;
+
+  /* 회색 단계(기존 slate/gray 클래스용) — HSK 잉크·선 색에서 뽑음 */
+  --n-50: #f2f6f4;
+  --n-100: #e6eeeb;
+  --n-200: #d5e2dd;
+  --n-300: #c6d6d0;
+  --n-400: #899590;
+  --n-500: #6c7a75;
+  --n-600: #52605b;
+  --n-700: #3a4541;
+  --n-800: #27302d;
+  --n-900: #1b201e;
+  --n-950: #111513;
+
+  color-scheme: light;
+}
+
+/* 다크 — 두 경우에 같은 값을 쓴다 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #141a1c;
+    --surface: #1c2325;
+    --surface-2: #27302f;
+    --raise: #202829;
+    --ink: #e8edeb;
+    --ink-2: #a6b0ad;
+    --ink-3: #6f7a77;
+    --line: #2b3634;
+    --line-2: #3a4644;
+    --seal: #ef7361;
+    --seal-ink: #1a0f0b;
+    --seal-soft: #3a2420;
+    --jade: #57b492;
+    --jade-soft: #1b302a;
+    --gold: #c99f57;
+    --gold-soft: #2b2517;
+    --focus: #79b9c9;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 44px -20px rgba(0, 0, 0, 0.68);
+    --n-50: #1f2729;
+    --n-100: #27302f;
+    --n-200: #2b3634;
+    --n-300: #3a4644;
+    --n-400: #6f7a77;
+    --n-500: #8a9592;
+    --n-600: #a6b0ad;
+    --n-700: #c4ccc9;
+    --n-800: #d8dfdc;
+    --n-900: #e8edeb;
+    --n-950: #f4f7f6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #141a1c;
+  --surface: #1c2325;
+  --surface-2: #27302f;
+  --raise: #202829;
+  --ink: #e8edeb;
+  --ink-2: #a6b0ad;
+  --ink-3: #6f7a77;
+  --line: #2b3634;
+  --line-2: #3a4644;
+  --seal: #ef7361;
+  --seal-ink: #1a0f0b;
+  --seal-soft: #3a2420;
+  --jade: #57b492;
+  --jade-soft: #1b302a;
+  --gold: #c99f57;
+  --gold-soft: #2b2517;
+  --focus: #79b9c9;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 44px -20px rgba(0, 0, 0, 0.68);
+  --n-50: #1f2729;
+  --n-100: #27302f;
+  --n-200: #2b3634;
+  --n-300: #3a4644;
+  --n-400: #6f7a77;
+  --n-500: #8a9592;
+  --n-600: #a6b0ad;
+  --n-700: #c4ccc9;
+  --n-800: #d8dfdc;
+  --n-900: #e8edeb;
+  --n-950: #f4f7f6;
+  color-scheme: dark;
+}
+
+/* ── 사계절 수묵화 배경 (봄 복숭아꽃 / 여름 개울·폭포·개구리 / 가을 산수화 / 겨울 누각) ── */
+#scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky1, var(--paper)), var(--sky2, var(--paper)) 72%);
+}
+#scene .sc {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+html[data-season="spring"] #scene .sc-spring,
+html[data-season="summer"] #scene .sc-summer,
+html[data-season="autumn"] #scene .sc-autumn,
+html[data-season="winter"] #scene .sc-winter {
+  display: block;
+}
+#scene svg {
+  position: absolute;
+}
+#scene svg.full {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#scene svg.tree {
+  left: 0;
+  top: 0;
+  width: min(720px, 96vw);
+  height: auto;
+}
+#scene svg.fall {
+  right: 0;
+  bottom: 0;
+  width: min(420px, 46vw);
+  height: 100%;
+}
+#scene svg.frog {
+  left: 0;
+  bottom: 0;
+  width: min(280px, 42vw);
+  height: auto;
+}
+#scene svg.maple {
+  left: 0;
+  bottom: 0;
+  width: min(340px, 48vw);
+  height: auto;
+}
+#scene svg.pav {
+  right: 0;
+  bottom: 0;
+  width: min(620px, 92vw);
+  height: auto;
+}
+@media (max-width: 600px) {
+  #scene svg.tree {
+    opacity: 0.55;
+  }
+}
+#scene .drift {
+  animation: hsk-drift 14s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#scene .fallsnow {
+  animation: hsk-snow linear infinite;
+}
+@keyframes hsk-drift {
+  from {
+    transform: translate(0, 0) rotate(0);
+  }
+  to {
+    transform: translate(22px, 30px) rotate(50deg);
+  }
+}
+@keyframes hsk-snow {
+  from {
+    transform: translateY(-40px);
+  }
+  to {
+    transform: translateY(860px);
+  }
+}
+html[data-season="spring"] {
+  --sky1: #fceef1;
+  --sky2: #f3f7f0;
+}
+html[data-season="summer"] {
+  --sky1: #e4f3f1;
+  --sky2: #f3f8ec;
+}
+html[data-season="autumn"] {
+  --sky1: #fbeedf;
+  --sky2: #f7f1e8;
+}
+html[data-season="winter"] {
+  --sky1: #e9eef5;
+  --sky2: #f7f8fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #scene {
+    opacity: 0.08;
+  }
+}
+:root[data-theme="dark"] #scene {
+  opacity: 0.08;
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene .drift,
+  #scene .fallsnow {
+    animation: none;
+  }
+}
+
+/* ── HSK 공용 조각 (새 화면에서 사용) ── */
+
+/* 반투명 유리 바(HSK header.top / nav.tabs) */
+.hsk-glass {
+  background: color-mix(in srgb, var(--paper) 84%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+/* 인주 도장 로고(HSK .brand .seal) */
+.hsk-seal {
+  font-family: "Noto Serif SC", serif;
+  font-weight: 700;
+  background: var(--seal);
+  color: var(--seal-ink);
+  padding: 3px 7px 4px;
+  border-radius: 7px;
+  letter-spacing: 2px;
+  box-shadow: 0 2px 8px -3px color-mix(in srgb, var(--seal) 55%, transparent);
+}
+
+/* HSK .card — 위쪽에 seal→jade 그라데이션 선이 생기는 카드 */
+.hsk-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.hsk-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--seal), var(--jade));
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.hsk-card.flip::before,
+.hsk-card.accent::before {
+  opacity: 0.9;
+}
+
+/* HSK .bigbtn — 주 버튼 */
+.hsk-btn {
+  border: 0;
+  background: var(--seal);
+  color: var(--seal-ink);
+  border-radius: 13px;
+  padding: 15px;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--seal) 70%, transparent);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.2s ease;
+}
+.hsk-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--seal) 60%, transparent);
+}
+.hsk-btn:active {
+  transform: none;
+}
+.hsk-btn:disabled {
+  opacity: 0.45;
+  transform: none;
+  box-shadow: none;
+}
+.hsk-btn.ghost {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-2);
+  box-shadow: none;
+}
+.hsk-btn.ghost:hover {
+  border-color: var(--ink-3);
+  box-shadow: var(--shadow);
+}
+
+/* HSK .chips — 필터 칩 */
+.hsk-chip {
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+.hsk-chip[aria-pressed="true"],
+.hsk-chip.on {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+/* HSK .eyebrow — 작은 대문자 머리글 */
+.hsk-eyebrow {
+  font-family: "Spectral", serif;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+/* 진행 막대 */
+.hsk-progress {
+  height: 5px;
+  background: var(--surface-2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.hsk-progress > i {
+  display: block;
+  height: 100%;
+  background: var(--seal);
+  transition: width 0.3s ease;
+}

@@ -141,7 +141,7 @@ export default function SubmissionsClient({
           제출물 ({submissions.length})
         </h2>
         {submissions.length === 0 ? (
-          <p className="rounded-xl2 border border-dashed border-hairline bg-white p-4 text-center text-xs text-muted">
+          <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-4 text-center text-xs text-muted">
             아직 제출이 없습니다.
           </p>
         ) : (
@@ -156,7 +156,7 @@ export default function SubmissionsClient({
                     className={`block w-full rounded-md border p-2 text-left text-xs transition ${
                       active
                         ? "border-blue bg-blue-soft"
-                        : "border-hairline bg-white hover:bg-ivory"
+                        : "border-hairline bg-surface hover:bg-ivory"
                     }`}
                   >
                     <p className="font-medium text-ink">

@@ -14,7 +14,7 @@ interface Props {
 export default function StudentList({ students, onSelect }: Props) {
   if (students.length === 0) {
     return (
-      <div className="rounded-xl2 border border-dashed border-hairline bg-white p-6 text-center text-xs text-muted">
+      <div className="rounded-xl2 border border-dashed border-hairline bg-surface p-6 text-center text-xs text-muted">
         아직 제출한 학생이 없습니다.
       </div>
     )
@@ -23,7 +23,7 @@ export default function StudentList({ students, onSelect }: Props) {
   const maxErrors = students.reduce((m, s) => (s.errors > m ? s.errors : m), 0)
 
   return (
-    <ul className="divide-y divide-hairline overflow-hidden rounded-xl2 border border-hairline bg-white">
+    <ul className="divide-y divide-hairline overflow-hidden rounded-xl2 border border-hairline bg-surface">
       {students.map(s => {
         const ratio = maxErrors > 0 ? (s.errors / maxErrors) * 100 : 0
         return (

@@ -62,7 +62,7 @@ function fromCustom(c: CustomHotword): DisplayWord {
 const voteBtn =
   "flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-terra/50 focus-visible:ring-offset-1";
 const iconBtn =
-  "flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-white text-bodytx transition-colors hover:bg-terra-soft hover:text-terra-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-terra/50";
+  "flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-surface text-bodytx transition-colors hover:bg-terra-soft hover:text-terra-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-terra/50";
 
 export default function HotwordCard({
   hotword,
@@ -224,7 +224,7 @@ export default function HotwordCard({
   }
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden rounded-xl2 border border-terra bg-white">
+    <div className="flex flex-1 flex-col overflow-hidden rounded-xl2 border border-terra bg-surface">
       {/* 헤더 — 카테고리 칩(클릭 시 선택기 토글) */}
       <div className="flex items-center gap-2.5 px-4 py-3.5">
         <Flame size={20} className="text-terra" aria-hidden />
@@ -255,7 +255,7 @@ export default function HotwordCard({
                 className={`card-pop rounded-lg py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terra/50 ${
                   uiCategory === c.key
                     ? "bg-terra text-white"
-                    : "border border-terra/25 bg-white text-terra-dark hover:bg-terra-soft"
+                    : "border border-terra/25 bg-surface text-terra-dark hover:bg-terra-soft"
                 }`}
               >
                 {c.label}
@@ -278,7 +278,7 @@ export default function HotwordCard({
               onChange={(e) => setCustomTopic(e.target.value.slice(0, 40))}
               placeholder="관심 주제 (예: 축구, K-POP)"
               aria-label="관심 주제 입력"
-              className="min-w-0 flex-1 rounded-lg border border-hairline bg-white px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-terra focus:outline-none focus:ring-1 focus:ring-terra"
+              className="min-w-0 flex-1 rounded-lg border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-terra focus:outline-none focus:ring-1 focus:ring-terra"
             />
             <button
               type="submit"
@@ -293,7 +293,7 @@ export default function HotwordCard({
         <div className="text-[11px] font-semibold text-muted">오늘 뜨는 표현</div>
 
         {/* 단어 타일 — 한자 + 병음(성조색) + 뜻 (B-2) */}
-        <div className="card-pop rounded-xl2 border border-hairline bg-white px-3 py-4">
+        <div className="card-pop rounded-xl2 border border-hairline bg-surface px-3 py-4">
           {loading ? (
             <div className="flex flex-col items-center gap-2" aria-busy="true">
               <div className="h-8 w-24 animate-pulse rounded bg-terra-soft" />
@@ -370,7 +370,7 @@ export default function HotwordCard({
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-terra/50 ${
                       voiceGender === g
                         ? "bg-terra text-white"
-                        : "border border-hairline bg-white text-bodytx hover:bg-terra-soft"
+                        : "border border-hairline bg-surface text-bodytx hover:bg-terra-soft"
                     }`}
                   >
                     {label}
@@ -396,7 +396,7 @@ export default function HotwordCard({
               aria-pressed={voted === "like"}
               aria-label="좋았어요"
               className={`${voteBtn} ${
-                voted === "like" ? "bg-jade text-white" : "border border-jade/30 bg-white text-jade-dark hover:bg-jade-soft"
+                voted === "like" ? "bg-jade text-white" : "border border-jade/30 bg-surface text-jade-dark hover:bg-jade-soft"
               }`}
             >
               <ThumbsUp size={13} aria-hidden /> 좋았어요
@@ -408,7 +408,7 @@ export default function HotwordCard({
               aria-pressed={voted === "dislike"}
               aria-label="비추"
               className={`${voteBtn} ${
-                voted === "dislike" ? "bg-terra text-white" : "border border-terra/30 bg-white text-terra-dark hover:bg-terra-soft"
+                voted === "dislike" ? "bg-terra text-white" : "border border-terra/30 bg-surface text-terra-dark hover:bg-terra-soft"
               }`}
             >
               <ThumbsDown size={13} aria-hidden /> 비추

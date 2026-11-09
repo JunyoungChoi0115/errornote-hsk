@@ -21,7 +21,7 @@ export default async function StudentNotificationsInboxPage() {
       <div className="mb-2 flex justify-end">
         <Link
           href="/notifications"
-          className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white px-3 py-1 text-xs font-medium text-bodytx hover:bg-ivory"
+          className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-medium text-bodytx hover:bg-ivory"
         >
           <Settings size={13} aria-hidden />
           알림 설정

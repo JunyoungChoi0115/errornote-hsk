@@ -87,7 +87,7 @@ export default function MistakeFeedClient({ initialMine, initialPublic }: Props)
       type="button"
       onClick={() => setTab(key)}
       className={`rounded-xl2 px-3 py-1.5 text-sm font-medium transition-colors ${
-        tab === key ? "bg-blue text-white" : "bg-white text-bodytx hover:bg-ivory"
+        tab === key ? "bg-blue text-white" : "bg-surface text-bodytx hover:bg-ivory"
       }`}
     >
       {label}
@@ -103,7 +103,7 @@ export default function MistakeFeedClient({ initialMine, initialPublic }: Props)
       </div>
 
       {tab === "submit" && (
-        <form onSubmit={submit} className="space-y-3 card-pop rounded-xl2 border border-hairline bg-white p-4 shadow-sm">
+        <form onSubmit={submit} className="space-y-3 card-pop rounded-xl2 border border-hairline bg-surface p-4 shadow-sm">
           <div>
             <label className="mb-1 block text-xs font-medium text-bodytx">{t("labelOriginalKo")}</label>
             <input
@@ -153,11 +153,11 @@ export default function MistakeFeedClient({ initialMine, initialPublic }: Props)
 
       {tab === "mine" &&
         (mine.length === 0 ? (
-          <p className="rounded-xl2 bg-white p-6 text-center text-sm text-muted shadow-sm">{t("emptyMine")}</p>
+          <p className="rounded-xl2 bg-surface p-6 text-center text-sm text-muted shadow-sm">{t("emptyMine")}</p>
         ) : (
           <ul className="space-y-3">
             {mine.map((m) => (
-              <li key={m.id} className="card-pop rounded-xl2 border border-hairline bg-white p-4 shadow-sm">
+              <li key={m.id} className="card-pop rounded-xl2 border border-hairline bg-surface p-4 shadow-sm">
                 <p className="text-sm text-muted">🇰🇷 {m.originalKo}</p>
                 <p className="mt-1 text-base text-ink font-cn" lang="zh">😅 {m.literalZh}</p>
                 {m.correctedZh && <p className="mt-1 text-sm text-jade-dark font-cn" lang="zh">✅ {m.correctedZh}</p>}
@@ -181,13 +181,13 @@ export default function MistakeFeedClient({ initialMine, initialPublic }: Props)
 
       {tab === "public" &&
         (publicFeed.length === 0 ? (
-          <p className="rounded-xl2 bg-white p-6 text-center text-sm text-muted shadow-sm">{t("emptyPublic")}</p>
+          <p className="rounded-xl2 bg-surface p-6 text-center text-sm text-muted shadow-sm">{t("emptyPublic")}</p>
         ) : (
           <ul className="space-y-3">
             {publicFeed.map((m) => (
               <li
                 key={m.id}
-                className={`card-pop rounded-xl2 border border-hairline bg-white p-4 shadow-sm ${m.isMe ? "ring-1 ring-blue" : ""}`}
+                className={`card-pop rounded-xl2 border border-hairline bg-surface p-4 shadow-sm ${m.isMe ? "ring-1 ring-blue" : ""}`}
               >
                 <div className="mb-1 flex items-center justify-between">
                   <span className="text-xs font-medium text-muted">

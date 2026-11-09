@@ -166,7 +166,7 @@ export default function NotificationsPage() {
 
       <PushToggle />
 
-      <section className="card-pop rounded-xl2 border border-hairline bg-white p-5">
+      <section className="card-pop rounded-xl2 border border-hairline bg-surface p-5">
         <div className="mb-4 flex items-center gap-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl2 bg-gold text-sm font-bold text-gold-dark select-none">
             K
@@ -211,7 +211,7 @@ export default function NotificationsPage() {
         )}
       </section>
 
-      <section className="card-pop rounded-xl2 border border-hairline bg-white p-5">
+      <section className="card-pop rounded-xl2 border border-hairline bg-surface p-5">
         <p className="mb-1 text-sm font-semibold text-ink">{t('eventsTitle')}</p>
         <p className="mb-4 text-xs text-muted">{t('eventsSubtitle')}</p>
 
@@ -230,7 +230,7 @@ export default function NotificationsPage() {
                   disabled:opacity-40 ${events[event] ? 'bg-blue' : 'bg-hairline'}`}
               >
                 <span
-                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface shadow transition-transform ${
                     events[event] ? 'translate-x-4' : 'translate-x-1'
                   }`}
                 />

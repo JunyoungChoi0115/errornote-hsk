@@ -25,32 +25,29 @@
    `--font-noto-sc` / `--font-jetbrains` are injected by next/font
    on the .landing-root element (see page.tsx). */
 .landing-root {
-  /* paper / ink */
-  --paper:        #FCFAF7;
-  --paper-2:      #F5F1E8;
-  --paper-3:      #ECE6D6;
-  --ink:          #1A1614;
-  --ink-2:        #3A3431;
-  --ink-mute:     #6B6056;
-  --ink-faint:    #A9A096;
-  --line:         #E8E2D6;
-  --line-strong:  #D9D1BE;
+  /* HSK 대비 사이트 디자인으로 교체(2026-11 통합) — 색은 app/hsk-theme.css 의 변수를 그대로 따른다.
+     --paper / --ink / --ink-2 / --line 은 HSK 변수와 이름이 같아 여기서 재정의하지 않는다. */
+  --paper-2:      var(--surface);
+  --paper-3:      var(--surface-2);
+  --ink-mute:     var(--ink-2);
+  --ink-faint:    var(--ink-3);
+  --line-strong:  var(--line-2);
 
-  /* accent — china red, restrained */
-  --red:          #D7263D;
-  --red-deep:     #A81C2E;
-  --red-soft:     #FBE9EC;
-  --red-line:     #F2C2C9;
+  /* accent — HSK seal(인주 빨강) */
+  --red:          var(--seal);
+  --red-deep:     color-mix(in srgb, var(--seal) 80%, var(--ink));
+  --red-soft:     var(--seal-soft);
+  --red-line:     color-mix(in srgb, var(--seal) 35%, var(--surface));
 
   /* signal */
-  --green:        #2E7D5A;
-  --gold:         #C49A2C;
-  --indigo:       #2D3E78;
+  --green:        var(--jade);
+  --gold:         var(--gold);
+  --indigo:       var(--focus);
 
   /* type */
-  --display: 'Paperlogy', 'Pretendard', system-ui, sans-serif;
-  --body:    'Pretendard', system-ui, sans-serif;
-  --hanzi:   var(--font-noto-sc, 'Noto Sans SC'), 'Pretendard', sans-serif;
+  --display: 'Spectral', 'Noto Serif SC', Georgia, serif;
+  --body:    'IBM Plex Sans', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hanzi:   var(--font-noto-sc, 'Noto Sans SC'), 'IBM Plex Sans', sans-serif;
   --mono:    var(--font-jetbrains, 'JetBrains Mono'), ui-monospace, Menlo, monospace;
 
   /* radii / shadow */
@@ -58,16 +55,17 @@
   --r-md: 12px;
   --r-lg: 20px;
   --r-xl: 28px;
-  --shadow-sm: 0 1px 2px rgba(26,22,20,.04), 0 1px 1px rgba(26,22,20,.03);
-  --shadow-md: 0 4px 16px rgba(26,22,20,.06), 0 1px 3px rgba(26,22,20,.04);
-  --shadow-lg: 0 24px 60px rgba(26,22,20,.10), 0 6px 16px rgba(26,22,20,.05);
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent);
+  --shadow-md: var(--shadow);
+  --shadow-lg: 0 24px 60px -24px color-mix(in srgb, var(--ink) 25%, transparent), var(--shadow);
 
   /* layout */
   --max-w: 1280px;
   --pad-x: clamp(20px, 4vw, 48px);
 
   font-family: var(--body);
-  background: var(--paper);
+  /* 사계절 배경이 비치도록 투명 */
+  background: transparent;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;

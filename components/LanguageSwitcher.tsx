@@ -22,7 +22,7 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
         aria-label={t("label")}
         value={locale}
         onChange={onChange}
-        className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] focus:outline-none focus:ring-1 focus:ring-indigo-400"
+        className="rounded border border-slate-200 bg-surface px-1.5 py-0.5 text-[11px] focus:outline-none focus:ring-1 focus:ring-indigo-400"
       >
         {routing.locales.map((l) => (
           <option key={l} value={l}>

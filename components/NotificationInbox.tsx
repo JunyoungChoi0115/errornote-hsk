@@ -100,7 +100,7 @@ export default function NotificationInbox({ labels }: Props) {
           <p className="mt-0.5 text-xs text-slate-500">{labels.subtitle}</p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs">
+          <div className="inline-flex rounded-lg border border-slate-200 bg-surface p-0.5 text-xs">
             <button
               onClick={() => setUnreadOnly(false)}
               className={`rounded px-2 py-1 transition-colors ${
@@ -126,7 +126,7 @@ export default function NotificationInbox({ labels }: Props) {
           <button
             onClick={handleMarkAll}
             disabled={marking || unreadCount === 0}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+            className="rounded-lg border border-slate-200 bg-surface px-3 py-1 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-40"
           >
             {marking ? labels.marking : labels.markAll}
           </button>
@@ -140,11 +140,11 @@ export default function NotificationInbox({ labels }: Props) {
       )}
 
       {loading ? (
-        <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+        <p className="rounded-xl border border-slate-200 bg-surface p-6 text-center text-sm text-slate-500">
           {labels.loading}
         </p>
       ) : items.length === 0 ? (
-        <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+        <p className="rounded-xl border border-slate-200 bg-surface p-6 text-center text-sm text-slate-500">
           {unreadOnly ? labels.emptyUnread : labels.empty}
         </p>
       ) : (
@@ -155,7 +155,7 @@ export default function NotificationInbox({ labels }: Props) {
                 onClick={() => handleClickItem(item)}
                 className={`block w-full rounded-xl border p-4 text-left transition-colors ${
                   item.read_at
-                    ? 'border-slate-200 bg-white hover:bg-slate-50'
+                    ? 'border-slate-200 bg-surface hover:bg-slate-50'
                     : 'border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50'
                 }`}
               >

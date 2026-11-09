@@ -41,7 +41,7 @@ export default function BadgeDisplay({ badges }: Props) {
   }, [badges, play])
 
   return (
-    <div className="grid grid-cols-4 gap-2 rounded-lg bg-white p-3 shadow-sm sm:grid-cols-6">
+    <div className="grid grid-cols-4 gap-2 rounded-lg bg-surface p-3 shadow-sm sm:grid-cols-6">
       {badges.map((b) => (
         <div
           key={b.id}

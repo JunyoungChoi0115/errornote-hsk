@@ -6,8 +6,8 @@ import LanguageSwitcher from '@/components/LanguageSwitcher'
 export default async function LegalLayout({ children }: { children: React.ReactNode }) {
   const tMeta = await getTranslations('meta')
   return (
-    <div className="flex min-h-dvh flex-col bg-slate-50">
-      <header className="flex items-center gap-3 border-b bg-white px-4 py-2">
+    <div className="flex min-h-dvh flex-col">
+      <header className="flex items-center gap-3 border-b bg-surface px-4 py-2">
         <Link href="/" className="text-sm font-bold text-indigo-600">
           {tMeta('appName')}
         </Link>

@@ -79,7 +79,7 @@ export default async function QuestsPage() {
       {quest && quest.missions.length > 0 ? (
         <QuestBoard initialMissions={quest.missions} />
       ) : (
-        <p className="rounded-xl2 bg-white p-6 text-center text-sm text-muted shadow-sm">
+        <p className="rounded-xl2 bg-surface p-6 text-center text-sm text-muted shadow-sm">
           {t("empty")}
         </p>
       )}
@@ -100,7 +100,7 @@ export default async function QuestsPage() {
                       {g.achieved ? ` · 🎉 ${tc("achieved")}` : ""}
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-white">
+                  <div className="h-2 overflow-hidden rounded-full bg-surface">
                     <div
                       className={`h-full rounded-full ${g.achieved ? "bg-jade" : "bg-blue"}`}
                       style={{ width: `${pct}%` }}

@@ -9,7 +9,7 @@ export default function Card1Errors({ data }: Props) {
   return (
     <section
       aria-labelledby="cardnews-card1"
-      className="flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5"
+      className="flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-surface p-5"
     >
       <header>
         <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">

@@ -98,7 +98,7 @@ export default async function CorpusPage(
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-bodytx">{t('sectionDocs')}</h2>
         {docs.length === 0 ? (
-          <p className="rounded-xl2 border border-dashed border-hairline bg-white p-6 text-center text-sm text-muted">
+          <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-6 text-center text-sm text-muted">
             {t('emptyDocs')}
           </p>
         ) : (

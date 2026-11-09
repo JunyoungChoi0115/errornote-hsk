@@ -39,7 +39,7 @@ export default function Card4NextWeek({ data }: Props) {
       </ul>
 
       {data.focus_grammar && (
-        <footer className="mt-4 rounded-xl bg-white/70 p-3 text-[11px] text-blue-900">
+        <footer className="mt-4 rounded-xl bg-surface/70 p-3 text-[11px] text-blue-900">
           <span className="font-semibold">이번 주 교수자 문법 포인트</span>
           <div className="mt-0.5">{data.focus_grammar}</div>
         </footer>

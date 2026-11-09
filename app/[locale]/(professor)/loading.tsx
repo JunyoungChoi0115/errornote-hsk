@@ -9,7 +9,7 @@ export default function ProfessorLoading() {
         <div className="h-24 rounded-2xl bg-slate-200" />
         <div className="h-24 rounded-2xl bg-slate-200" />
       </div>
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-surface p-4">
         <div className="h-6 w-40 rounded bg-slate-200" />
         <div className="h-12 w-full rounded bg-slate-200" />
         <div className="h-12 w-full rounded bg-slate-200" />

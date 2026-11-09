@@ -42,7 +42,7 @@ export default async function GachaPage() {
           cost={GACHA_COST}
         />
       ) : (
-        <p className="rounded-xl2 bg-white p-6 text-center text-sm text-muted shadow-sm">
+        <p className="rounded-xl2 bg-surface p-6 text-center text-sm text-muted shadow-sm">
           {t("empty")}
         </p>
       )}

@@ -114,7 +114,7 @@ export default function ApiKeysPage() {
             {t('generatedTitle')}
           </p>
           <div className="flex items-center gap-2">
-            <code className="block flex-1 break-all rounded border border-jade bg-white px-3 py-2 font-mono text-xs text-ink">
+            <code className="block flex-1 break-all rounded border border-jade bg-surface px-3 py-2 font-mono text-xs text-ink">
               {generatedKey.key}
             </code>
             <button
@@ -181,7 +181,7 @@ export default function ApiKeysPage() {
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="rounded-xl2 border border-hairline bg-white px-4 py-2 text-sm text-bodytx transition-colors hover:bg-ivory"
+              className="rounded-xl2 border border-hairline bg-surface px-4 py-2 text-sm text-bodytx transition-colors hover:bg-ivory"
             >
               {t('formCancel')}
             </button>

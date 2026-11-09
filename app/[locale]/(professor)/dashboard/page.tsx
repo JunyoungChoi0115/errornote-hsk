@@ -217,7 +217,7 @@ export default async function DashboardPage() {
         </div>
 
         {classes.length === 0 ? (
-          <p className="rounded-xl2 border border-dashed border-hairline bg-white p-8 text-center text-sm text-muted">
+          <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-8 text-center text-sm text-muted">
             {t('emptyClasses')}
           </p>
         ) : (

@@ -7,9 +7,9 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #f9fafb;
-      color: #111827;
+      font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: #e8f0ee;
+      color: #1b201e;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -20,19 +20,21 @@
     }
     .icon { font-size: 4rem; margin-bottom: 1.5rem; }
     h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.75rem; }
-    p { font-size: 1rem; color: #6b7280; max-width: 28rem; line-height: 1.6; }
+    p { font-size: 1rem; color: #52605b; max-width: 28rem; line-height: 1.6; }
     .retry {
       margin-top: 2rem;
       padding: 0.625rem 1.5rem;
-      background: #2563eb;
+      background: #cf4335;
       color: #fff;
       border: none;
-      border-radius: 0.5rem;
+      border-radius: 13px;
       font-size: 0.9375rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .retry:hover { background: #1d4ed8; }
+    .retry:hover { background: #b8392d; }
+    h1 { font-family: 'Spectral', Georgia, serif; font-weight: 600; }
+    @media (prefers-color-scheme: dark) { body { background: #141a1c; color: #e8edeb; } p { color: #a6b0ad; } .retry { background: #ef7361; color: #1a0f0b; } }
   </style>
 </head>
 <body>

@@ -104,7 +104,7 @@ export default function WritingWorkspace({
           onClick={() => setPanelOpen((o) => !o)}
           aria-pressed={panelOpen}
           aria-label={panelOpen ? "오류카드·AI 과외 닫기" : "오류카드·AI 과외 열기"}
-          className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-white px-3 py-1.5 text-xs font-semibold text-bodytx hover:bg-ivory"
+          className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-bodytx hover:bg-ivory"
         >
           {panelOpen ? <PanelRightClose size={14} aria-hidden /> : <PanelRightOpen size={14} aria-hidden />}
           {panelOpen ? "패널 닫기" : "오류카드·AI 과외 열기"}
@@ -114,7 +114,7 @@ export default function WritingWorkspace({
       <div className={panelOpen ? "lg:grid lg:grid-cols-[1.3fr_1fr] lg:items-start lg:gap-3" : ""}>
         {/* 에디터 — 고정 높이(내부 DocumentEditor 가 h-full 을 채움) */}
         <div>
-          <div className="h-[460px] overflow-hidden rounded-xl2 border border-hairline bg-white">
+          <div className="h-[460px] overflow-hidden rounded-xl2 border border-hairline bg-surface">
             <DocumentEditor value={draft} onChange={setDraft} onSubmit={analyze} isSubmitting={analyzing} />
           </div>
           {error && <p className="mt-1.5 px-1 text-xs text-terra">{error}</p>}
@@ -122,7 +122,7 @@ export default function WritingWorkspace({
 
         {/* 오류카드 · AI 과외 (토글) */}
         {panelOpen && (
-          <div className="mt-3 flex h-[460px] flex-col overflow-hidden rounded-xl2 border border-hairline bg-white lg:mt-0">
+          <div className="mt-3 flex h-[460px] flex-col overflow-hidden rounded-xl2 border border-hairline bg-surface lg:mt-0">
             <div className="grid grid-cols-2 border-b border-hairline" role="tablist" aria-label="오류카드·AI 과외">
               {(
                 [
@@ -211,7 +211,7 @@ function ArrangeResult({
         <p className="text-sm font-bold text-terra-dark">순서가 달라요. 다시 배열해 보세요.</p>
       </div>
       {answer && (
-        <div className="rounded-lg border border-hairline bg-white p-3">
+        <div className="rounded-lg border border-hairline bg-surface p-3">
           <p className="text-[11px] font-semibold text-muted">정답</p>
           <p lang="zh" className="mt-0.5 font-cn text-sm text-ink">
             {answer}

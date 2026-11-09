@@ -44,7 +44,7 @@ export default async function PeerReviewPage() {
           {t('pendingTitle', { count: pending.length })}
         </h2>
         {pending.length === 0 ? (
-          <p className="rounded-xl2 border border-dashed border-hairline bg-white p-6 text-center text-sm text-muted">
+          <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-6 text-center text-sm text-muted">
             {t('pendingEmpty')}
           </p>
         ) : (
@@ -99,7 +99,7 @@ export default async function PeerReviewPage() {
           {t('receivedTitle', { count: received.length })}
         </h2>
         {received.length === 0 ? (
-          <p className="rounded-xl2 border border-dashed border-hairline bg-white p-6 text-center text-sm text-muted">
+          <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-6 text-center text-sm text-muted">
             {t('receivedEmpty')}
           </p>
         ) : (

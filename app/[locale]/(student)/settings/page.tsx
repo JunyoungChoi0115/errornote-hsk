@@ -3,6 +3,7 @@ import SoundSettings from '@/components/gamification/SoundSettings'
 import { Card } from '@/components/student-ui'
 import JoinClassForm from '@/components/student/JoinClassForm'
 import HotwordInterestPicker from '@/components/student/HotwordInterestPicker'
+import ThemeSeasonSettings from '@/components/theme/ThemeSeasonSettings'
 
 export default async function StudentSettingsPage() {
   const t = await getTranslations('pages.student.settings')
@@ -13,6 +14,8 @@ export default async function StudentSettingsPage() {
         <h1 className="text-lg font-bold text-ink">{t('title')}</h1>
         <p className="mt-0.5 text-xs text-muted">{t('subtitle')}</p>
       </div>
+      <ThemeSeasonSettings />
+
       <SoundSettings />
 
       <HotwordInterestPicker />

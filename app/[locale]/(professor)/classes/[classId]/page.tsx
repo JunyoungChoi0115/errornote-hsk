@@ -280,7 +280,7 @@ export default async function ClassDetailPage(
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-bodytx">{t('sectionStudents')}</h2>
         {students.length === 0 ? (
-          <p className="rounded-xl2 border border-dashed border-hairline bg-white p-8 text-center text-sm text-muted">
+          <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-8 text-center text-sm text-muted">
             {t('emptyStudents', { code: info.invite_code })}
           </p>
         ) : (

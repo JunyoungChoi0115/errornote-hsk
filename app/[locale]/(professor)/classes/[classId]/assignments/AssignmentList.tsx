@@ -190,7 +190,7 @@ export default function AssignmentList({ classId, initialAssignments, rubrics }:
       )}
 
       {items.length === 0 ? (
-        <p className="rounded-xl2 border border-dashed border-hairline bg-white p-6 text-center text-sm text-muted">
+        <p className="rounded-xl2 border border-dashed border-hairline bg-surface p-6 text-center text-sm text-muted">
           아직 출제한 과제가 없습니다.
         </p>
       ) : (
@@ -214,7 +214,7 @@ export default function AssignmentList({ classId, initialAssignments, rubrics }:
                   <div className="flex shrink-0 gap-2">
                     <Link
                       href={`/classes/${classId}/assignments/${a.id}`}
-                      className="rounded-md border border-hairline bg-white px-2.5 py-1 text-xs text-bodytx hover:bg-ivory"
+                      className="rounded-md border border-hairline bg-surface px-2.5 py-1 text-xs text-bodytx hover:bg-ivory"
                     >
                       제출물 보기
                     </Link>

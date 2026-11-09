@@ -59,13 +59,13 @@ export default async function ErrorDexPage() {
       </div>
 
       {total === 0 ? (
-        <p className="rounded-xl2 bg-white p-6 text-center text-sm text-muted shadow-sm">
+        <p className="rounded-xl2 bg-surface p-6 text-center text-sm text-muted shadow-sm">
           {t("empty")}
         </p>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span className="rounded-full bg-white px-3 py-1 font-semibold text-bodytx shadow-sm">
+            <span className="rounded-full bg-surface px-3 py-1 font-semibold text-bodytx shadow-sm">
               {t("progress", { collected, total })}
             </span>
             {graduated > 0 && (
@@ -114,7 +114,7 @@ export default async function ErrorDexPage() {
           </ul>
 
           <div
-            className="flex flex-wrap items-center gap-3 rounded-xl2 bg-white p-3 text-xs text-muted shadow-sm"
+            className="flex flex-wrap items-center gap-3 rounded-xl2 bg-surface p-3 text-xs text-muted shadow-sm"
             aria-label={t("legendTitle")}
           >
             {(["encountered", "tamed", "graduated"] as DexCellStatus[]).map((s) => (
