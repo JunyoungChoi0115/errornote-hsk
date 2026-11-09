@@ -5,6 +5,7 @@ import JoinClassForm from '@/components/student/JoinClassForm'
 import HotwordInterestPicker from '@/components/student/HotwordInterestPicker'
 import ThemeSeasonSettings from '@/components/theme/ThemeSeasonSettings'
 import FeedbackForm from '@/components/hsk-practice/FeedbackForm'
+import LogoutButton from '@/components/auth/LogoutButton'
 import { Link } from '@/i18n/routing'
 import { getCurrentUser } from '@/lib/auth'
 import { createServerClient } from '@/lib/supabase'
@@ -51,6 +52,8 @@ export default async function StudentSettingsPage() {
           📊 운영자 화면 (학습 현황 · 피드백)
         </Link>
       )}
+
+      <LogoutButton />
     </main>
   )
 }
