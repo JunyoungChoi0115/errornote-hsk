@@ -32,6 +32,7 @@ const STUDENT_PREFIXES = [
   '/hsk-study',
   '/hotword-practice',
   '/daily-writing',
+  '/cards',
   '/hsk-practice',
   '/hsk-dictionary',
   '/hsk-progress',

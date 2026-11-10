@@ -3,6 +3,7 @@ import { requireAuth, AuthError } from '@/lib/auth'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { awardActivityCoins } from '@/lib/gamification'
 import { kstToday } from '@/lib/hsk-practice/daily-writing'
+import { STREAK_DUP_COINS, STREAK_MILESTONES, goalStreak } from '@/lib/hsk-practice/word-cards'
 
 export const runtime = 'nodejs'
 
@@ -18,6 +19,11 @@ function authFail(err: unknown) {
   return NextResponse.json({ error: '인증 확인 실패' }, { status: 500 })
 }
 
+async function getBalance(userId: string, fallback: number) {
+  const { data } = await createServerClient().from('gamification_stats').select('activity_coins').eq('student_id', userId).maybeSingle()
+  return { activityCoins: data?.activity_coins ?? fallback }
+}
+
 async function claimedToday(userId: string, date: string): Promise<Item[]> {
   const { data } = await createServerClient()
     .from('daily_goal_claims')
@@ -25,6 +31,40 @@ async function claimedToday(userId: string, date: string): Promise<Item[]> {
     .eq('student_id', userId)
     .eq('goal_date', date)
   return (data ?? []).map((r) => r.item as Item)
+}
+
+/** 목표를 모두 채운 날(보너스 받은 날)들로 연속 달성일 계산 */
+async function streakInfo(userId: string, today: string) {
+  const supabase = createServerClient()
+  const [{ data: bonus }, { data: got }] = await Promise.all([
+    supabase.from('daily_goal_claims').select('goal_date').eq('student_id', userId).eq('item', 'bonus').order('goal_date', { ascending: false }).limit(60),
+    supabase.from('goal_streak_rewards').select('milestone').eq('student_id', userId),
+  ])
+  const streak = goalStreak((bonus ?? []).map((r) => r.goal_date), today)
+  const granted = (got ?? []).map((r) => r.milestone)
+  return { streak, granted }
+}
+
+/** 연속 달성 마일스톤 보상 지급(꾸미기 아이템, 이미 있으면 보석) — 마일스톤당 1회 */
+async function grantStreakRewards(userId: string, today: string) {
+  const { streak, granted } = await streakInfo(userId, today)
+  const admin = createAdminClient()
+  const rewards: { days: number; label: string; icon: string; coins: number }[] = []
+  for (const m of STREAK_MILESTONES) {
+    if (streak < m.days || granted.includes(m.days)) continue
+    const { data: item } = await admin.from('reward_items').select('id').eq('code', m.code).maybeSingle()
+    let coins = 0
+    if (item) {
+      const { data: have } = await admin.from('reward_inventory').select('id').match({ student_id: userId, item_id: item.id }).maybeSingle()
+      if (have) coins = STREAK_DUP_COINS
+    } else coins = STREAK_DUP_COINS
+    const { error } = await admin.from('goal_streak_rewards').insert({ student_id: userId, milestone: m.days, item_code: m.code, coins })
+    if (error) continue // 동시 요청 등으로 이미 지급
+    if (coins) await awardActivityCoins(userId, coins).catch((e) => console.error('[daily-goal streak coins]', e))
+    else if (item) await admin.from('reward_inventory').insert({ student_id: userId, item_id: item.id })
+    rewards.push({ days: m.days, label: m.label, icon: m.icon, coins })
+  }
+  return { streak, rewards }
 }
 
 /** 오늘 받은 보상 항목 */
@@ -36,7 +76,8 @@ export async function GET() {
     return authFail(err)
   }
   const date = kstToday()
-  return NextResponse.json({ date, claimed: await claimedToday(auth.userId, date), coins: GOAL_COINS })
+  const [claimed, info] = await Promise.all([claimedToday(auth.userId, date), streakInfo(auth.userId, date)])
+  return NextResponse.json({ date, claimed, coins: GOAL_COINS, streak: info.streak, granted: info.granted })
 }
 
 /** 항목 보상 받기 { item } */
@@ -78,7 +119,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: '보상 기록 실패' }, { status: 500 })
   }
   try {
-    const bal = await awardActivityCoins(auth.userId, coins)
+    let bal: { activityCoins: number } = await awardActivityCoins(auth.userId, coins)
+    if (item === 'bonus') {
+      const { streak, rewards } = await grantStreakRewards(auth.userId, date)
+      if (rewards.some((r) => r.coins)) bal = await getBalance(auth.userId, bal.activityCoins)
+      return NextResponse.json({ awarded: coins, balance: bal.activityCoins, claimed: [...claimed, item], streak, rewards })
+    }
     return NextResponse.json({ awarded: coins, balance: bal.activityCoins, claimed: [...claimed, item] })
   } catch (e) {
     console.error('[api/daily-goal POST award]', e)

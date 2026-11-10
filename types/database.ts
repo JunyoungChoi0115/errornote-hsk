@@ -2432,6 +2432,49 @@ export type Database = {
           },
         ]
       }
+      word_cards: {
+        Row: {
+          student_id: string
+          card_key: string
+          kind: string
+          count: number
+          first_at: string
+          last_at: string
+        }
+        Insert: {
+          student_id: string
+          card_key: string
+          kind: string
+          count?: number
+          first_at?: string
+          last_at?: string
+        }
+        Update: {
+          count?: number
+          last_at?: string
+        }
+        Relationships: []
+      }
+      goal_streak_rewards: {
+        Row: {
+          student_id: string
+          milestone: number
+          item_code: string
+          coins: number
+          created_at: string
+        }
+        Insert: {
+          student_id: string
+          milestone: number
+          item_code: string
+          coins?: number
+          created_at?: string
+        }
+        Update: {
+          coins?: number
+        }
+        Relationships: []
+      }
       daily_goal_claims: {
         Row: {
           student_id: string

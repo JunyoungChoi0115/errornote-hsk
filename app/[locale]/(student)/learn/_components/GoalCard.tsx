@@ -7,6 +7,7 @@ import { Card, GoalRing, StatChip } from "@/components/student-ui";
 import { kstToday, loadRecords } from "@/lib/hsk-practice/daily-writing";
 import { todayStr } from "@/lib/hsk-practice/progress";
 import { localQuizToday } from "@/components/hsk-practice/daily-goal";
+import { STREAK_MILESTONES } from "@/lib/hsk-practice/word-cards";
 
 /**
  * 오늘의 목표 — 무료로 할 수 있는 학습 3가지: 오늘의 작문 1편 · HSK 문제 10문항 · 단어 카드 10장.
@@ -22,6 +23,7 @@ export default function GoalCard({ streakDays, gems: initialGems }: { streakDays
   const [gems, setGems] = useState(initialGems);
   const [claimed, setClaimed] = useState<Item[] | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [streak, setStreak] = useState<{ days: number; granted: number[] } | null>(null);
   const claiming = useRef(false);
 
   useEffect(() => {
@@ -58,7 +60,10 @@ export default function GoalCard({ streakDays, gems: initialGems }: { streakDays
   useEffect(() => {
     fetch("/api/daily-goal", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { claimed: [] }))
-      .then((j) => setClaimed((j.claimed ?? []) as Item[]))
+      .then((j) => {
+        setClaimed((j.claimed ?? []) as Item[]);
+        if (typeof j.streak === "number") setStreak({ days: j.streak, granted: j.granted ?? [] });
+      })
       .catch(() => setClaimed([]));
   }, []);
 
@@ -76,6 +81,7 @@ export default function GoalCard({ streakDays, gems: initialGems }: { streakDays
     void (async () => {
       let got = 0;
       let list = claimed;
+      const extra: string[] = [];
       for (const item of todo) {
         try {
           const r = await fetch("/api/daily-goal", {
@@ -88,14 +94,18 @@ export default function GoalCard({ streakDays, gems: initialGems }: { streakDays
           if (j.awarded) got += j.awarded;
           if (typeof j.balance === "number") setGems(j.balance);
           if (Array.isArray(j.claimed)) list = j.claimed as Item[];
+          if (typeof j.streak === "number") setStreak((s) => ({ days: j.streak, granted: [...(s?.granted ?? []), ...(j.rewards ?? []).map((r: { days: number }) => r.days)] }));
+          for (const rw of (j.rewards ?? []) as { days: number; label: string; icon: string; coins: number }[]) {
+            extra.push(rw.coins ? `${rw.days}일 연속 달성! (${rw.label}은 이미 있어서 💎 +${rw.coins})` : `${rw.days}일 연속 달성! ${rw.icon} ${rw.label} 획득`);
+          }
         } catch {
           /* 다음에 다시 시도 */
         }
       }
       setClaimed(list);
-      if (got) {
-        setToast(`+${got} 💎 보석을 받았어요!`);
-        setTimeout(() => setToast(null), 4000);
+      if (got || extra.length) {
+        setToast([got ? `+${got} 💎 보석을 받았어요!` : "", ...extra].filter(Boolean).join(" "));
+        setTimeout(() => setToast(null), extra.length ? 8000 : 4000);
       }
       claiming.current = false;
     })();
@@ -129,12 +139,35 @@ export default function GoalCard({ streakDays, gems: initialGems }: { streakDays
           )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatChip type="flame" value={`${streakDays}일`} />
-            <Link href="/gacha" aria-label={`보석 ${gems}개 — 뽑기에 쓰기`}>
+            <Link href="/cards" aria-label={`보석 ${gems}개 — 단어 카드 뽑기`}>
               <StatChip type="gem" value={gems} />
+            </Link>
+            <Link href="/cards" className="text-[12px] font-semibold text-seal underline-offset-2 hover:underline">
+              🃏 단어 카드 뽑기
+            </Link>
+            <Link href="/gacha" className="text-[12px] font-semibold text-bodytx underline-offset-2 hover:underline">
+              🎁 꾸미기 뽑기
             </Link>
           </div>
         </div>
       </div>
+      {streak && (
+        <p className="mt-3 rounded-lg bg-surface-2 px-3 py-2 text-[12.5px] text-bodytx">
+          🏆 목표 연속 달성 <b className="text-ink">{streak.days}일</b>
+          {(() => {
+            const next = STREAK_MILESTONES.find((m) => !streak.granted.includes(m.days));
+            return next ? (
+              <>
+                {" "}
+                · 다음 보상: {next.days}일 연속 {next.icon} {next.label}
+                {next.days > streak.days ? ` (${next.days - streak.days}일 남음)` : ""}
+              </>
+            ) : (
+              " · 모든 연속 보상을 받았어요!"
+            );
+          })()}
+        </p>
+      )}
       <ul className="mt-3 grid gap-1.5 sm:grid-cols-3">
         {items.map((it) => (
           <li key={it.label}>
