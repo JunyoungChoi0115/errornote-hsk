@@ -85,7 +85,7 @@ export function usageTips(t: TrendItem, sentence: string): UsageTip[] {
       tips.push({
         level: "tip",
         title: "자주 쓰는 결합",
-        text: `예문에서는 「${pre.map((p) => p + t.h).join("」「")}」처럼 써요. 내 문장의 「${mine[0]}${t.h}」도 뜻이 통하는지 예문(${sample})과 비교해 보세요.`,
+        text: `예문에서는 「${[...new Set(pre.map((p) => p.slice(-1)))].map((c) => c + t.h).join("」「")}」처럼 써요. 내 문장의 「${mine[0]}${t.h}」도 뜻이 통하는지 예문(${sample})과 비교해 보세요.`,
       });
     } else {
       tips.push({ level: "ok", title: "자주 쓰는 결합", text: `「${mine[0]}${t.h}」 — 예문과 같은 방식으로 썼어요.` });
