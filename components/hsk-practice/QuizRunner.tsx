@@ -12,6 +12,7 @@ import type { HskProgress, QuizItem, QuizMode } from "@/lib/hsk-practice/types";
 import { Rich, SpeakButton } from "./ui";
 import ResultSheet from "./ResultSheet";
 import SendToProfessor from "./SendToProfessor";
+import { useWhyWrong } from "./why-wrong";
 
 // 한 문항씩 푸는 화면 — HSK 대비 사이트 문제 탭의 qcard.
 // 답을 고르면 해설, 词语选择는 보기 뜻풀이(+단어장 담기), 듣기는 스크립트가 나온다.
@@ -43,6 +44,7 @@ function lastSolved(progress: HskProgress, id: string) {
 export default function QuizRunner({ items, title, progress, update, words, wordbook, onExit, onRetry }: Props) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
+  const whyWrong = useWhyWrong();
   const [score, setScore] = useState(0);
   const [wrong, setWrong] = useState<QuizItem[]>([]);
   const [added, setAdded] = useState<Set<string>>(new Set());
@@ -278,6 +280,11 @@ export default function QuizRunner({ items, title, progress, update, words, word
             <p className={`rounded-xl p-3 text-[13.5px] leading-relaxed ${picked === item.a ? "bg-jade-soft" : "bg-seal-soft"} text-ink`}>
               <b>{picked === item.a ? "✔ 정답" : "✘ 오답"}</b> · {item.e}
             </p>
+            {picked !== null && picked !== item.a && whyWrong(item.o[item.a], item.o[picked]) && (
+              <p className="rounded-xl border border-seal/30 bg-surface p-3 text-[13px] leading-relaxed text-ink">
+                <b className="text-seal">내가 고른 {"ABCD"[picked]}이(가) 틀린 이유</b> · {whyWrong(item.o[item.a], item.o[picked])}
+              </p>
+            )}
             {item.mode === "listen" && item.audio && ttsSupported() && (
               <p lang="zh" className="rounded-xl bg-surface-2 p-3 font-cn-sans text-[14px] text-ink">
                 <span className="mr-2 rounded bg-surface px-1.5 py-0.5 font-sans text-[11px] font-bold text-muted">스크립트</span>

@@ -6,6 +6,7 @@ import Card from "@/components/ui/Card";
 import TutorChat from "@/components/learn/TutorChat";
 import ListeningPlayer from "./ListeningPlayer";
 import { bumpQuizDone } from "@/components/hsk-practice/daily-goal";
+import WhyWrongNote from "@/components/hsk-practice/WhyWrongNote";
 import {
   gradeQuiz,
   isComplete,
@@ -319,6 +320,7 @@ export default function QuizSession({
       {/* 가운데: 해설 (실전은 채점 후) */}
       <ExplainColumn
         item={item}
+        chosen={answers[index] ?? null}
         open={explainOpen}
         canOpen={canOpenExplain}
         onOpen={openExplain}
@@ -503,6 +505,8 @@ function ResultDetail({
           </p>
         </div>
 
+        <WhyWrongNote correct={item.answer} chosen={userAnswer} />
+
         {/* 해설 — 맞은 문제도 노출 */}
         {item.explanation && (
           <div>
@@ -565,6 +569,7 @@ function Choices({
 // errornote 공통 규칙: 모든 콘텐츠에 해설창 + AI 질문창 상시 노출.
 function ExplainColumn({
   item,
+  chosen,
   open,
   canOpen,
   onOpen,
@@ -572,6 +577,7 @@ function ExplainColumn({
   immediate,
 }: {
   item: QuizItem;
+  chosen: string | null;
   open: boolean;
   canOpen: boolean;
   onOpen: () => void;
@@ -600,7 +606,7 @@ function ExplainColumn({
         )}
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
-        <ExplainBody item={item} open={open} canOpen={canOpen} isExam={isExam} immediate={immediate} />
+        <ExplainBody item={item} chosen={chosen} open={open} canOpen={canOpen} isExam={isExam} immediate={immediate} />
       </div>
     </div>
   );
@@ -628,12 +634,14 @@ function ChatColumn({ isExam }: { isExam: boolean }) {
 
 function ExplainBody({
   item,
+  chosen,
   open,
   canOpen,
   isExam,
   immediate,
 }: {
   item: QuizItem;
+  chosen: string | null;
   open: boolean;
   canOpen: boolean;
   isExam: boolean;
@@ -685,6 +693,7 @@ function ExplainBody({
           <p className="mt-0.5 whitespace-pre-wrap text-sm text-bodytx">{item.scriptTranslation}</p>
         </div>
       )}
+      <WhyWrongNote correct={item.answer} chosen={chosen} />
       {item.explanation && (
         <div>
           <p className="text-[11px] font-semibold text-muted">해설</p>

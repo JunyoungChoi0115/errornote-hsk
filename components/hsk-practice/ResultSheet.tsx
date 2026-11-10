@@ -5,6 +5,7 @@ import { Printer } from "lucide-react";
 import { QLABEL, QLABEL_KO } from "@/lib/hsk-practice/constants";
 import { escapeHtml, qhtmlFor } from "@/lib/hsk-practice/quiz";
 import type { QuizItem } from "@/lib/hsk-practice/types";
+import { useWhyWrong } from "./why-wrong";
 
 // 풀이 결과지 — 학생이 실제로 고른 보기와 정답을 문항마다 표시하고, 유형별 정답률을 앞에 요약한다.
 // 학생(문제 탭에서 푼 뒤)·교수(받은 풀이·과제 제출 확인)가 함께 쓰고, 인쇄 → "PDF로 저장" 으로 내려받는다.
@@ -47,6 +48,7 @@ export default function ResultSheet({
   /** 인쇄 버튼 옆에 붙일 버튼(예: 교수님께 보내기) */
   actions?: ReactNode;
 }) {
+  const whyWrong = useWhyWrong();
   const score = rows.filter((r) => r.chosen !== null && r.chosen === r.item.o[r.item.a]).length;
   const summary = typeSummary(rows);
 
@@ -153,6 +155,11 @@ export default function ResultSheet({
                       );
                     })}
                   </ul>
+                  {!ok && chosen !== null && whyWrong(it.o[it.a], chosen) && (
+                    <p className="mt-1 text-[12px] leading-relaxed" style={{ color: RED }}>
+                      고른 답이 틀린 이유: {whyWrong(it.o[it.a], chosen)}
+                    </p>
+                  )}
                   {it.e && <p className="mt-1 text-[12px] leading-relaxed text-[#333]">해설: {it.e}</p>}
                 </li>
               </Fragment>

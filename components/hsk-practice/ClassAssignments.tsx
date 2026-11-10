@@ -8,6 +8,7 @@ import { escapeHtml, qhtmlFor } from "@/lib/hsk-practice/quiz";
 import type { QuestionBank, QuizItem } from "@/lib/hsk-practice/types";
 import PrintSheet from "./PrintSheet";
 import { Notice, Rich } from "./ui";
+import { useWhyWrong } from "./why-wrong";
 
 // 학생: 교수님이 반에 배포한 HSK 문제 세트 — 목록 · 한 페이지에서 풀기 · 제출 결과 · PDF.
 
@@ -48,6 +49,7 @@ export default function ClassAssignments({
 }) {
   const [list, setList] = useState<SetItem[] | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const whyWrong = useWhyWrong();
   const [result, setResult] = useState<{ score: number; total: number; answers: Graded[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -200,6 +202,11 @@ export default function ClassAssignments({
                     );
                   })}
                 </div>
+                {done && chosen && chosen !== right && whyWrong(right, chosen) && (
+                  <p className="mt-2.5 rounded-lg border border-seal/30 p-2.5 text-[13px] leading-relaxed text-ink">
+                    <b className="text-seal">고른 답이 틀린 이유</b> · {whyWrong(right, chosen)}
+                  </p>
+                )}
                 {done && it.e && <p className="mt-2.5 rounded-lg bg-surface-2 p-2.5 text-[13px] leading-relaxed text-bodytx">{it.e}</p>}
               </li>
             );
