@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { Card, GoalRing, StatChip } from "@/components/student-ui";
@@ -15,8 +15,14 @@ import { localQuizToday } from "@/components/hsk-practice/daily-goal";
 const QUIZ_GOAL = 10;
 const CARD_GOAL = 10;
 
-export default function GoalCard({ streakDays, gems }: { streakDays: number; gems: number }) {
+type Item = "writing" | "quiz" | "cards" | "bonus";
+
+export default function GoalCard({ streakDays, gems: initialGems }: { streakDays: number; gems: number }) {
   const [state, setState] = useState<{ writing: boolean; quiz: number; cards: number } | null>(null);
+  const [gems, setGems] = useState(initialGems);
+  const [claimed, setClaimed] = useState<Item[] | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const claiming = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -48,10 +54,57 @@ export default function GoalCard({ streakDays, gems }: { streakDays: number; gem
     };
   }, []);
 
+  // 오늘 받은 보상 목록
+  useEffect(() => {
+    fetch("/api/daily-goal", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { claimed: [] }))
+      .then((j) => setClaimed((j.claimed ?? []) as Item[]))
+      .catch(() => setClaimed([]));
+  }, []);
+
+  // 채운 항목은 자동으로 보석 받기 (항목당 10, 셋 다 채우면 보너스 10)
+  useEffect(() => {
+    if (!state || !claimed || claiming.current) return;
+    const done: Item[] = [];
+    if (state.writing) done.push("writing");
+    if (state.quiz >= QUIZ_GOAL) done.push("quiz");
+    if (state.cards >= CARD_GOAL) done.push("cards");
+    const todo: Item[] = done.filter((i) => !claimed.includes(i));
+    if (done.length === 3 && !claimed.includes("bonus")) todo.push("bonus");
+    if (!todo.length) return;
+    claiming.current = true;
+    void (async () => {
+      let got = 0;
+      let list = claimed;
+      for (const item of todo) {
+        try {
+          const r = await fetch("/api/daily-goal", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ item }),
+          });
+          if (!r.ok) continue;
+          const j = await r.json();
+          if (j.awarded) got += j.awarded;
+          if (typeof j.balance === "number") setGems(j.balance);
+          if (Array.isArray(j.claimed)) list = j.claimed as Item[];
+        } catch {
+          /* 다음에 다시 시도 */
+        }
+      }
+      setClaimed(list);
+      if (got) {
+        setToast(`+${got} 💎 보석을 받았어요!`);
+        setTimeout(() => setToast(null), 4000);
+      }
+      claiming.current = false;
+    })();
+  }, [state, claimed]);
+
   const items = [
-    { label: "오늘의 작문 1편", sub: state?.writing ? "완료" : "주제 보고 2~3문장", done: !!state?.writing, href: "/daily-writing" },
-    { label: `HSK 문제 ${QUIZ_GOAL}문항`, sub: `${Math.min(state?.quiz ?? 0, QUIZ_GOAL)}/${QUIZ_GOAL}`, done: (state?.quiz ?? 0) >= QUIZ_GOAL, href: "/hsk-practice" },
-    { label: `단어 카드 ${CARD_GOAL}장`, sub: `${Math.min(state?.cards ?? 0, CARD_GOAL)}/${CARD_GOAL}`, done: (state?.cards ?? 0) >= CARD_GOAL, href: "/hsk-study" },
+    { key: "writing" as Item, label: "오늘의 작문 1편", sub: state?.writing ? "완료" : "주제 보고 2~3문장", done: !!state?.writing, href: "/daily-writing" },
+    { key: "quiz" as Item, label: `HSK 문제 ${QUIZ_GOAL}문항`, sub: `${Math.min(state?.quiz ?? 0, QUIZ_GOAL)}/${QUIZ_GOAL}`, done: (state?.quiz ?? 0) >= QUIZ_GOAL, href: "/hsk-practice" },
+    { key: "cards" as Item, label: `단어 카드 ${CARD_GOAL}장`, sub: `${Math.min(state?.cards ?? 0, CARD_GOAL)}/${CARD_GOAL}`, done: (state?.cards ?? 0) >= CARD_GOAL, href: "/hsk-study" },
   ];
   const current = items.filter((i) => i.done).length;
   const remaining = items.length - current;
@@ -63,8 +116,17 @@ export default function GoalCard({ streakDays, gems }: { streakDays: number; gem
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-extrabold text-ink">오늘의 목표</h2>
           <p className="mt-0.5 text-sm text-bodytx">
-            {!state ? "불러오는 중…" : remaining > 0 ? `${remaining}가지만 더 하면 목표 달성!` : "오늘 목표를 모두 달성했어요 🎉"}
+            {!state
+              ? "불러오는 중…"
+              : remaining > 0
+                ? `${remaining}가지만 더 하면 목표 달성! (다 채우면 보너스 💎 +10)`
+                : "오늘 목표를 모두 달성했어요 🎉"}
           </p>
+          {toast && (
+            <p role="status" className="mt-1 text-[13px] font-bold text-jade">
+              {toast}
+            </p>
+          )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatChip type="flame" value={`${streakDays}일`} />
             <Link href="/gacha" aria-label={`보석 ${gems}개 — 뽑기에 쓰기`}>
@@ -88,7 +150,10 @@ export default function GoalCard({ streakDays, gems }: { streakDays: number; gem
               </span>
               <span className="min-w-0">
                 <span className="block truncate font-semibold text-ink">{it.label}</span>
-                <span className="block text-[11.5px] text-muted">{it.sub}</span>
+                <span className="block text-[11.5px] text-muted">
+                  {it.sub}
+                  {it.done ? (claimed?.includes(it.key) ? " · 💎 받음" : "") : " · 💎 +10"}
+                </span>
               </span>
             </Link>
           </li>

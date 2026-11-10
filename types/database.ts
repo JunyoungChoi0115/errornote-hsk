@@ -2432,6 +2432,26 @@ export type Database = {
           },
         ]
       }
+      daily_goal_claims: {
+        Row: {
+          student_id: string
+          goal_date: string
+          item: string
+          coins: number
+          created_at: string
+        }
+        Insert: {
+          student_id: string
+          goal_date: string
+          item: string
+          coins?: number
+          created_at?: string
+        }
+        Update: {
+          coins?: number
+        }
+        Relationships: []
+      }
       hsk_practice_reports: {
         Row: {
           id: string
