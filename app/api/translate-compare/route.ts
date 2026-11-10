@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { aiOffResponse, isAiConfigured } from '@/lib/ai-available'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { createServerClient } from '@/lib/supabase'
 import { dispatchJSON } from '@/lib/ai/dispatch'
@@ -193,6 +194,8 @@ function buildUserMessage(original: string, results: EngineResult[]): string {
 }
 
 export async function POST(req: Request) {
+  // 무료 모드(AI 키 없음·잘못됨): AI 호출 전에 안내
+  if (!isAiConfigured()) return aiOffResponse()
   let auth
   try {
     auth = await requireAuth('student')

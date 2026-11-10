@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { aiOffResponse, isAiConfigured } from '@/lib/ai-available'
 import Anthropic from '@anthropic-ai/sdk'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { generateCustomHotword } from '@/lib/hotword-custom'
@@ -10,6 +11,8 @@ const MAX_TOPIC = 40
 
 // 今日热词 "직접 입력" — 관심 주제로 요즘 표현 1개를 즉석 생성(B-1). 풀 미저장.
 export async function POST(req: Request) {
+  // 무료 모드(AI 키 없음·잘못됨): AI 호출 전에 안내
+  if (!isAiConfigured()) return aiOffResponse()
   try {
     await requireAuth('student')
   } catch (err) {

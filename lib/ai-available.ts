@@ -7,3 +7,8 @@ export function isAiConfigured(): boolean {
 
 export const AI_OFF_MESSAGE =
   'AI 기능을 쓰지 않는 무료 모드예요. 개념은 문법 탭에서, 문제 풀이는 문제은행으로 연습할 수 있어요.'
+
+/** AI 기능 API 공통 — 무료 모드면 바로 503 안내(키 오류로 알아보기 힘든 메시지가 나가지 않게) */
+export function aiOffResponse(): Response {
+  return Response.json({ error: AI_OFF_MESSAGE, code: 'ai_off' }, { status: 503 })
+}

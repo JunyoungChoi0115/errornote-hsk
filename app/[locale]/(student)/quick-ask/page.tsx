@@ -1,9 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import QuickAskClient from "./QuickAskClient";
+import AiOffNotice from "@/components/student-ui/AiOffNotice";
+import { isAiConfigured } from "@/lib/ai-available";
 
 // "이거 자연스러워?" 퀵애스크 페이지 (gamification-spec M10).
 // lib/quick-ask.ts(askNaturalness) → /api/quick-ask 로 연결되는 학생 진입점.
 export default async function QuickAskPage() {
+  // 무료 모드(AI 키 없음): 버튼 대신 안내
+  if (!isAiConfigured()) return <AiOffNotice title="빠른 질문" />
   const t = await getTranslations("pages.student.quickAsk");
 
   return (

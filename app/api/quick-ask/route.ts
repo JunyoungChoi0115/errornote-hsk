@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { aiOffResponse, isAiConfigured } from '@/lib/ai-available'
 import Anthropic from '@anthropic-ai/sdk'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { askNaturalness, type NaturalnessResult } from '@/lib/quick-ask'
@@ -11,6 +12,8 @@ const MAX_TEXT_LENGTH = 300
 // "이거 자연스러워?" 퀵애스크 — gamification-spec M10.
 // 학습자가 쓴 중국어 문장의 자연스러움을 AI 가 즉답한다. 상태 저장 없음(가벼운 유틸).
 export async function POST(req: Request): Promise<Response> {
+  // 무료 모드(AI 키 없음·잘못됨): AI 호출 전에 안내
+  if (!isAiConfigured()) return aiOffResponse()
   let auth
   try {
     auth = await requireAuth('student')

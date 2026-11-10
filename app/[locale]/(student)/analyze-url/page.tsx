@@ -4,6 +4,8 @@ import { createServerClient } from "@/lib/supabase";
 import Card from "@/components/ui/Card";
 import AnalyzeUrlClient from "./AnalyzeUrlClient";
 import type { UrlAnalysisRecord, UrlAnalysisResult } from "@/types/url-analysis";
+import AiOffNotice from "@/components/student-ui/AiOffNotice";
+import { isAiConfigured } from "@/lib/ai-available";
 
 interface ListRow {
   id: string;
@@ -41,6 +43,8 @@ async function loadHistory(studentId: string): Promise<UrlAnalysisRecord[]> {
 }
 
 export default async function AnalyzeUrlPage() {
+  // 무료 모드(AI 키 없음): 버튼 대신 안내
+  if (!isAiConfigured()) return <AiOffNotice title="URL 분석" />
   const t = await getTranslations("pages.student.urlAnalyze");
   const user = await getCurrentUser();
   const history = user ? await loadHistory(user.id) : [];

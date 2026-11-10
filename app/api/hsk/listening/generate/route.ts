@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { aiOffResponse, isAiConfigured } from '@/lib/ai-available'
 import Anthropic from '@anthropic-ai/sdk'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { generateHskListening } from '@/lib/hsk-listening'
@@ -11,6 +12,8 @@ export const maxDuration = 60
 // 실전 HSK 듣기 문제 생성 — 기출 유형 기반 AI 대본 1개.
 // 대본(audioScript)은 클라이언트가 /api/tts 로 음성 합성해 재생한다.
 export async function POST(req: Request) {
+  // 무료 모드(AI 키 없음·잘못됨): AI 호출 전에 안내
+  if (!isAiConfigured()) return aiOffResponse()
   let auth
   try {
     auth = await requireAuth('student')

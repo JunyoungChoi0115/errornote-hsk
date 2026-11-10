@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { aiOffResponse, isAiConfigured } from '@/lib/ai-available'
 import Anthropic from '@anthropic-ai/sdk'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { createServerClient } from '@/lib/supabase'
@@ -39,6 +40,8 @@ async function loadSession(supabase: ReturnType<typeof createServerClient>, sess
  *   - { session_id, mode: 'manual', scores: RubricScoreItem[], ai_feedback?: string } → 수동 저장
  */
 export async function POST(req: Request) {
+  // 무료 모드(AI 키 없음·잘못됨): AI 호출 전에 안내
+  if (!isAiConfigured()) return aiOffResponse()
   let auth
   try {
     auth = await requireAuth('professor')

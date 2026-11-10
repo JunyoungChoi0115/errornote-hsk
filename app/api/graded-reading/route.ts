@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { aiOffResponse, isAiConfigured } from '@/lib/ai-available'
 import Anthropic from '@anthropic-ai/sdk'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { createServerClient } from '@/lib/supabase'
@@ -18,6 +19,8 @@ export interface GradedReadingResponse {
 // 맞춤 그레이디드 리딩 — gamification-spec M12.
 // 학습자 오류 프로필(자주 틀리는 문법 + HSK 범위)로 맞춤 지문을 즉석 생성한다.
 export async function POST(): Promise<Response> {
+  // 무료 모드(AI 키 없음·잘못됨): AI 호출 전에 안내
+  if (!isAiConfigured()) return aiOffResponse()
   let auth
   try {
     auth = await requireAuth('student')
