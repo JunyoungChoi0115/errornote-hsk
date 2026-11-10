@@ -7,6 +7,7 @@ import { pinKey, wordInfo, type WordSources } from "@/lib/hsk-practice/word-info
 import { speak, ttsSupported } from "@/lib/hsk-practice/tts";
 import { useWordbook } from "@/lib/hsk-practice/use-progress";
 import { loadBasicWords } from "./basic-words";
+import { useTx } from "@/lib/ui-i18n";
 import { DAILY_PROMPTS } from "@/lib/hsk-practice/daily-writing";
 
 // 작문 옆 따라다니는 사전 — 한자·병음·한국어 뜻 어느 것으로든 찾고,
@@ -108,7 +109,7 @@ export default function WritingDictionary({
   onInsert,
   onClose,
   className = "max-h-[calc(100dvh-7rem)]",
-  label = "작문 사전",
+  label,
 }: {
   /** 없으면(단어 탭 등) '글에 넣기' 대신 발음·뜻 보기만 */
   onInsert?: (h: string) => void;
@@ -117,6 +118,8 @@ export default function WritingDictionary({
   className?: string;
 }) {
   const wordbook = useWordbook();
+  const tx = useTx();
+  label ??= tx("작문 사전", "Dictionary", "写作词典");
   const [src, setSrc] = useState<WordSources | null>(null);
   const [custom, setCustom] = useState<Entry[]>([]);
   const [q, setQ] = useState("");
@@ -141,8 +144,8 @@ export default function WritingDictionary({
     setRecent((r) => [e, ...r.filter((x) => x.h !== e.h)].slice(0, 8));
     if (!wordbook.has(e.h)) {
       const ok = await wordbook.add({ h: e.h, p: e.p, k: e.k });
-      setMsg(ok ? `‘${e.h}’ 단어장에 담았어요` : "단어장에 담지 못했어요 (로그인 확인)");
-    } else setMsg(`‘${e.h}’ 은(는) 이미 단어장에 있어요`);
+      setMsg(ok ? tx(`‘${e.h}’ 단어장에 담았어요`, `Added ‘${e.h}’ to your wordbook`, `已将“${e.h}”加入生词本`) : tx("단어장에 담지 못했어요 (로그인 확인)", "Couldn't add to wordbook (check login)", "未能加入生词本（请确认登录）"));
+    } else setMsg(tx(`‘${e.h}’ 은(는) 이미 단어장에 있어요`, `‘${e.h}’ is already in your wordbook`, `“${e.h}”已在生词本中`));
   };
 
   const openAdd = () => {
@@ -165,7 +168,7 @@ export default function WritingDictionary({
   const saveNew = async () => {
     const e: Entry = { h: form.h.trim(), p: form.p.trim(), k: form.k.trim() };
     if (!HAN.test(e.h) || !e.k) {
-      setMsg("한자와 뜻은 꼭 적어 주세요");
+      setMsg(tx("한자와 뜻은 꼭 적어 주세요", "Characters and meaning are required", "汉字和释义为必填"));
       return;
     }
     const next = [e, ...custom.filter((x) => x.h !== e.h)];
@@ -179,9 +182,9 @@ export default function WritingDictionary({
   return (
     <aside className={`hsk-card flex flex-col p-3 ${className}`} aria-label={label}>
       <div className="flex items-center justify-between">
-        <p className="hsk-eyebrow">🔍 사전 · 찾은 단어는 단어장에</p>
+        <p className="hsk-eyebrow">🔍 {tx("사전 · 찾은 단어는 단어장에", "Dictionary · lookups go to your wordbook", "词典 · 查过的词存入生词本")}</p>
         {onClose && (
-          <button type="button" onClick={onClose} aria-label="사전 닫기" className="text-muted hover:text-ink">
+          <button type="button" onClick={onClose} aria-label={tx("사전 닫기", "Close dictionary", "关闭词典")} className="text-muted hover:text-ink">
             <X size={16} aria-hidden />
           </button>
         )}
@@ -203,15 +206,15 @@ export default function WritingDictionary({
             setAddOpen(false);
             setMsg("");
           }}
-          placeholder="한자 · 병음 · 한국어 뜻"
-          aria-label="단어 검색"
+          placeholder={tx("한자 · 병음 · 한국어 뜻", "Characters · pinyin · Korean meaning", "汉字 · 拼音 · 韩语释义")}
+          aria-label={tx("단어 검색", "Search words", "搜索单词")}
           className="min-w-0 flex-1 bg-transparent py-2 text-[14px] text-ink outline-none"
         />
       </form>
       {msg && <p className="mt-1.5 text-[12px] font-semibold text-jade">{msg}</p>}
 
       <div className="mt-2 min-h-0 flex-1 space-y-1.5 overflow-y-auto">
-        {!src && q && <p className="text-[12.5px] text-muted">사전 불러오는 중…</p>}
+        {!src && q && <p className="text-[12.5px] text-muted">{tx("사전 불러오는 중…", "Loading dictionary…", "正在加载词典…")}</p>}
 
         {picked && (
           <div className="rounded-lg border border-seal bg-surface-2 p-2.5">
@@ -221,7 +224,7 @@ export default function WritingDictionary({
               </b>
               <span className="text-[13px] text-bodytx">{picked.p}</span>
               {ttsSupported() && (
-                <button type="button" onClick={() => speak(picked.h)} aria-label="발음 듣기" className="ml-auto text-bodytx hover:text-seal">
+                <button type="button" onClick={() => speak(picked.h)} aria-label={tx("발음 듣기", "Listen", "听发音")} className="ml-auto text-bodytx hover:text-seal">
                   <Volume2 size={15} aria-hidden />
                 </button>
               )}
@@ -233,12 +236,12 @@ export default function WritingDictionary({
             <div className="mt-2 flex items-center gap-2">
               {onInsert && (
                 <button type="button" onClick={() => onInsert(picked.h)} className="inline-flex items-center gap-1 rounded-lg bg-seal px-2.5 py-1 text-[12.5px] font-semibold text-white">
-                  <CornerDownLeft size={13} aria-hidden /> 글에 넣기
+                  <CornerDownLeft size={13} aria-hidden /> {tx("글에 넣기", "Insert", "插入")}
                 </button>
               )}
               {wordbook.has(picked.h) && (
                 <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-jade">
-                  <Check size={13} aria-hidden /> 단어장에 있음
+                  <Check size={13} aria-hidden /> {tx("단어장에 있음", "In wordbook", "已在生词本")}
                 </span>
               )}
             </div>
@@ -258,16 +261,16 @@ export default function WritingDictionary({
                 {e.h}
               </span>
               <span className="ml-1.5 text-[12px] text-bodytx">{e.p}</span>
-              {e.mine && <span className="ml-1 rounded bg-gold/15 px-1 text-[10.5px] text-ink">내 사전</span>}
+              {e.mine && <span className="ml-1 rounded bg-gold/15 px-1 text-[10.5px] text-ink">{tx("내 사전", "Mine", "我的词典")}</span>}
               <span className="block truncate text-[12.5px] text-muted">{e.k}</span>
             </button>
           ))}
 
         {notFound && !addOpen && (
           <div className="rounded-lg border border-dashed border-line2 p-2.5 text-[12.5px] text-bodytx">
-            ‘{q.trim()}’ 은(는) 사전에 없어요.
+            {tx(`‘${q.trim()}’ 은(는) 사전에 없어요.`, `‘${q.trim()}’ isn't in the dictionary.`, `词典中没有“${q.trim()}”。`)}
             <button type="button" onClick={openAdd} className="mt-1.5 flex items-center gap-1 font-semibold text-seal">
-              <Plus size={14} aria-hidden /> 이 단어 직접 추가하기
+              <Plus size={14} aria-hidden /> {tx("이 단어 직접 추가하기", "Add this word myself", "自己添加这个词")}
             </button>
           </div>
         )}
@@ -280,12 +283,12 @@ export default function WritingDictionary({
               void saveNew();
             }}
           >
-            <p className="text-[12px] font-semibold text-ink">새 단어 추가 → 내 사전 + 단어장</p>
+            <p className="text-[12px] font-semibold text-ink">{tx("새 단어 추가 → 내 사전 + 단어장", "New word → my dictionary + wordbook", "添加新词 → 我的词典 + 生词本")}</p>
             {(
               [
-                ["h", "한자 (필수)", "zh"],
-                ["p", "병음", "en"],
-                ["k", "뜻 (필수)", "ko"],
+                ["h", tx("한자 (필수)", "Characters (required)", "汉字（必填）"), "zh"],
+                ["p", tx("병음", "Pinyin", "拼音"), "en"],
+                ["k", tx("뜻 (필수)", "Meaning (required)", "释义（必填）"), "ko"],
               ] as const
             ).map(([key, label, lang]) => (
               <input
@@ -300,10 +303,10 @@ export default function WritingDictionary({
             ))}
             <div className="flex gap-1.5">
               <button type="submit" className="flex-1 rounded-md bg-seal py-1.5 text-[12.5px] font-semibold text-white">
-                추가하고 단어장에 담기
+                {tx("추가하고 단어장에 담기", "Add to wordbook", "添加并存入生词本")}
               </button>
               <button type="button" onClick={() => setAddOpen(false)} className="rounded-md border border-line2 px-2.5 text-[12.5px] text-bodytx">
-                취소
+                {tx("취소", "Cancel", "取消")}
               </button>
             </div>
           </form>
@@ -311,20 +314,20 @@ export default function WritingDictionary({
 
         {!q && recent.length === 0 && (
           <p className="text-[12.5px] leading-relaxed text-muted">
-            쓰다가 막히는 단어를 찾아보세요. 예: <span lang="zh">放假</span> · fangjia · 방학
+            {tx("쓰다가 막히는 단어를 찾아보세요. 예:", "Look up any word you get stuck on. e.g.", "写作时卡住的词可以在这里查。例：")} <span lang="zh">放假</span> · fangjia · 방학
           </p>
         )}
 
         {recent.length > 0 && (
           <div className="border-t border-hairline pt-2">
-            <p className="text-[11.5px] font-semibold text-muted">방금 찾은 단어</p>
+            <p className="text-[11.5px] font-semibold text-muted">{tx("방금 찾은 단어", "Recent lookups", "刚查过的词")}</p>
             <ul className="mt-1 flex flex-wrap gap-1">
               {recent.map((e) => (
                 <li key={e.h}>
                   <button
                     type="button"
                     onClick={() => (onInsert ? onInsert(e.h) : void lookUp(e))}
-                    title={onInsert ? `${e.p} ${e.k} — 눌러서 글에 넣기` : `${e.p} ${e.k}`}
+                    title={onInsert ? `${e.p} ${e.k} — ${tx("눌러서 글에 넣기", "tap to insert", "点击插入")}` : `${e.p} ${e.k}`}
                     className="rounded-md border border-hairline bg-raise px-2 py-0.5 font-cn text-[13px] text-ink hover:border-seal"
                   >
                     {e.h}

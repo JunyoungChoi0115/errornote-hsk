@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Volume2 } from "lucide-react";
 import { speak } from "@/lib/hsk-practice/tts";
+import { useTx } from "@/lib/ui-i18n";
 
 // HSK 연습 화면 공용 조각 — HSK 대비 사이트의 .eyebrow / .title / .speak / .seg / .stat 모양.
 
@@ -18,7 +19,7 @@ export function PageHead({ eyebrow, title, sub }: { eyebrow: string; title: stri
 
 export function SpeakButton({
   text,
-  label = "발음",
+  label,
   small = false,
   className = "",
 }: {
@@ -27,6 +28,8 @@ export function SpeakButton({
   small?: boolean;
   className?: string;
 }) {
+  const tx = useTx();
+  label ??= tx("발음", "Listen", "发音");
   return (
     <button
       type="button"
@@ -95,6 +98,7 @@ export function Stat({
 }
 
 export function LoadState({ error }: { error?: string | null }) {
+  const tx = useTx();
   if (error) {
     return (
       <div role="alert" className="rounded-xl2 border border-seal-soft bg-seal-soft/50 p-4 text-sm text-ink">
@@ -103,7 +107,7 @@ export function LoadState({ error }: { error?: string | null }) {
     );
   }
   return (
-    <div className="space-y-3" aria-busy="true" aria-label="불러오는 중">
+    <div className="space-y-3" aria-busy="true" aria-label={tx("불러오는 중", "Loading", "加载中")}>
       <div className="h-24 animate-pulse rounded-xl3 border border-hairline bg-surface" />
       <div className="h-40 animate-pulse rounded-xl3 border border-hairline bg-surface" />
     </div>

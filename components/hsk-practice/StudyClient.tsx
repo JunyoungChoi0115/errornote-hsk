@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/routing";
 import WritingDictionary from "./WritingDictionary";
+import { useTx } from "@/lib/ui-i18n";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { useHskProgress } from "@/lib/hsk-practice/use-progress";
 import { NPD_OPTS } from "@/lib/hsk-practice/constants";
@@ -35,17 +36,24 @@ interface Session {
   uniq: Set<string>;
 }
 
-const GRADES: { g: 0 | 1 | 2 | 3; label: string; color: string }[] = [
-  { g: 0, label: "뜻, 단어 둘 다 몰라요", color: "var(--seal)" },
-  { g: 1, label: "보긴 했는데 잘 몰라요", color: "var(--gold)" },
-  { g: 2, label: "뜻, 단어를 아는데 헷갈려요", color: "var(--jade)" },
-  { g: 3, label: "잘 알고 있어요", color: "var(--focus)" },
+const GRADES: { g: 0 | 1 | 2 | 3; label: [string, string, string]; color: string }[] = [
+  { g: 0, label: ["뜻, 단어 둘 다 몰라요", "Don't know it at all", "完全不认识"], color: "var(--seal)" },
+  { g: 1, label: ["보긴 했는데 잘 몰라요", "Seen it, but unsure", "见过但不太清楚"], color: "var(--gold)" },
+  { g: 2, label: ["뜻, 단어를 아는데 헷갈려요", "Know it, but mix it up", "认识但容易混淆"], color: "var(--jade)" },
+  { g: 3, label: ["잘 알고 있어요", "Know it well", "非常熟悉"], color: "var(--focus)" },
 ];
 
 export default function StudyClient() {
   const { data, error: dataErr } = useHskData("vocab");
   const { progress, error: progErr, update } = useHskProgress();
   const [session, setSession] = useState<Session | null>(null);
+  const tx = useTx();
+  // lib 의 다음 복습 미리보기("3일"/"2개월")를 언어에 맞게
+  const span = (t: string) => {
+    const m = /^(\d+)(일|개월)$/.exec(t);
+    if (!m) return t;
+    return m[2] === "일" ? tx(t, `${m[1]}d`, `${m[1]}天`) : tx(t, `${m[1]}mo`, `${m[1]}个月`);
+  };
 
   const vocab = data?.vocab;
   const plan = useMemo(() => (progress && vocab ? planToday(progress, vocab, false) : null), [progress, vocab]);
@@ -134,7 +142,7 @@ export default function StudyClient() {
         <div
           role={session.reveal ? undefined : "button"}
           tabIndex={session.reveal ? undefined : 0}
-          aria-label={session.reveal ? undefined : "뜻 보기"}
+          aria-label={session.reveal ? undefined : tx("뜻 보기", "Show meaning", "查看释义")}
           onClick={() => !session.reveal && setSession({ ...session, reveal: true })}
           onKeyDown={(e) => e.key === "Enter" && !session.reveal && setSession({ ...session, reveal: true })}
           className={`hsk-card px-6 pb-7 pt-10 text-center ${session.reveal ? "flip" : "cursor-pointer"}`}
@@ -148,7 +156,7 @@ export default function StudyClient() {
           </div>
           {session.pin && <div className="mt-1 font-serif text-lg italic text-seal">{v.p}</div>}
           <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <SpeakButton text={v.h} label={session.reveal ? "단어" : "발음 듣기"} />
+            <SpeakButton text={v.h} label={session.reveal ? tx("단어", "Word", "单词") : tx("발음 듣기", "Listen", "听发音")} />
             <button
               type="button"
               onClick={(e) => {
@@ -157,11 +165,11 @@ export default function StudyClient() {
               }}
               className="rounded-full border border-line2 bg-raise px-3.5 py-1.5 text-[13px] font-semibold text-bodytx hover:text-ink"
             >
-              {session.pin ? "병음 숨기기" : "병음 보기"}
+              {session.pin ? tx("병음 숨기기", "Hide pinyin", "隐藏拼音") : tx("병음 보기", "Show pinyin", "显示拼音")}
             </button>
           </div>
           {!session.reveal ? (
-            <p className="mt-5 text-[12px] text-muted">탭하면 뜻이 보여요 · Space · P: 병음</p>
+            <p className="mt-5 text-[12px] text-muted">{tx("탭하면 뜻이 보여요 · Space · P: 병음", "Tap to reveal · Space · P: pinyin", "点击查看释义 · Space · P：拼音")}</p>
           ) : (
             <div className="mt-4 text-left">
               <p className="text-center text-[12px] font-semibold text-muted">{v.pos}</p>
@@ -174,7 +182,7 @@ export default function StudyClient() {
                   </p>
                   {session.pin && <p className="font-serif text-[13px] italic text-bodytx">{v.ep}</p>}
                   <p className="text-[13px] text-bodytx">{v.ek}</p>
-                  <SpeakButton text={v.ex} label="예문" small className="mt-2" />
+                  <SpeakButton text={v.ex} label={tx("예문", "Example", "例句")} small className="mt-2" />
                 </>
               )}
             </div>
@@ -193,9 +201,9 @@ export default function StudyClient() {
                 <span className="font-serif text-lg font-semibold" style={{ color }}>
                   {g + 1}
                 </span>
-                <span className="text-[12.5px] font-semibold text-ink">{label}</span>
+                <span className="text-[12.5px] font-semibold text-ink">{tx(...label)}</span>
                 <span className="text-[11px] text-muted">
-                  {g === 0 ? "<5분" : g === 1 ? (isNew ? "10분" : "짧게") : gradePreview(c, g, isNew)}
+                  {g === 0 ? tx("<5분", "<5 min", "<5分钟") : g === 1 ? (isNew ? tx("10분", "10 min", "10分钟") : tx("짧게", "soon", "很快")) : span(gradePreview(c, g, isNew))}
                 </span>
               </button>
             ))}
@@ -209,16 +217,16 @@ export default function StudyClient() {
         <div className="text-4xl" aria-hidden>
           ✅
         </div>
-        <h2 className="mt-2 text-xl text-ink">세션 완료</h2>
+        <h2 className="mt-2 text-xl text-ink">{tx("세션 완료", "Session complete", "本轮完成")}</h2>
         <p className="mt-1 text-sm text-bodytx">
-          이번 세션에서 {session.uniq.size}장을 학습했어요.
-          {session.seen > session.uniq.size ? ` (틀린 카드 반복 ${session.seen - session.uniq.size}회 포함)` : ""}
+          {tx(`이번 세션에서 ${session.uniq.size}장을 학습했어요.`, `You studied ${session.uniq.size} cards this session.`, `本轮学习了 ${session.uniq.size} 张卡片。`)}
+          {session.seen > session.uniq.size ? tx(` (틀린 카드 반복 ${session.seen - session.uniq.size}회 포함)`, ` (incl. ${session.seen - session.uniq.size} repeats of missed cards)`, `（含错卡重复 ${session.seen - session.uniq.size} 次）`) : ""}
         </p>
         <p className="mt-1 font-mono text-[13px] text-jade">
-          오늘 새 단어 {d.n}개 · 복습 {d.r}개
+          {tx(`오늘 새 단어 ${d.n}개 · 복습 ${d.r}개`, `Today: ${d.n} new · ${d.r} reviews`, `今天新词 ${d.n} 个 · 复习 ${d.r} 个`)}
         </p>
         <button type="button" className="hsk-btn ghost mx-auto mt-4 block w-full max-w-[240px]" onClick={() => start(false)}>
-          계속하기
+          {tx("계속하기", "Continue", "继续")}
         </button>
       </div>
     );
@@ -229,17 +237,17 @@ export default function StudyClient() {
         <div className="text-4xl" aria-hidden>
           🎋
         </div>
-        <h2 className="mt-2 text-xl text-ink">오늘 몫 완료</h2>
-        <p className="mt-1 text-sm text-bodytx">오늘 목표 {plan.budget}개를 모두 끝냈어요.</p>
+        <h2 className="mt-2 text-xl text-ink">{tx("오늘 몫 완료", "Done for today", "今日份已完成")}</h2>
+        <p className="mt-1 text-sm text-bodytx">{tx(`오늘 목표 ${plan.budget}개를 모두 끝냈어요.`, `You finished all ${plan.budget} cards for today.`, `今天的 ${plan.budget} 个目标全部完成。`)}</p>
         <p className="mt-1 font-mono text-[13px] text-jade">
-          오늘 {uniqueTodayCount(progress)}개 학습 · 새 단어 {d.n}개 · 복습 {d.r}개
+          {tx(`오늘 ${uniqueTodayCount(progress)}개 학습 · 새 단어 ${d.n}개 · 복습 ${d.r}개`, `Studied ${uniqueTodayCount(progress)} today · ${d.n} new · ${d.r} reviews`, `今天学习 ${uniqueTodayCount(progress)} 个 · 新词 ${d.n} 个 · 复习 ${d.r} 个`)}
         </p>
         {plan.backlog > plan.rev.length && (
-          <p className="mt-1 text-[12px] text-muted">밀린 복습이 {plan.backlog - plan.rev.length}개 더 남아 있어요. 내일 이어서 나와요.</p>
+          <p className="mt-1 text-[12px] text-muted">{tx(`밀린 복습이 ${plan.backlog - plan.rev.length}개 더 남아 있어요. 내일 이어서 나와요.`, `${plan.backlog - plan.rev.length} overdue reviews left — they continue tomorrow.`, `还有 ${plan.backlog - plan.rev.length} 个积压复习，明天继续。`)}</p>
         )}
         {ahead && (
           <button type="button" className="hsk-btn ghost mx-auto mt-4 block w-full max-w-[240px]" onClick={() => start(true)}>
-            미리 더 학습하기
+            {tx("미리 더 학습하기", "Study ahead", "提前多学一些")}
           </button>
         )}
       </div>
@@ -250,15 +258,15 @@ export default function StudyClient() {
         <div lang="zh" className="font-cn-sans text-4xl" aria-hidden>
           🀄
         </div>
-        <h2 className="mt-2 text-xl text-ink">학습 시작</h2>
+        <h2 className="mt-2 text-xl text-ink">{tx("학습 시작", "Start studying", "开始学习")}</h2>
         <p className="mt-1 text-sm text-bodytx">
-          복습 {due}개 · 새 단어 {plan.news.length}개가 대기 중이에요.
+          {tx(`복습 ${due}개 · 새 단어 ${plan.news.length}개가 대기 중이에요.`, `${due} reviews · ${plan.news.length} new words waiting.`, `${due} 个复习 · ${plan.news.length} 个新词等待中。`)}
         </p>
         {plan.backlog > plan.rev.length && (
-          <p className="mt-1 text-[12px] text-muted">밀린 복습 {plan.backlog - plan.rev.length}개는 다음 날로 넘어가요.</p>
+          <p className="mt-1 text-[12px] text-muted">{tx(`밀린 복습 ${plan.backlog - plan.rev.length}개는 다음 날로 넘어가요.`, `${plan.backlog - plan.rev.length} overdue reviews move to tomorrow.`, `${plan.backlog - plan.rev.length} 个积压复习顺延到明天。`)}</p>
         )}
         <button type="button" className="hsk-btn mx-auto mt-4 block w-full max-w-[240px]" onClick={() => start(false)}>
-          세션 시작
+          {tx("세션 시작", "Start session", "开始本轮")}
         </button>
       </div>
     );
@@ -267,25 +275,25 @@ export default function StudyClient() {
   return (
     <div className="space-y-4">
       <PageHead
-        eyebrow="单词 · 단어 학습"
-        title="HSK 5·6급 플래시카드"
-        sub="한자를 보고 뜻을 떠올린 뒤 뒤집어 보세요. 답한 정도에 따라 다음 복습일이 자동으로 정해져요."
+        eyebrow={tx("单词 · 단어 학습", "单词 · Word study", "单词 · 单词学习")}
+        title={tx("HSK 5·6급 플래시카드", "HSK 5–6 flashcards", "HSK 5·6级单词卡")}
+        sub={tx("한자를 보고 뜻을 떠올린 뒤 뒤집어 보세요. 답한 정도에 따라 다음 복습일이 자동으로 정해져요.", "Look at the characters, recall the meaning, then flip. Your answer sets the next review date automatically.", "看汉字想出意思后翻开卡片。系统会根据你的回答自动安排下次复习日期。")}
       />
       {progErr && <Notice>{progErr}</Notice>}
       <div className="grid grid-cols-3 gap-2">
-        <Stat n={due} label="복습 예정" tone="seal" />
-        <Stat n={plan.news.length} label="새 단어" tone="jade" />
-        <Stat n={`${uniqueTodayCount(progress)}/${plan.budget}`} label="오늘 완료" />
+        <Stat n={due} label={tx("복습 예정", "Due", "待复习")} tone="seal" />
+        <Stat n={plan.news.length} label={tx("새 단어", "New", "新词")} tone="jade" />
+        <Stat n={`${uniqueTodayCount(progress)}/${plan.budget}`} label={tx("오늘 완료", "Done today", "今日完成")} />
       </div>
 
       {stage}
 
       <section className="rounded-xl2 border border-hairline bg-surface p-4">
-        <h2 className="text-base text-ink">하루 학습량</h2>
-        <p className="mb-2 mt-0.5 text-[12.5px] text-bodytx">새 단어와 복습을 합친 하루 카드 수예요.</p>
+        <h2 className="text-base text-ink">{tx("하루 학습량", "Daily amount", "每日学习量")}</h2>
+        <p className="mb-2 mt-0.5 text-[12.5px] text-bodytx">{tx("새 단어와 복습을 합친 하루 카드 수예요.", "Cards per day, new and reviews combined.", "每天新词与复习合计的卡片数。")}</p>
         <Seg
-          label="하루 학습량"
-          options={NPD_OPTS.map((n) => ({ value: String(n), label: `${n}개` }))}
+          label={tx("하루 학습량", "Daily amount", "每日学习量")}
+          options={NPD_OPTS.map((n) => ({ value: String(n), label: tx(`${n}개`, `${n}`, `${n} 个`) }))}
           value={String(progress.settings.newPerDay)}
           onChange={(v) => {
             update((p) => {
@@ -297,34 +305,34 @@ export default function StudyClient() {
       </section>
 
       <section className="grid grid-cols-3 gap-2">
-        <Stat n={streakCount(progress)} label="연속 학습일" tone="gold" />
-        <Stat n={learnedCount(progress)} label="학습한 단어" />
-        <Stat n={matureCount(progress)} label="장기 기억" tone="jade" />
+        <Stat n={streakCount(progress)} label={tx("연속 학습일", "Day streak", "连续学习天数")} tone="gold" />
+        <Stat n={learnedCount(progress)} label={tx("학습한 단어", "Words learned", "已学单词")} />
+        <Stat n={matureCount(progress)} label={tx("장기 기억", "Long-term", "长期记忆")} tone="jade" />
       </section>
 
-      <nav className="grid grid-cols-2 gap-2" aria-label="단어 더보기">
+      <nav className="grid grid-cols-2 gap-2" aria-label={tx("단어 더보기", "More", "更多")}>
         <Link
           href="/hsk-dictionary"
           className="flex items-center justify-center gap-1.5 rounded-xl2 border-2 border-seal/40 bg-surface px-3 py-3 text-[14px] font-bold text-seal hover:bg-surface-2"
         >
-          📖 전체 단어 사전 →
+          📖 {tx("전체 단어 사전 →", "Full dictionary →", "完整词典 →")}
         </Link>
         <Link
           href="/hsk-progress"
           className="flex items-center justify-center gap-1.5 rounded-xl2 border-2 border-line2 bg-surface px-3 py-3 text-[14px] font-bold text-ink hover:border-seal"
         >
-          📈 학습 기록 →
+          📈 {tx("학습 기록 →", "Study history →", "学习记录 →")}
         </Link>
       </nav>
 
       {/* 아래로 내리면 바로 찾아보는 사전 — 찾은 단어는 내 단어장에 담긴다 */}
       <section id="word-dictionary" className="scroll-mt-20 space-y-2 pt-2">
         <div>
-          <p className="hsk-eyebrow">词典 · 바로 찾기</p>
-          <h2 className="mt-1 font-serif text-xl text-ink">단어 사전</h2>
-          <p className="mt-0.5 text-[12.5px] text-bodytx">HSK 1~6급·신조어·성어를 한자·병음·뜻으로 찾아요. 찾은 단어는 내 단어장에 담겨요.</p>
+          <p className="hsk-eyebrow">{tx("词典 · 바로 찾기", "词典 · Quick lookup", "词典 · 快速查找")}</p>
+          <h2 className="mt-1 font-serif text-xl text-ink">{tx("단어 사전", "Dictionary", "单词词典")}</h2>
+          <p className="mt-0.5 text-[12.5px] text-bodytx">{tx("HSK 1~6급·신조어·성어를 한자·병음·뜻으로 찾아요. 찾은 단어는 내 단어장에 담겨요.", "Search HSK 1–6, buzzwords and idioms by characters, pinyin or meaning. Words you look up go into your wordbook.", "按汉字·拼音·释义查找 HSK 1~6级·新词·成语。查过的单词会存入生词本。")}</p>
         </div>
-        <WritingDictionary label="단어 사전" className="min-h-[220px]" />
+        <WritingDictionary label={tx("단어 사전", "Dictionary", "单词词典")} className="min-h-[220px]" />
       </section>
     </div>
   );

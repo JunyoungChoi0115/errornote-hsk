@@ -47,6 +47,20 @@ const PROFESSOR_PREFIXES = ['/dashboard', '/classes', '/marketplace', '/hsk-assi
 
 const AUTH_PAGES = ['/login', '/signup']
 
+// 교수자 화면은 한국어로만 — 다른 언어 주소로 들어오면 한국어 주소로 보내고 언어 쿠키를 ko 로 맞춘다
+const KO_ONLY_PREFIXES = [
+  '/dashboard',
+  '/classes',
+  '/hsk-assign',
+  '/inbox',
+  '/live-class',
+  '/marketplace',
+  '/reports',
+  '/settings/api-keys',
+  '/settings/lti',
+]
+const LOCALE_COOKIE = 'NEXT_LOCALE'
+
 // 역할(student/professor)은 프로필 테이블에만 있어 매 요청 DB 왕복을 유발했다.
 // 라우팅 가드는 보안 경계가 아니라(실 데이터는 RLS+requireAuth 가 지킨다) UX 라우팅이므로,
 // 역할을 짧은 수명 쿠키(lib/role-cookie)에 캐시해 보호 라우트 이동마다 profiles 를 다시 읽지 않는다.
@@ -79,6 +93,22 @@ export async function proxy(request: NextRequest) {
   // LMS API — API key 인증 전용. 세션/로케일 proxy 모두 건너뜀.
   if (request.nextUrl.pathname.startsWith('/api/lms/')) {
     return NextResponse.next()
+  }
+
+  // 0. 교수자 화면은 한국어 고정
+  {
+    const pre = stripLocale(request.nextUrl.pathname)
+    if (hasPrefix(pre.rest, KO_ONLY_PREFIXES)) {
+      if (pre.locale !== routing.defaultLocale) {
+        const url = request.nextUrl.clone()
+        url.pathname = pre.rest
+        const res = NextResponse.redirect(url)
+        res.cookies.set(LOCALE_COOKIE, routing.defaultLocale, { path: '/', sameSite: 'lax' })
+        return res
+      }
+      // 접두사 없는 주소는 언어 쿠키 때문에 다른 언어로 넘어가지 않게 이번 요청만 ko 로 본다
+      request.cookies.set(LOCALE_COOKIE, routing.defaultLocale)
+    }
   }
 
   // 1. next-intl 미들웨어 먼저 실행 — 로케일 탐지·정규화·쿠키 세팅

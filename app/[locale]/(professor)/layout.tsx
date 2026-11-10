@@ -1,6 +1,5 @@
 import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/routing'
-import LanguageSwitcher from '@/components/LanguageSwitcher'
 import LogoutButton from '@/components/auth/LogoutButton'
 
 type NavKey =
@@ -63,7 +62,6 @@ export default async function ProfessorLayout({ children }: { children: React.Re
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
-          <LanguageSwitcher />
           <LogoutButton compact />
         </div>
       </header>
