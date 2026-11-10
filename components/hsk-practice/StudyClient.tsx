@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/routing";
+import WritingDictionary from "./WritingDictionary";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { useHskProgress } from "@/lib/hsk-practice/use-progress";
 import { NPD_OPTS } from "@/lib/hsk-practice/constants";
@@ -301,15 +302,30 @@ export default function StudyClient() {
         <Stat n={matureCount(progress)} label="장기 기억" tone="jade" />
       </section>
 
-      <p className="text-center text-[12.5px] text-muted">
-        <Link href="/hsk-dictionary" className="underline underline-offset-2 hover:text-ink">
-          전체 단어 사전 보기
+      <nav className="grid grid-cols-2 gap-2" aria-label="단어 더보기">
+        <Link
+          href="/hsk-dictionary"
+          className="flex items-center justify-center gap-1.5 rounded-xl2 border-2 border-seal/40 bg-surface px-3 py-3 text-[14px] font-bold text-seal hover:bg-surface-2"
+        >
+          📖 전체 단어 사전 →
         </Link>
-        {" · "}
-        <Link href="/hsk-progress" className="underline underline-offset-2 hover:text-ink">
-          학습 기록
+        <Link
+          href="/hsk-progress"
+          className="flex items-center justify-center gap-1.5 rounded-xl2 border-2 border-line2 bg-surface px-3 py-3 text-[14px] font-bold text-ink hover:border-seal"
+        >
+          📈 학습 기록 →
         </Link>
-      </p>
+      </nav>
+
+      {/* 아래로 내리면 바로 찾아보는 사전 — 찾은 단어는 내 단어장에 담긴다 */}
+      <section id="word-dictionary" className="scroll-mt-20 space-y-2 pt-2">
+        <div>
+          <p className="hsk-eyebrow">词典 · 바로 찾기</p>
+          <h2 className="mt-1 font-serif text-xl text-ink">단어 사전</h2>
+          <p className="mt-0.5 text-[12.5px] text-bodytx">HSK 1~6급·신조어·성어를 한자·병음·뜻으로 찾아요. 찾은 단어는 내 단어장에 담겨요.</p>
+        </div>
+        <WritingDictionary label="단어 사전" className="min-h-[220px]" />
+      </section>
     </div>
   );
 }

@@ -108,8 +108,11 @@ export default function WritingDictionary({
   onInsert,
   onClose,
   className = "max-h-[calc(100dvh-7rem)]",
+  label = "작문 사전",
 }: {
-  onInsert: (h: string) => void;
+  /** 없으면(단어 탭 등) '글에 넣기' 대신 발음·뜻 보기만 */
+  onInsert?: (h: string) => void;
+  label?: string;
   onClose?: () => void;
   className?: string;
 }) {
@@ -174,7 +177,7 @@ export default function WritingDictionary({
   };
 
   return (
-    <aside className={`hsk-card flex flex-col p-3 ${className}`} aria-label="작문 사전">
+    <aside className={`hsk-card flex flex-col p-3 ${className}`} aria-label={label}>
       <div className="flex items-center justify-between">
         <p className="hsk-eyebrow">🔍 사전 · 찾은 단어는 단어장에</p>
         {onClose && (
@@ -228,9 +231,11 @@ export default function WritingDictionary({
               {picked.pos && <span className="ml-1 text-[11px] text-muted">[{picked.pos}]</span>}
             </p>
             <div className="mt-2 flex items-center gap-2">
-              <button type="button" onClick={() => onInsert(picked.h)} className="inline-flex items-center gap-1 rounded-lg bg-seal px-2.5 py-1 text-[12.5px] font-semibold text-white">
-                <CornerDownLeft size={13} aria-hidden /> 글에 넣기
-              </button>
+              {onInsert && (
+                <button type="button" onClick={() => onInsert(picked.h)} className="inline-flex items-center gap-1 rounded-lg bg-seal px-2.5 py-1 text-[12.5px] font-semibold text-white">
+                  <CornerDownLeft size={13} aria-hidden /> 글에 넣기
+                </button>
+              )}
               {wordbook.has(picked.h) && (
                 <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-jade">
                   <Check size={13} aria-hidden /> 단어장에 있음
@@ -318,8 +323,8 @@ export default function WritingDictionary({
                 <li key={e.h}>
                   <button
                     type="button"
-                    onClick={() => onInsert(e.h)}
-                    title={`${e.p} ${e.k} — 눌러서 글에 넣기`}
+                    onClick={() => (onInsert ? onInsert(e.h) : void lookUp(e))}
+                    title={onInsert ? `${e.p} ${e.k} — 눌러서 글에 넣기` : `${e.p} ${e.k}`}
                     className="rounded-md border border-hairline bg-raise px-2 py-0.5 font-cn text-[13px] text-ink hover:border-seal"
                   >
                     {e.h}
