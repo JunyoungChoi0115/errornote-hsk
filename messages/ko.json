@@ -43,6 +43,7 @@
     "professor": {
       "dashboard": "대시보드",
       "classes": "수업 관리",
+      "hskAssign": "HSK 문제 배포",
       "live": "실시간 수업",
       "marketplace": "마켓플레이스",
       "reports": "리포트",
@@ -265,7 +266,8 @@
     "label": "언어",
     "ko": "한국어",
     "en": "English",
-    "ja": "日本語"
+    "zh-CN": "简体中文",
+    "zh-TW": "繁體中文"
   },
   "pages": {
     "student": {

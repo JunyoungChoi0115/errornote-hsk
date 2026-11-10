@@ -15,7 +15,7 @@ Students submit Chinese text → Claude API returns structured error cards → p
 | Styling | Tailwind CSS — slate/indigo palette |
 | Auth + DB | Supabase (PostgreSQL, RLS, Realtime) |
 | AI | Claude API via `@anthropic-ai/sdk` |
-| i18n | next-intl — `messages/{ko,en,ja}.json` |
+| i18n | next-intl — `messages/{ko,en,zh-CN,zh-TW}.json` |
 | Types | Handwritten `types/database.ts` (mirrors Supabase schema) |
 
 ---
@@ -95,7 +95,7 @@ lib/                     # Pure business logic — do NOT modify logic here
 components/
   ui/                    # Shared primitives (Button, Card, etc.) — do NOT modify
 messages/
-  ko.json / en.json / ja.json   # Translation strings
+  ko.json / en.json / zh-CN.json / zh-TW.json   # Translation strings
 types/
   database.ts            # Handwritten Supabase DB types — update when adding migrations
 supabase/
@@ -153,7 +153,8 @@ The type file is handwritten until Docker Desktop is available; keep `types/data
 
 - **Server components**: `import { getTranslations } from 'next-intl/server'` → `const t = await getTranslations('pages.professor.<section>')`
 - **Client components** (`'use client'`): `import { useTranslations } from 'next-intl'` → `const t = useTranslations('pages.professor.<section>')`
-- Add new keys to all three files (`ko.json`, `en.json`, `ja.json`) simultaneously.
+- Add new keys to all four files (`ko.json`, `en.json`, `zh-CN.json`, `zh-TW.json`) simultaneously.
+- 메시지 파일에 없는 하드코딩 문구는 `lib/ui-i18n.ts` 의 `tx(ko, en, 简体)` 로 처리 — 繁體는 간체를 자동 변환한다.
 - Namespace convention: `pages.professor.<page>` / `pages.student.<page>` / `components.<component>`
 
 ---

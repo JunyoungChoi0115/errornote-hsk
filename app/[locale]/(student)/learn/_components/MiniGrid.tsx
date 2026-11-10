@@ -2,6 +2,8 @@ import { ClipboardList, Users } from "lucide-react";
 import { MiniCard } from "@/components/student-ui";
 import { Link } from "@/i18n/routing";
 import type { LearnHomeData } from "./learnData";
+import { useLocale } from "next-intl";
+import { txFor } from "@/lib/ui-i18n";
 
 // 카드 전체를 탭 영역으로. 포커스 링은 래퍼 Link에 (스펙 §7 접근성).
 const linkCls =
@@ -20,6 +22,7 @@ export default function MiniGrid({
   /** 예전엔 과제 없을 때 오늘의 학습으로 보냈다 — 지금은 항상 과제 목록으로 */
   chapterId?: number | string;
 }) {
+  const tx = txFor(useLocale());
   const noAssignment = tasks.assignmentDueInDays === null;
   const noReviews = tasks.peerReviewCount === 0;
 
@@ -28,12 +31,12 @@ export default function MiniGrid({
       <Link
         href="/assignments"
         className={linkCls}
-        aria-label="과제 보기"
+        aria-label={tx("과제 보기", "View assignments", "查看作业")}
       >
         <MiniCard
           icon={<ClipboardList size={20} aria-hidden />}
-          title="과제"
-          desc={noAssignment ? "과제 목록 보기 →" : tasks.assignmentTitle}
+          title={tx("과제", "Assignments", "作业")}
+          desc={noAssignment ? tx("과제 목록 보기 →", "See all →", "查看作业列表 →") : tasks.assignmentTitle}
           badge={
             tasks.assignmentDueInDays !== null
               ? `D-${tasks.assignmentDueInDays}`
@@ -45,13 +48,13 @@ export default function MiniGrid({
       <Link
         href={noReviews ? "/errors" : "/peer-review"}
         className={linkCls}
-        aria-label={noReviews ? "리뷰할 글 없음 — 내 오류 복습하기" : "동료 리뷰 하기"}
+        aria-label={noReviews ? tx("리뷰할 글 없음 — 내 오류 복습하기", "No reviews — review my errors", "没有要评价的文章 — 复习我的错误") : tx("동료 리뷰 하기", "Do peer reviews", "进行同伴互评")}
       >
         <MiniCard
           icon={<Users size={20} aria-hidden />}
-          title="동료 리뷰"
-          desc={noReviews ? "내 오류 복습하기 →" : tasks.peerReviewDesc}
-          badge={tasks.peerReviewCount > 0 ? `${tasks.peerReviewCount}건` : undefined}
+          title={tx("동료 리뷰", "Peer review", "同伴互评")}
+          desc={noReviews ? tx("내 오류 복습하기 →", "Review my errors →", "复习我的错误 →") : tasks.peerReviewDesc}
+          badge={tasks.peerReviewCount > 0 ? tx(`${tasks.peerReviewCount}건`, `${tasks.peerReviewCount}`, `${tasks.peerReviewCount} 篇`) : undefined}
           badgeTone="jade"
         />
       </Link>

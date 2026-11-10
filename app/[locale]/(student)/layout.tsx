@@ -1,4 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { txFor } from "@/lib/ui-i18n";
 import { Link } from "@/i18n/routing";
 import { Bell } from "lucide-react";
 import { createServerClient } from "@/lib/supabase";
@@ -89,7 +90,7 @@ export default async function StudentLayout({
               <StatChip type="flame" value={stats?.streak_days ?? 0} />
               <Link
                 href="/notifications/inbox"
-                aria-label="알림"
+                aria-label={txFor(await getLocale())("알림", "Notifications", "通知")}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface text-bodytx"
               >
                 <Bell size={18} aria-hidden />

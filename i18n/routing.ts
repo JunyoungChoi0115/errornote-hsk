@@ -2,7 +2,7 @@ import { defineRouting } from 'next-intl/routing'
 import { createNavigation } from 'next-intl/navigation'
 
 export const routing = defineRouting({
-  locales: ['ko', 'en', 'ja'] as const,
+  locales: ['ko', 'en', 'zh-CN', 'zh-TW'] as const,
   defaultLocale: 'ko',
   // 기본 로케일은 URL prefix 없이 (ko → '/') 노출
   localePrefix: 'as-needed',
