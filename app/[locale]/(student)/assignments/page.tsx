@@ -5,6 +5,7 @@ import { listAssignmentsForStudent } from "@/lib/assignments";
 import Card from "@/components/ui/Card";
 import { createServerClient } from "@/lib/supabase";
 import { QLABEL_KO } from "@/lib/hsk-practice/constants";
+import DailyWritingDue from "@/components/hsk-practice/DailyWritingDue";
 
 // 교수님이 배포한 HSK 문제 세트(hsk_assignments) — RLS 로 수강 중인 반 것만 보인다.
 interface HskSetRow {
@@ -62,6 +63,11 @@ export default async function StudentAssignmentsPage() {
   return (
     <main className="space-y-5">
       <h1 className="text-lg font-bold text-ink">{t("title")}</h1>
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold text-bodytx">✍️ 오늘 할 일</h2>
+        <DailyWritingDue />
+      </section>
 
       {hskSets.length > 0 && (
         <section className="space-y-2">

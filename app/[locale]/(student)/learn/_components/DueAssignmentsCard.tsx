@@ -2,6 +2,7 @@ import { ClipboardList } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { createServerClient } from "@/lib/supabase";
 import { listAssignmentsForStudent } from "@/lib/assignments";
+import DailyWritingDue from "@/components/hsk-practice/DailyWritingDue";
 
 // 홈 맨 위 — "해야 할 과제": 글쓰기 과제 + 교수님이 배포한 HSK 문제 과제 중 아직 안 낸 것을 마감 순으로.
 
@@ -90,36 +91,37 @@ export default async function DueAssignmentsCard({ userId }: { userId: string })
         </Link>
       </div>
 
-      {items.length === 0 ? (
-        <p className="mt-2 text-[13px] text-bodytx">지금 해야 할 과제가 없어요. 🎉</p>
-      ) : (
-        <ul className="mt-3 space-y-2">
-          {items.slice(0, 5).map((it) => {
-            const b = dueBadge(it.due);
-            return (
-              <li key={it.key}>
-                <Link
-                  href={it.href}
-                  className="flex items-center gap-3 rounded-xl2 border border-hairline bg-raise px-3 py-2.5 hover:border-seal"
-                >
-                  <span className={`shrink-0 rounded-md px-2 py-1 text-[11.5px] font-bold ${b.tone}`}>{b.text}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-semibold text-ink">{it.title}</span>
-                    <span className="block truncate text-[12px] text-muted">
-                      {it.kind} · {it.sub}
-                      {it.due && ` · ${fmt(it.due)}까지`}
-                    </span>
+      <ul className="mt-3 space-y-2">
+        {/* 오늘의 작문 — 날마다 하는 스스로 과제(완료 여부는 이 기기에 저장) */}
+        <li>
+          <DailyWritingDue />
+        </li>
+        {items.slice(0, 5).map((it) => {
+          const b = dueBadge(it.due);
+          return (
+            <li key={it.key}>
+              <Link
+                href={it.href}
+                className="flex items-center gap-3 rounded-xl2 border border-hairline bg-raise px-3 py-2.5 hover:border-seal"
+              >
+                <span className={`shrink-0 rounded-md px-2 py-1 text-[11.5px] font-bold ${b.tone}`}>{b.text}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-semibold text-ink">{it.title}</span>
+                  <span className="block truncate text-[12px] text-muted">
+                    {it.kind} · {it.sub}
+                    {it.due && ` · ${fmt(it.due)}까지`}
                   </span>
-                  <span className="text-[12.5px] font-semibold text-seal">하기 →</span>
-                </Link>
-              </li>
-            );
-          })}
-          {items.length > 5 && (
-            <li className="text-center text-[12px] text-muted">외 {items.length - 5}개 — 전체 보기에서 확인하세요</li>
-          )}
-        </ul>
-      )}
+                </span>
+                <span className="text-[12.5px] font-semibold text-seal">하기 →</span>
+              </Link>
+            </li>
+          );
+        })}
+        {items.length > 5 && (
+          <li className="text-center text-[12px] text-muted">외 {items.length - 5}개 — 전체 보기에서 확인하세요</li>
+        )}
+        {items.length === 0 && <li className="text-[13px] text-bodytx">교수님이 낸 과제는 지금 없어요. 🎉</li>}
+      </ul>
     </section>
   );
 }

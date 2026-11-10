@@ -1,5 +1,5 @@
-import { ArrowRight, BookA, BookOpen, Bookmark, Target, Sparkles, PenLine, Layers, PencilLine, Library, Flame, ClipboardList } from "lucide-react";
-import { HeroCard, HubGrid, LipButton, type HubLink } from "@/components/student-ui";
+import { BookA, BookOpen, Bookmark, Target, Sparkles, PenLine, Layers, PencilLine, Library, Flame, ClipboardList } from "lucide-react";
+import { HubGrid, type HubLink } from "@/components/student-ui";
 import { loadLearnData } from "@/lib/student-dashboard";
 import { getCurrentUser } from "@/lib/auth";
 import CardNewsRail from "./_components/CardNewsRail";
@@ -9,6 +9,7 @@ import HskEntryCard from "./_components/HskEntryCard";
 import LearnEmptyState from "./_components/LearnEmptyState";
 import MiniGrid from "./_components/MiniGrid";
 import DueAssignmentsCard from "./_components/DueAssignmentsCard";
+import DailyWritingCard from "@/components/hsk-practice/DailyWritingCard";
 
 // 학습(홈) — 오늘 할 일 허브. 스펙 §3/§5.
 // 인사 → GoalRing 카드 → HeroCard → 미니 2-up(과제·동료리뷰) → 카드뉴스 가로 스크롤.
@@ -69,12 +70,8 @@ export default async function LearnHomePage() {
               gems={data.gems}
             />
 
-            <HeroCard title={data.today.title} subtitle={data.today.subtitle}>
-              <LipButton href={`/learn/${data.today.chapterId}`}>
-                시작하기
-                <ArrowRight size={16} aria-hidden />
-              </LipButton>
-            </HeroCard>
+            {/* 오늘의 학습 → 오늘의 작문(날마다 바뀌는 주제로 단문 연습) */}
+            <DailyWritingCard />
 
             <MiniGrid tasks={data.tasks} chapterId={data.today.chapterId} />
 
