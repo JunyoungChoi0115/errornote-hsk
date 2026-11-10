@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, Volume2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Search, Volume2, X } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { checkWriting, promptFor, recentDates, saveRecord } from "@/lib/hsk-practice/daily-writing";
 import { speak, ttsSupported } from "@/lib/hsk-practice/tts";
 import { useDailyWriting } from "./use-daily-writing";
+import WritingDictionary from "./WritingDictionary";
 
 // 오늘의 작문 (무료) — 주제·문형·힌트 단어를 보고 2~3문장을 쓴 뒤,
 // 자동 점검(문형·길이·문장 수·힌트 단어) + 모범 답안 + 자주 틀리는 점으로 스스로 비교한다.
@@ -21,6 +22,23 @@ export default function DailyWriting({ date: dateParam }: { date: string | null 
   const date = today ? (dateParam && dates.includes(dateParam) ? dateParam : today) : null;
   const [text, setText] = useState("");
   const [checked, setChecked] = useState(false);
+  const [dictOpen, setDictOpen] = useState(false);
+  const area = useRef<HTMLTextAreaElement | null>(null);
+
+  // 사전에서 고른 단어를 커서 자리에 넣는다
+  const insert = (h: string) => {
+    const el = area.current;
+    const start = el?.selectionStart ?? text.length;
+    const end = el?.selectionEnd ?? text.length;
+    const next = text.slice(0, start) + h + text.slice(end);
+    setText(next);
+    setChecked(false);
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(start + h.length, start + h.length);
+    });
+  };
 
   // 날짜가 정해지거나 바뀌면 저장된 글을 불러온다
   useEffect(() => {
@@ -45,7 +63,8 @@ export default function DailyWriting({ date: dateParam }: { date: string | null 
   };
 
   return (
-    <div className="space-y-4">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-5">
+    <div className="mx-auto w-full max-w-[640px] space-y-4">
       <Link href="/learn" className="inline-block rounded-lg border border-line2 bg-raise px-2.5 py-1 text-[12px] font-semibold text-bodytx hover:text-ink">
         ← 홈으로
       </Link>
@@ -92,6 +111,7 @@ export default function DailyWriting({ date: dateParam }: { date: string | null 
         </label>
         <textarea
           id="dw-text"
+          ref={area}
           lang="zh"
           value={text}
           onChange={(e) => {
@@ -166,6 +186,28 @@ export default function DailyWriting({ date: dateParam }: { date: string | null 
           </ul>
           <p className="text-[11.5px] text-muted">작문 기록은 이 기기의 브라우저에 저장돼요.</p>
         </section>
+      )}
+    </div>
+
+      {/* 데스크톱: 작문 칸 오른쪽에 따라다니는 사전 */}
+      <div className="hidden lg:sticky lg:top-20 lg:block">
+        <WritingDictionary onInsert={insert} />
+      </div>
+
+      {/* 모바일: 오른쪽 아래 떠 있는 사전 버튼 → 오른쪽에서 열리는 사전 */}
+      {!dictOpen && (
+        <button
+          type="button"
+          onClick={() => setDictOpen(true)}
+          className="fixed bottom-24 right-4 z-40 inline-flex items-center gap-1 rounded-full bg-seal px-4 py-2.5 text-[13.5px] font-bold text-white shadow-hsk lg:hidden"
+        >
+          <Search size={15} aria-hidden /> 사전
+        </button>
+      )}
+      {dictOpen && (
+        <div className="fixed bottom-24 right-3 top-20 z-50 w-[min(340px,calc(100vw-24px))] lg:hidden">
+          <WritingDictionary onInsert={insert} onClose={() => setDictOpen(false)} className="h-full" />
+        </div>
       )}
     </div>
   );

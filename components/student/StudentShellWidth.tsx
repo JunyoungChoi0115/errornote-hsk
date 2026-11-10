@@ -5,6 +5,7 @@ import { usePathname } from "@/i18n/routing";
 // 단, 넓은 폭이 필요한 화면만 데스크톱에서 확장한다:
 //   - 학습 홈(/learn): 데스크톱 2컬럼 대시보드.
 //   - 실전 HSK 세션(/hsk/session): 좌(문제·지문) + 우(해설·AI 과외) 2단 풀이 화면.
+//   - 오늘의 작문(/daily-writing): 좌(작문) + 우(따라다니는 사전) 2단.
 // 그 외 학생 페이지는 420px 그대로 유지되어 영향 없음.
 export default function StudentShellWidth({
   children,
@@ -12,7 +13,7 @@ export default function StudentShellWidth({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isWide = pathname === "/learn" || pathname.startsWith("/hsk/session");
+  const isWide = pathname === "/learn" || pathname.startsWith("/hsk/session") || pathname === "/daily-writing";
   return (
     <div
       className={`mx-auto flex min-h-dvh w-full flex-col max-w-[420px] ${
