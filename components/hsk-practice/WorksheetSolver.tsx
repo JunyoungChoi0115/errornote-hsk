@@ -10,6 +10,7 @@ import { Rich } from "./ui";
 import { Volume2 } from "lucide-react";
 import { ttsSupported } from "@/lib/hsk-practice/tts";
 import { playListening } from "@/lib/hsk-practice/listen-audio";
+import { bumpQuizDone } from "./daily-goal";
 
 // 문제지 온라인 풀이 — 한 화면에 모든 문항을 띄워 답을 고르고, 다 풀면 채점해
 // 결과지(고른 답·정답·해설, PDF 저장)를 보여주고 그대로 교수님께 제출할 수 있다.
@@ -40,6 +41,7 @@ export default function WorksheetSolver({ items, title, onBack }: { items: QuizI
   const finish = () => {
     if (answered < items.length && !window.confirm(`${items.length - answered}문항을 아직 안 풀었어요. 채점할까요?`)) return;
     setGraded(true);
+    bumpQuizDone(answered); // 오늘의 목표 'HSK 문제' 카운트
     window.scrollTo(0, 0);
   };
 

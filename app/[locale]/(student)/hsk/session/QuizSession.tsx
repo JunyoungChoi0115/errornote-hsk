@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, RotateCcw, Clock, AlertTriangle, Lightbulb, 
 import Card from "@/components/ui/Card";
 import TutorChat from "@/components/learn/TutorChat";
 import ListeningPlayer from "./ListeningPlayer";
+import { bumpQuizDone } from "@/components/hsk-practice/daily-goal";
 import {
   gradeQuiz,
   isComplete,
@@ -109,9 +110,10 @@ export default function QuizSession({
   const submit = useCallback(() => {
     setElapsed(Date.now() - startedAt);
     setSubmitted(true);
+    bumpQuizDone(answeredCount); // 오늘의 목표 'HSK 문제' 카운트
     accrue();
     if (storageKey && typeof window !== "undefined") window.localStorage.removeItem(storageKey);
-  }, [accrue, startedAt, storageKey]);
+  }, [accrue, answeredCount, startedAt, storageKey]);
 
   // 실전 타이머(A-5) — 0 이면 자동 제출.
   useEffect(() => {

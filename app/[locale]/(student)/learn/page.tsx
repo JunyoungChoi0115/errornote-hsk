@@ -63,12 +63,8 @@ export default async function LearnHomePage() {
 
           {/* 우측(중앙) — 기존 대시보드 */}
           <div className="mt-5 space-y-4 lg:mt-0">
-            <GoalCard
-              current={data.goal.current}
-              total={data.goal.total}
-              streakDays={data.streakDays}
-              gems={data.gems}
-            />
+            {/* 오늘의 목표: 작문 1편 · HSK 문제 10문항 · 단어 카드 10장 (무료 학습 기준) */}
+            <GoalCard streakDays={data.streakDays} gems={data.gems} />
 
             {/* 오늘의 학습 → 오늘의 작문(날마다 바뀌는 주제로 단문 연습) */}
             <DailyWritingCard />

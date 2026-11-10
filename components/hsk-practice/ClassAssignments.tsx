@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { bumpQuizDone } from "./daily-goal";
 import { QLABEL, QLABEL_KO } from "@/lib/hsk-practice/constants";
 import { resolveItems } from "@/lib/hsk-practice/assignment";
 import { escapeHtml, qhtmlFor } from "@/lib/hsk-practice/quiz";
@@ -122,6 +123,7 @@ export default function ClassAssignments({
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || "제출하지 못했어요.");
         setResult(j);
+        bumpQuizDone(answered); // 오늘의 목표 'HSK 문제' 카운트
         window.scrollTo(0, 0);
       } catch (e) {
         setErr((e as Error).message);
