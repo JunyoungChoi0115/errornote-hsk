@@ -8,6 +8,9 @@ import { playNormalized } from "@/lib/normalize-audio";
 import { speak as browserSpeak, ttsSupported } from "@/lib/hsk-practice/tts";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { catOf } from "@/lib/hsk-practice/constants";
+import { checkGrammar } from "@/lib/hsk-practice/grammar-check";
+import { CONCEPT_UNITS } from "@/lib/hsk-practice/concepts";
+import { usageTips } from "./usage-check";
 import type { TrendItem } from "@/lib/hsk-practice/types";
 import { useWordbook } from "@/lib/hsk-practice/use-progress";
 import { LoadState } from "./ui";
@@ -165,6 +168,8 @@ export default function HotwordPractice({ term }: { term: string | null }) {
   const [score, setScore] = useState<{ meaning?: boolean; blank?: boolean; order?: boolean }>({});
   const [order, setOrder] = useState<string[]>([]);
   const [mine, setMine] = useState("");
+  const [mineSay, setMineSay] = useState<"idle" | "loading" | "playing">("idle");
+  const [checked, setChecked] = useState("");
 
   const trendItem = useMemo(() => data?.trend.find((t) => t.h === term) ?? data?.trend[0] ?? null, [data, term]);
   const word = useMemo(() => (trendItem ? fromTrend(trendItem) : null), [trendItem]);
@@ -223,7 +228,7 @@ export default function HotwordPractice({ term }: { term: string | null }) {
       type="button"
       onClick={() => void say(text)}
       aria-label={speaking === text ? "음성 생성 중" : label}
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-bodytx hover:text-seal"
+      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-transform active:scale-90 ${speaking === text ? "border-seal bg-seal text-white" : "border-hairline bg-surface text-bodytx hover:text-seal"}`}
     >
       {speaking === text ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Volume2 size={15} aria-hidden />}
     </button>
@@ -380,8 +385,45 @@ export default function HotwordPractice({ term }: { term: string | null }) {
         </ul>
         <div className="mt-3 flex flex-wrap gap-2">
           {mine.trim() && (
-            <button type="button" onClick={() => void say(mine)} className="hsk-chip inline-flex items-center gap-1">
-              <Volume2 size={14} aria-hidden /> 내 문장 들어 보기
+            <button
+              type="button"
+              aria-pressed={mineSay !== "idle"}
+              aria-live="polite"
+              onClick={async () => {
+                if (mineSay !== "idle") return;
+                const text = mine;
+                setMineSay("loading");
+                await say(text);
+                // 재생이 시작되면 글자 수에 맞춰 잠시 '재생 중' 표시
+                setMineSay("playing");
+                setTimeout(() => setMineSay("idle"), Math.min(9000, Math.max(1800, text.length * 300)));
+              }}
+              className={`hsk-chip inline-flex items-center gap-1 transition-transform active:scale-95 ${
+                mineSay !== "idle" ? "!border-seal !bg-seal !text-white" : ""
+              }`}
+            >
+              {mineSay === "loading" ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" aria-hidden /> 음성 만드는 중…
+                </>
+              ) : mineSay === "playing" ? (
+                <>
+                  <Volume2 size={14} className="animate-pulse" aria-hidden /> 재생 중…
+                </>
+              ) : (
+                <>
+                  <Volume2 size={14} aria-hidden /> 내 문장 들어 보기
+                </>
+              )}
+            </button>
+          )}
+          {mine.trim() && (
+            <button
+              type="button"
+              onClick={() => setChecked(mine)}
+              className="hsk-chip inline-flex items-center gap-1 transition-transform active:scale-95"
+            >
+              🔍 문법·쓰임 점검
             </button>
           )}
           <button
@@ -396,6 +438,7 @@ export default function HotwordPractice({ term }: { term: string | null }) {
             {saved || wordbook.has(word.term) ? "단어장에 담았어요" : "단어장에 담기"}
           </button>
         </div>
+        {checked.trim() && trendItem && checked === mine && <SentenceCheck item={trendItem} text={checked} />}
       </section>
 
       {doneCount > 0 && (
@@ -414,4 +457,61 @@ function usedIdx(order: string[], scrambled: { t: string; i: number }[], i: numb
   const rank = sameBefore.findIndex((x) => x.i === i);
   const usedCount = order.filter((t) => t === me.t).length;
   return rank < usedCount;
+}
+
+/** ⑤ 내 문장 — 규칙 문법 점검 + 실생활 쓰임 점검 */
+function SentenceCheck({ item, text }: { item: TrendItem; text: string }) {
+  const hits = checkGrammar(text);
+  const tips = usageTips(item, text);
+  const tone = { ok: "text-jade", tip: "text-gold-dark", warn: "text-seal" } as const;
+  return (
+    <div className="mt-3 space-y-3 rounded-lg border border-hairline bg-surface-2 p-3" aria-live="polite">
+      <div>
+        <p className="text-[12px] font-bold text-ink">문법 점검</p>
+        {hits.length === 0 ? (
+          <p className="mt-1 text-[12.5px] text-jade">✓ 자주 틀리는 문법 규칙에 걸린 곳이 없어요.</p>
+        ) : (
+          <ul className="mt-1 space-y-2">
+            {hits.map((g, i) => {
+              const unit = CONCEPT_UNITS[g.rule.unit];
+              return (
+                <li key={`${g.rule.id}-${i}`} className="text-[12.5px] leading-relaxed">
+                  <span className={g.rule.level === "error" ? "font-bold text-seal" : "font-bold text-gold-dark"}>
+                    {g.rule.level === "error" ? "고쳐요" : "다듬기"} · {g.rule.title}
+                  </span>
+                  <span className="ml-1 rounded bg-gold/20 px-1 font-cn-sans text-ink" lang="zh">
+                    {g.text}
+                  </span>
+                  <p className="text-bodytx">{g.rule.why}</p>
+                  <p lang="zh" className="text-ink">
+                    👉 {g.rule.fix}
+                  </p>
+                  {unit && (
+                    <details>
+                      <summary className="cursor-pointer text-[11.5px] font-semibold text-seal">개념 다시 보기 · {unit.title}</summary>
+                      <div className="hsk-article mt-1 text-[12.5px] leading-[1.7] text-bodytx" dangerouslySetInnerHTML={{ __html: unit.html }} />
+                    </details>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+      <div>
+        <p className="text-[12px] font-bold text-ink">실생활에서 이렇게 써도 될까?</p>
+        <ul className="mt-1 space-y-1.5">
+          {tips.map((t, i) => (
+            <li key={i} className="text-[12.5px] leading-relaxed text-bodytx">
+              <b className={tone[t.level]}>
+                {t.level === "ok" ? "✓" : t.level === "warn" ? "⚠" : "•"} {t.title}
+              </b>{" "}
+              {t.text}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="text-[11px] text-muted">규칙과 단어 자료로 점검해요. 규칙 밖의 어색함은 못 잡을 수 있어요.</p>
+    </div>
+  );
 }

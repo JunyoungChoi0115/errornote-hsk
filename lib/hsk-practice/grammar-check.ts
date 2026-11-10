@@ -291,6 +291,16 @@ export const GRAMMAR_RULES: GrammarRule[] = [
     skip: (m) => /(而且|也|还|更)/.test(m[0]),
   },
   {
+    id: "dangzuo",
+    unit: "components",
+    title: "当做/当作의 뜻",
+    re: /(?:^|[，。！？,.!?\s])(?:我|你|他|她|我们|他们|大家)?(?:现在|以后|也|就|还)?(当做|当作)[^，。！？]{1,8}/g,
+    why: "当做·当作는 '把 A 当做 B(A를 B로 여기다·간주하다)'로 써요. '~가 되다, ~로 지내다'라면 当이나 做 하나만 써요.",
+    fix: "做全职儿女 / 当全职儿女 · 把他当做朋友",
+    level: "tip",
+    skip: (m) => /当[做作](没|不|一回事)|当作家/.test(m[0]),
+  },
+  {
     id: "chule-pair",
     unit: "components",
     title: "除了…(以外)，还/也/都",
