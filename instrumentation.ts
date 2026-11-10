@@ -2,16 +2,16 @@
 // @sentry/nextjs 가 설치되어 있고 SENTRY_DSN 이 있으면 Node 런타임에서 Sentry 를
 // 초기화한다. 미설치/미설정이면 no-op (빌드 하드 의존성 없음).
 //
-// 주의: instrumentation 은 Edge 런타임용으로도 번들된다. Edge 는 eval/new Function 을
-// 금지하므로 eval-require 대신 (1) NEXT_RUNTIME 가드 + (2) 계산된 모듈 지정자 동적 import
-// 를 쓴다(번들러가 정적으로 해석하지 못해 미설치여도 빌드가 깨지지 않는다).
+// 주의: instrumentation 은 Edge 런타임용으로도 번들된다. NEXT_RUNTIME 가드로 Node 에서만 실행하고,
+// @sentry/nextjs 는 package.json 에 설치돼 있으므로 문자열 그대로 동적 import 한다.
+// (예전의 계산된 지정자 ['@sentry','nextjs'].join('/') 는 Turbopack 이 해석하지 못해
+//  빌드 로그에 "Module not found: Can't resolve <dynamic>" 경고를 냈다.)
 
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return
   if (!process.env.SENTRY_DSN) return
   try {
-    const mod = ['@sentry', 'nextjs'].join('/') // 정적 해석 회피
-    const Sentry = (await import(/* @vite-ignore */ mod)) as {
+    const Sentry = (await import('@sentry/nextjs')) as unknown as {
       init: (opts: Record<string, unknown>) => void
     }
     Sentry.init({
@@ -34,8 +34,7 @@ export async function onRequestError(
 ): Promise<void> {
   if (!process.env.SENTRY_DSN) return
   try {
-    const mod = ['@sentry', 'nextjs'].join('/') // 정적 해석 회피
-    const Sentry = (await import(/* @vite-ignore */ mod)) as {
+    const Sentry = (await import('@sentry/nextjs')) as unknown as {
       captureRequestError?: (e: unknown, req: unknown, ctx: unknown) => void
       captureException?: (e: unknown) => void
     }
