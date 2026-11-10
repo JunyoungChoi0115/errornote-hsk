@@ -6,6 +6,7 @@ import { loadHskData } from "@/lib/hsk-practice/data";
 import { pinKey, wordInfo, type WordSources } from "@/lib/hsk-practice/word-info";
 import { speak, ttsSupported } from "@/lib/hsk-practice/tts";
 import { useWordbook } from "@/lib/hsk-practice/use-progress";
+import { loadBasicWords } from "./basic-words";
 import { DAILY_PROMPTS } from "@/lib/hsk-practice/daily-writing";
 
 // 작문 옆 따라다니는 사전 — 한자·병음·한국어 뜻 어느 것으로든 찾고,
@@ -48,7 +49,8 @@ function loadSources(): Promise<WordSources> {
       loadHskData("trend").catch(() => []),
       loadHskData("idiom").catch(() => []),
       loadHskData("gloss").catch(() => undefined),
-    ]).then(([vocab, dict, trend, idiom, gloss]) => ({ vocab, dict, trend, idiom, gloss }));
+      loadBasicWords(),
+    ]).then(([vocab, dict, trend, idiom, gloss, basic]) => ({ vocab, dict: [...dict, ...basic], trend, idiom, gloss }));
     srcPromise.catch(() => (srcPromise = null));
   }
   return srcPromise;
@@ -58,8 +60,9 @@ function buildIndex(src: WordSources, custom: Entry[]): Entry[] {
   const seen = new Set<string>();
   const out: Entry[] = [];
   const push = (e: Entry) => {
-    if (!e.h || seen.has(e.h)) return;
-    seen.add(e.h);
+    const key = `${e.h}|${pinKey(e.p)}`;
+    if (!e.h || seen.has(key)) return;
+    seen.add(key);
     out.push(e);
   };
   custom.forEach((e) => push({ ...e, mine: true }));
@@ -241,7 +244,7 @@ export default function WritingDictionary({
           .filter((e) => e.h !== picked?.h)
           .map((e) => (
             <button
-              key={e.h}
+              key={`${e.h}-${e.p}`}
               type="button"
               onClick={() => void lookUp(e)}
               className="block w-full rounded-lg border border-hairline bg-raise px-2.5 py-1.5 text-left hover:border-seal"

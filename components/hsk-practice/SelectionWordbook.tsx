@@ -6,6 +6,7 @@ import { loadHskData } from "@/lib/hsk-practice/data";
 import { wordInfo, type WordInfo, type WordSources } from "@/lib/hsk-practice/word-info";
 import { speak, ttsSupported } from "@/lib/hsk-practice/tts";
 import { useWordbook } from "@/lib/hsk-practice/use-progress";
+import { loadBasicWords } from "./basic-words";
 
 // 사이트 어디서든 중국어를 드래그(모바일은 길게 눌러 선택)하면 그 자리에 뜻·병음 팝업이 뜨고
 // '+ 단어장'으로 나만의 단어장(vocabulary)에 담는다 — 예전 HSK 대비 사이트의 드래그 담기.
@@ -23,7 +24,8 @@ function loadSources(): Promise<WordSources> {
       loadHskData("trend").catch(() => []),
       loadHskData("idiom").catch(() => []),
       loadHskData("gloss").catch(() => undefined),
-    ]).then(([vocab, dict, trend, idiom, gloss]) => ({ vocab, dict, trend, idiom, gloss }));
+      loadBasicWords(),
+    ]).then(([vocab, dict, trend, idiom, gloss, basic]) => ({ vocab, dict: [...dict, ...basic], trend, idiom, gloss }));
     srcPromise.catch(() => (srcPromise = null));
   }
   return srcPromise;

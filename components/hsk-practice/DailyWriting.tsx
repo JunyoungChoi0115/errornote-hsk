@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Search, Volume2, X } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { checkWriting, promptFor, recentDates, saveRecord } from "@/lib/hsk-practice/daily-writing";
+import { checkGrammar } from "@/lib/hsk-practice/grammar-check";
+import { CONCEPT_UNITS } from "@/lib/hsk-practice/concepts";
 import { speak, ttsSupported } from "@/lib/hsk-practice/tts";
 import { useDailyWriting } from "./use-daily-writing";
 import WritingDictionary from "./WritingDictionary";
@@ -53,7 +55,16 @@ export default function DailyWriting({ date: dateParam }: { date: string | null 
   if (!date) return <p className="py-10 text-center text-[13px] text-muted">불러오는 중…</p>;
 
   const p = promptFor(date);
-  const checks = checkWriting(p, text);
+  const grammar = checkGrammar(text);
+  const gErrors = grammar.filter((g) => g.rule.level === "error").length;
+  const checks = [
+    ...checkWriting(p, text),
+    {
+      label: "문법 규칙",
+      ok: gErrors === 0,
+      detail: gErrors === 0 ? (grammar.length ? `확실한 오류는 없고 다듬을 점 ${grammar.length}개` : "규칙에 걸리는 오류가 없어요") : `틀린 곳 ${gErrors}개 의심 — 아래 문법 점검 확인`,
+    },
+  ];
   const isToday = date === today;
 
   const submit = () => {
@@ -141,7 +152,49 @@ export default function DailyWriting({ date: dateParam }: { date: string | null 
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[11.5px] text-muted">무료 모드라 문법 첨삭은 하지 않아요. 아래 모범 답안과 내 글을 나란히 비교해 보세요.</p>
+          </section>
+
+          <section className="hsk-card p-4">
+            <p className="hsk-eyebrow">문법 점검</p>
+            {grammar.length === 0 ? (
+              <p className="mt-2 text-[13.5px] text-bodytx">✅ 자주 틀리는 문법 규칙에 걸린 곳이 없어요. 모범 답안과 비교해 표현을 더 다듬어 보세요.</p>
+            ) : (
+              <ul className="mt-2 space-y-2.5">
+                {grammar.map((g, i) => {
+                  const unit = CONCEPT_UNITS[g.rule.unit];
+                  return (
+                    <li key={`${g.rule.id}-${i}`} className={`rounded-lg border p-3 ${g.rule.level === "error" ? "border-seal/50 bg-seal-soft/40" : "border-hairline bg-surface-2"}`}>
+                      <p className="flex flex-wrap items-center gap-1.5 text-[13.5px]">
+                        <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${g.rule.level === "error" ? "bg-seal text-white" : "bg-gold/20 text-ink"}`}>
+                          {g.rule.level === "error" ? "고쳐요" : "다듬기"}
+                        </span>
+                        <b className="text-ink">{g.rule.title}</b>
+                      </p>
+                      <p className="mt-1.5 text-[13px]">
+                        <span className="text-muted">내 글: </span>
+                        <mark lang="zh" className="rounded bg-gold/25 px-1 font-cn-sans text-[14px] text-ink">
+                          {g.text}
+                        </mark>
+                      </p>
+                      <p className="mt-1 text-[13px] leading-relaxed text-bodytx">{g.rule.why}</p>
+                      <p lang="zh" className="mt-1 text-[13px] leading-relaxed text-ink">
+                        👉 {g.rule.fix}
+                      </p>
+                      {unit && (
+                        <details className="mt-1.5">
+                          <summary className="cursor-pointer text-[12px] font-semibold text-seal">개념 다시 보기 · {unit.title}</summary>
+                          <div className="hsk-article mt-1.5 text-[13px] leading-[1.75] text-bodytx" dangerouslySetInnerHTML={{ __html: unit.html }} />
+                        </details>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <p className="mt-2 text-[11.5px] text-muted">
+              HSK 문법 노트·개념 단원에서 정리한 규칙(어순·보어·把/被자문·비교문·이합동사 등
+              30여 개)으로 점검해요. 규칙 밖의 오류는 못 잡을 수 있으니 모범 답안과도 비교해 보세요.
+            </p>
           </section>
 
           <section className="hsk-card p-4">
