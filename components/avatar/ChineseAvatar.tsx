@@ -976,6 +976,7 @@ export const HAIR_COLORS: { id: string; label: string; base: string; hi: string;
 
 export const HAIRSTYLES = AVATAR_ASSETS.hairs.map((h) => ({ id: h.id, label: h.label, gender: (h.gender === "m" ? "male" : "female") as AvatarGender }));
 export const TOPS = AVATAR_ASSETS.tops.map((t) => ({ id: t.id, label: t.label, gender: t.gender }));
+const EARS_SHOWN = new Set(["h13", "h14", "h15"]);
 const DEFAULT_HAIR: Record<AvatarGender, string> = { male: "h04", female: "h12" };
 
 // 예전 SVG 머리(얼굴 크기 44)에 맞춰 그린 모자·소품·중국풍 의상을 새 몸 크기에 맞추는 변환
@@ -1017,6 +1018,13 @@ export default function ChineseAvatar({
         <clipPath id={`clip-${uid}`}>
           <rect width="120" height="140" rx="22" />
         </clipPath>
+        {g === "f" && (
+          // 여자 머리는 얼굴(눈썹 아래)과 목을 가리지 않도록 그 자리만 비운다
+          <mask id={`face-${uid}`} maskUnits="userSpaceOnUse" x="-60" y="-80" width="240" height="300">
+            <rect x="-60" y="-80" width="240" height="300" fill="#fff" />
+            <image href="/avatar/face_f.webp" x="0" y="0" width="120" height="140" preserveAspectRatio="none" />
+          </mask>
+        )}
         {color.matrix && (
           <filter id={`hc-${uid}`} colorInterpolationFilters="sRGB">
             <feColorMatrix type="matrix" values={color.matrix} />
@@ -1044,9 +1052,13 @@ export default function ChineseAvatar({
             ))}
           </g>
           {/* 머리 — 원본 그림의 얼굴 구멍을 얼굴에 맞춰 통째로 앞에 */}
-          <g>
+          <g mask={g === "f" ? `url(#face-${uid})` : undefined}>
             <image href={`/avatar/${hair.id}.webp`} x={hb[0]} y={hb[1]} width={hb[2]} height={hb[3]} preserveAspectRatio="none" filter={hairFilter} />
           </g>
+          {/* 귀를 드러내는 머리(생머리·단발·허쉬컷)는 머리 위로 귀를 다시 그린다 */}
+          {g === "f" && EARS_SHOWN.has(hair.id) && (
+            <image href="/avatar/ears_f.webp" x={base.place[0]} y={base.place[1]} width={base.place[2]} height={base.place[3]} preserveAspectRatio="none" />
+          )}
           {hat && (
             <g className="cav-hat">
               <g transform={cap ? capFit : HEAD_FIT}>{hat()}</g>
