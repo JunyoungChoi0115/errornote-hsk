@@ -46,6 +46,21 @@ export const COSTUME_NOTE: Record<string, string> = {
   cos_bg_guilin: "'계림산수갑천하'의 카르스트 봉우리와 리강.",
   cos_bg_bund: "상하이 와이탄에서 본 루자쭈이 야경과 둥팡밍주.",
   cos_bg_canton: "광저우 주장 강변의 캔톤타워(小蛮腰).",
+  cos_outfit_xiaofu: "중국 중고등학생의 상징, 파랑·흰색 운동복 교복(校服). 베이징 학교 앞에서 흔히 봐요.",
+  cos_outfit_harbin: "겨울이면 영하 30도까지 내려가는 하얼빈의 필수품, 롱패딩(羽绒服).",
+  cos_outfit_chengdu: "판다의 고향 청두. 판다 기지 앞 기념품 가게의 판다 후드티.",
+  cos_hat_harbin: "동북 지방의 귀달이 털모자(雷锋帽). 귀까지 덮어 칼바람을 막아요.",
+  cos_hat_chengdu: "청두 판다 기지에서 인기 많은 판다 귀 머리띠.",
+  cos_hat_xian: "시안 대당불야성(大唐不夜城) 거리의 당나라풍 꽃 장식.",
+  cos_acc_tanghulu: "베이징 골목 간식 탕후루(冰糖葫芦). 산사 열매에 설탕 옷을 입혀요.",
+  cos_acc_coffee: "카페 수가 세계에서 가장 많은 도시로 꼽히는 상하이의 테이크아웃 커피.",
+  cos_acc_hotpot: "충칭 훠궈(火锅). 반은 맵게(红汤), 반은 맑게(清汤) 끓이는 원앙솥.",
+  cos_acc_roujiamo: "시안의 '중국식 햄버거' 러우자모(肉夹馍).",
+  cos_acc_longjing: "항저우 시후(西湖) 룽징차(龙井茶). 유리컵에 잎이 서는 모습을 즐겨요.",
+  cos_acc_phone: "IT 도시 선전 — 현금 대신 휴대폰 QR코드로 결제해요(扫码支付).",
+  cos_acc_eggtart: "마카오의 포르투갈식 에그타르트(葡式蛋挞).",
+  cos_bg_chongqing: "충칭 훙야둥(洪崖洞)의 층층이 불 켜진 야경.",
+  cos_bg_harbin: "하얼빈 빙설대세계(冰雪大世界)의 얼음 성.",
 };
 
 const SKIN = "#fbe0cf";
@@ -133,6 +148,52 @@ const SLANT_KNOTS: Record<G, [number, number][]> = {
 };
 
 const OUTFITS: Record<string, (g: G) => ReactNode> = {
+  // 베이징 — 중국 학생 하면 떠오르는 파랑·흰색 교복 운동복(校服)
+  cos_outfit_xiaofu: (g) => (
+    <Robe g={g} fill="#f6f7fb" line="#9aa6bf" collar="#2f5fb3" collarLine="#1d3f80">
+      <path d={GEO[g].sleeveL} fill="#2f5fb3" />
+      <path d={GEO[g].sleeveR} fill="#2f5fb3" />
+      <path d={g === "m" ? "M25 105 Q28.5 121 26.5 141 M94.6 105 Q91.2 121 93.2 141" : "M25.5 108.6 Q28.8 124 27 141 M93.2 108.6 Q89.8 124 91.6 141"} stroke="#fff" strokeWidth="1.6" fill="none" />
+      <path d={`M${GEO[g].cx} ${GEO[g].cb - 1} V141`} stroke="#9aa6bf" strokeWidth="1.2" />
+      <rect x={GEO[g].cx - 1.2} y={GEO[g].cb + 1} width="2.4" height="4" rx="0.8" fill="#c9cfdc" />
+      <text x={GEO[g].cx + 9} y="117" fontSize="4.4" fontWeight="700" fill="#2f5fb3" fontFamily="sans-serif">
+        校
+      </text>
+    </Robe>
+  ),
+  // 하얼빈 — 영하 30도를 버티는 빵빵한 롱패딩(羽绒服)
+  cos_outfit_harbin: (g) => (
+    <Robe g={g} fill={g === "m" ? "#c8322b" : "#f4f1ec"} line={g === "m" ? "#7d1d17" : "#b9b1a5"} collar={g === "m" ? "#a82720" : "#e9e3da"} collarLine={g === "m" ? "#7d1d17" : "#b9b1a5"}>
+      {[110, 119, 128, 137].map((y) => (
+        <path key={y} d={`M10 ${y + 1} Q60 ${y + 5} 110 ${y + 1}`} fill="none" stroke={g === "m" ? "#8f231d" : "#cfc7bb"} strokeWidth="1.1" />
+      ))}
+      {[106, 115, 124, 133].map((y) => (
+        <path key={y} d={`M16 ${y + 2} Q60 ${y + 5} 104 ${y + 2}`} fill="none" stroke="#fff" strokeWidth="1.4" opacity="0.25" />
+      ))}
+      <path d={`M${GEO[g].cx} ${GEO[g].cb - 1} V141`} stroke={g === "m" ? "#7d1d17" : "#b9b1a5"} strokeWidth="1.2" />
+      {/* 털 달린 후드 테두리 */}
+      <path d={g === "m" ? "M44 101 Q40 93 46 89 M76 101 Q80 93 74 89" : "M45 104 Q41 96 47 91 M73.6 104 Q77.6 96 71.6 91"} stroke="#e9dccb" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+    </Robe>
+  ),
+  // 청두 — 판다의 도시, 판다 후드티
+  cos_outfit_chengdu: (g) => (
+    <Robe g={g} fill={g === "m" ? "#f7f7f5" : "#fdf3f5"} line="#a9a9a3" collar={null}>
+      <path d={GEO[g].sleeveL} fill="#26262a" />
+      <path d={GEO[g].sleeveR} fill="#26262a" />
+      <path d={g === "m" ? "M48.6 96 Q59.8 103 71 96" : "M50 99.2 Q59.3 106 68.6 99.2"} fill="none" stroke="#a9a9a3" strokeWidth="1" />
+      <path d={`M${GEO[g].cx - 4} ${GEO[g].cb + 1} v10 M${GEO[g].cx + 4} ${GEO[g].cb + 1} v10`} stroke="#a9a9a3" strokeWidth="0.9" strokeLinecap="round" />
+      {/* 가슴의 판다 얼굴 */}
+      <g transform={`translate(${GEO[g].cx} 126)`}>
+        <circle cx="-6" cy="-6" r="3.2" fill="#26262a" />
+        <circle cx="6" cy="-6" r="3.2" fill="#26262a" />
+        <circle r="8" fill="#fff" stroke="#26262a" strokeWidth="0.8" />
+        <ellipse cx="-3.2" cy="-0.6" rx="2" ry="2.6" fill="#26262a" transform="rotate(-20 -3.2 -0.6)" />
+        <ellipse cx="3.2" cy="-0.6" rx="2" ry="2.6" fill="#26262a" transform="rotate(20 3.2 -0.6)" />
+        <ellipse cy="3" rx="1.4" ry="1" fill="#26262a" />
+      </g>
+      <path d="M12 135 H108" stroke="#26262a" strokeWidth="2" opacity="0.85" />
+    </Robe>
+  ),
   // 당장(唐装) — 남: 가운데 여밈 + 금색 매듭 / 여: 대각선 여밈 + 꽃무늬
   cos_outfit_tangzhuang: (g) =>
     g === "m" ? (
@@ -384,6 +445,46 @@ const OUTFITS: Record<string, (g: G) => ReactNode> = {
 };
 
 const HATS: Record<string, () => ReactNode> = {
+  // 하얼빈 귀달이 털모자(雷锋帽)
+  cos_hat_harbin: () => (
+    <g>
+      <path d="M38 44 Q38 20 60 20 Q82 20 82 44 Z" fill="#3c5a3f" stroke="#273c29" strokeWidth="0.8" />
+      <path d="M36 42 Q60 34 84 42 L84 48 Q60 40 36 48 Z" fill="#d9c7a8" />
+      <path d="M36 44 Q30 58 34 68 Q40 66 42 56 L42 46 Z M84 44 Q90 58 86 68 Q80 66 78 56 L78 46 Z" fill="#d9c7a8" stroke="#b8a382" strokeWidth="0.6" />
+      <circle cx="60" cy="28" r="2.4" fill="#273c29" />
+    </g>
+  ),
+  // 청두 판다 귀 머리띠
+  cos_hat_chengdu: () => (
+    <g>
+      <path d="M38 40 Q60 22 82 40" fill="none" stroke="#26262a" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="41" cy="31" r="6.5" fill="#26262a" />
+      <circle cx="79" cy="31" r="6.5" fill="#26262a" />
+      <circle cx="41" cy="31" r="3" fill="#4a4a50" />
+      <circle cx="79" cy="31" r="3" fill="#4a4a50" />
+      <path d="M68 27 l3 -4 l1 5 Z" fill="#6aa84f" />
+    </g>
+  ),
+  // 시안 대당불야성의 당나라풍 꽃 장식(唐风花冠)
+  cos_hat_xian: () => (
+    <g>
+      <path d="M42 36 Q60 24 78 36" fill="none" stroke="#e9c46a" strokeWidth="2" />
+      {[
+        [46, 31, "#e2557a"],
+        [60, 26, "#d9372a"],
+        [74, 31, "#e2557a"],
+      ].map(([x, y, c]) => (
+        <g key={String(x)}>
+          {[0, 72, 144, 216, 288].map((a) => (
+            <circle key={a} cx={Number(x) + Math.cos((a * Math.PI) / 180) * 3.2} cy={Number(y) + Math.sin((a * Math.PI) / 180) * 3.2} r="2.6" fill={String(c)} />
+          ))}
+          <circle cx={Number(x)} cy={Number(y)} r="1.6" fill="#f2c230" />
+        </g>
+      ))}
+      <path d="M78 36 Q84 44 82 54" stroke="#e9c46a" strokeWidth="1" fill="none" />
+      <circle cx="82" cy="55" r="1.4" fill="#2a9d8f" />
+    </g>
+  ),
   cos_hat_bun: () => (
     <g>
       <circle cx="60" cy="27" r="9" fill={HAIR} />
@@ -443,6 +544,92 @@ const HATS: Record<string, () => ReactNode> = {
 };
 
 const ACCS: Record<string, () => ReactNode> = {
+  // 베이징 탕후루(冰糖葫芦)
+  cos_acc_tanghulu: () => (
+    <g transform="translate(88 110)">
+      <path d="M0 6 V-30" stroke="#c9a46a" strokeWidth="1.2" />
+      {[-26, -19, -12, -5].map((y) => (
+        <g key={y}>
+          <circle cx="0" cy={y} r="3.6" fill="#d9372a" />
+          <circle cx="-1.2" cy={y - 1.2} r="1" fill="#fff" opacity="0.7" />
+        </g>
+      ))}
+    </g>
+  ),
+  // 상하이 — 카페가 가장 많은 도시, 테이크아웃 커피
+  cos_acc_coffee: () => (
+    <g transform="translate(88 100)">
+      <path d="M-6 0 L6 0 L4.6 15 L-4.6 15 Z" fill="#f7f3ea" stroke="#b5aa93" strokeWidth="0.6" />
+      <rect x="-6.8" y="-3" width="13.6" height="3.2" rx="1.2" fill="#3b2a24" />
+      <rect x="-5.6" y="5" width="11.2" height="5" fill="#2f5d50" />
+      <circle cx="0" cy="7.5" r="1.6" fill="#f7f3ea" />
+    </g>
+  ),
+  // 충칭 훠궈(火锅) — 원앙솥
+  cos_acc_hotpot: () => (
+    <g transform="translate(88 110)">
+      <ellipse cx="0" cy="0" rx="13" ry="4.6" fill="#8a5a3b" />
+      <path d="M-13 0 Q-12 9 0 9 Q12 9 13 0" fill="#b07a4a" />
+      <path d="M-11 -0.6 A11 3.6 0 0 1 0 -3.6 V3 A11 3.6 0 0 1 -11 -0.6 Z" fill="#d9372a" />
+      <path d="M0 -3.6 A11 3.6 0 0 1 11 -0.6 A11 3.6 0 0 1 0 3 Z" fill="#f2e6c9" />
+      {[-7, -4].map((x) => (
+        <circle key={x} cx={x} cy="-0.6" r="1" fill="#7a1d12" />
+      ))}
+      <path d="M-4 -6 q1 -3 0 -6 M4 -6 q-1 -3 0 -6" stroke="#cfd6dc" strokeWidth="1" fill="none" opacity="0.8" />
+    </g>
+  ),
+  // 시안 러우자모(肉夹馍)
+  cos_acc_roujiamo: () => (
+    <g transform="translate(88 106)">
+      <ellipse cx="0" cy="0" rx="10" ry="8" fill="#e6c48a" stroke="#b58b4a" strokeWidth="0.7" />
+      <path d="M-9.6 1 Q0 -2 9.6 1 Q0 5 -9.6 1 Z" fill="#8a4a2b" />
+      <path d="M-5 -4 Q0 -6 5 -4" stroke="#c9a061" strokeWidth="0.8" fill="none" />
+      <circle cx="-5" cy="1.4" r="0.9" fill="#6aa84f" />
+      <rect x="-8" y="3.4" width="16" height="6" rx="1" fill="#f7f3ea" opacity="0.92" />
+    </g>
+  ),
+  // 항저우 룽징차(龙井茶) 유리컵
+  cos_acc_longjing: () => (
+    <g transform="translate(88 100)">
+      <path d="M-5.5 -2 L5.5 -2 L4.6 15 L-4.6 15 Z" fill="#d9eccf" opacity="0.75" stroke="#9fbf95" strokeWidth="0.6" />
+      <path d="M-5.2 3 L5.2 3 L4.6 15 L-4.6 15 Z" fill="#b5d67a" opacity="0.8" />
+      {[
+        [-2, 6, 20],
+        [1.6, 9, -30],
+        [-0.6, 12, 60],
+      ].map(([x, y, r]) => (
+        <ellipse key={y} cx={x} cy={y} rx="1" ry="2.4" fill="#5e8f3a" transform={`rotate(${r} ${x} ${y})`} />
+      ))}
+    </g>
+  ),
+  // 선전 — 스마트폰 QR 결제
+  cos_acc_phone: () => (
+    <g transform="translate(88 104)">
+      <rect x="-6" y="-11" width="12" height="22" rx="2.2" fill="#2b2d33" />
+      <rect x="-5" y="-9" width="10" height="17.6" rx="1" fill="#f7f9fb" />
+      <rect x="-3.4" y="-5.6" width="6.8" height="6.8" fill="#fff" stroke="#2b2d33" strokeWidth="0.5" />
+      {[
+        [-3, -5.2],
+        [1, -5.2],
+        [-3, -1.2],
+        [-0.6, -2.8],
+        [1.4, -1],
+      ].map(([x, y]) => (
+        <rect key={`${x}${y}`} x={x} y={y} width="2" height="2" fill="#2b2d33" />
+      ))}
+      <rect x="-3.4" y="3" width="6.8" height="1.6" rx="0.8" fill="#1aad19" />
+    </g>
+  ),
+  // 마카오 포르투갈식 에그타르트(葡式蛋挞)
+  cos_acc_eggtart: () => (
+    <g transform="translate(88 108)">
+      <path d="M-9 -2 L9 -2 L7 5 L-7 5 Z" fill="#e2b46a" stroke="#b58b4a" strokeWidth="0.6" />
+      <ellipse cx="0" cy="-2" rx="9" ry="3" fill="#d39b4e" />
+      <ellipse cx="0" cy="-2.4" rx="7.4" ry="2.3" fill="#f6d06b" />
+      <ellipse cx="2" cy="-2.6" rx="2.6" ry="1" fill="#a8641f" opacity="0.75" />
+      <ellipse cx="-3" cy="-2" rx="1.6" ry="0.7" fill="#b8702a" opacity="0.6" />
+    </g>
+  ),
   cos_acc_fan: () => (
     <g transform="translate(88 106)">
       <path d="M0 0 L-14 -16 A21 21 0 0 1 14 -16 Z" fill="#f7e7c6" stroke="#9c2f2f" strokeWidth="1" />
@@ -498,6 +685,37 @@ const ACCS: Record<string, () => ReactNode> = {
 
 const BGS: Record<string, () => ReactNode> = {
   base: () => <circle cx="60" cy="74" r="58" fill="#eef3ef" />,
+  // 충칭 훙야둥(洪崖洞) 야경 — 절벽에 층층이 불 켜진 건물
+  cos_bg_chongqing: () => (
+    <g>
+      <rect width="120" height="140" fill="#1b1f3b" />
+      <path d="M0 40 L12 46 L12 140 L0 140 Z M108 50 L120 44 V140 H108 Z" fill="#2a2f55" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <g key={i}>
+          <rect x={6 + i * 2} y={58 + i * 12} width={108 - i * 4} height="10" fill="#3a2a2a" />
+          <path d={`M${4 + i * 2} ${58 + i * 12} L${60} ${52 + i * 12} L${116 - i * 2} ${58 + i * 12}`} fill="#4a2f2a" />
+          {Array.from({ length: 9 - i }, (_, k) => (
+            <rect key={k} x={12 + i * 2 + k * (96 - i * 4) / (9 - i)} y={61 + i * 12} width="5" height="4" fill={k % 3 ? "#f6c35b" : "#ff9a3c"} opacity="0.9" />
+          ))}
+        </g>
+      ))}
+      <rect y="128" width="120" height="12" fill="#22305a" />
+    </g>
+  ),
+  // 하얼빈 빙설대세계(冰雪大世界) 얼음 성
+  cos_bg_harbin: () => (
+    <g>
+      <rect width="120" height="140" fill="#0f2a4a" />
+      {[14, 40, 78, 104].map((x, i) => (
+        <circle key={x} cx={x} cy={18 + (i % 2) * 10} r="0.9" fill="#fff" />
+      ))}
+      <path d="M8 140 V84 L16 74 L24 84 V140 Z M96 140 V80 L104 68 L112 80 V140 Z" fill="#7fd1e8" opacity="0.75" />
+      <path d="M28 140 V70 L38 56 L48 70 V140 Z M72 140 V66 L82 52 L92 66 V140 Z" fill="#a6e3f2" opacity="0.85" />
+      <path d="M46 140 V60 L60 36 L74 60 V140 Z" fill="#c9f0fa" opacity="0.9" />
+      <path d="M60 36 V26" stroke="#c9f0fa" strokeWidth="1.5" />
+      <path d="M46 140 V60 L60 36 L74 60 V140" fill="none" stroke="#e86ab0" strokeWidth="0.8" opacity="0.8" />
+    </g>
+  ),
   cos_bg_greatwall: () => (
     <g>
       <rect width="120" height="140" fill="#cfe6f3" />
@@ -552,7 +770,8 @@ export const TOPS = AVATAR_ASSETS.tops.map((t) => ({ id: t.id, label: t.label, g
 const DEFAULT_HAIR: Record<AvatarGender, string> = { male: "h04", female: "h12" };
 
 // 예전 SVG 머리(얼굴 크기 44)에 맞춰 그린 모자·소품·중국풍 의상을 새 몸 크기에 맞추는 변환
-const HEAD_FIT = "translate(60 16) scale(1.28) translate(-60 -30)";
+const HEAD_FIT = "translate(60 10) scale(1.42) translate(-60 -30)";
+const ACC_FIT = "translate(60 16) scale(1.28) translate(-60 -30)";
 
 export default function ChineseAvatar({
   looks,
@@ -586,10 +805,6 @@ export default function ChineseAvatar({
         <clipPath id={`clip-${uid}`}>
           <rect width="120" height="140" rx="22" />
         </clipPath>
-        {/* 얼굴 안쪽·목에 걸친 머리는 가린다 — 앞머리와 얼굴 옆 머리만 얼굴 앞에 */}
-        <mask id={`face-${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="140">
-          <image href={`/avatar/face_${g}.webp`} x="0" y="0" width="120" height="140" preserveAspectRatio="none" />
-        </mask>
         {color.matrix && (
           <filter id={`hc-${uid}`} colorInterpolationFilters="sRGB">
             <feColorMatrix type="matrix" values={color.matrix} />
@@ -614,8 +829,8 @@ export default function ChineseAvatar({
               </g>
             ))}
           </g>
-          {/* 머리 — 얼굴 안쪽만 비우고 몸·옷 위에 */}
-          <g mask={`url(#face-${uid})`}>
+          {/* 머리 — 원본 그림의 얼굴 구멍을 얼굴에 맞춰 통째로 앞에 */}
+          <g>
             <image href={`/avatar/${hair.id}.webp`} x={hb[0]} y={hb[1]} width={hb[2]} height={hb[3]} filter={hairFilter} />
           </g>
           {hat && (
@@ -625,7 +840,7 @@ export default function ChineseAvatar({
           )}
           {acc && (
             <g className="cav-acc">
-              <g transform={HEAD_FIT}>
+              <g transform={ACC_FIT}>
                 <circle cx="88" cy="114" r="4.6" fill="#fbe0cf" stroke="#d39a84" strokeWidth="0.6" />
                 {acc()}
               </g>
