@@ -572,8 +572,8 @@ const OUTFITS: Record<string, (g: G) => ReactNode> = {
     ),
 };
 
-/** 머리를 덮는 모자 — 쓰면 정수리·앞머리를 숨긴다(머리띠·꽃장식처럼 머리 위에 얹는 것은 제외) */
-const HAT_COVERS = new Set(["cos_hat_doppa", "cos_hat_hakka", "cos_hat_mongol", "cos_hat_tibetan", "cos_hat_harbin", "cos_hat_beret", "cos_hat_qingdao"]);
+/** 머리 꼭대기에 얹는 모자(머리띠·꽃장식처럼 머리 둘레에 두르는 것은 제외) */
+const HAT_CAPS = new Set(["cos_hat_doppa", "cos_hat_hakka", "cos_hat_mongol", "cos_hat_tibetan", "cos_hat_harbin", "cos_hat_beret", "cos_hat_qingdao"]);
 
 const HATS: Record<string, () => ReactNode> = {
   // 상하이 베레모
@@ -597,7 +597,8 @@ const HATS: Record<string, () => ReactNode> = {
     <g>
       <path d="M38 44 Q38 20 60 20 Q82 20 82 44 Z" fill="#3c5a3f" stroke="#273c29" strokeWidth="0.8" />
       <path d="M36 42 Q60 34 84 42 L84 48 Q60 40 36 48 Z" fill="#d9c7a8" />
-      <path d="M36 44 Q30 58 34 68 Q40 66 42 56 L42 46 Z M84 44 Q90 58 86 68 Q80 66 78 56 L78 46 Z" fill="#d9c7a8" stroke="#b8a382" strokeWidth="0.6" />
+      {/* 귀덮개는 위로 접어 묶은 모양 */}
+      <path d="M37 42 Q31 34 36 27 Q41 30 42 40 Z M83 42 Q89 34 84 27 Q79 30 78 40 Z" fill="#d9c7a8" stroke="#b8a382" strokeWidth="0.6" />
       <circle cx="60" cy="28" r="2.4" fill="#273c29" />
     </g>
   ),
@@ -974,8 +975,6 @@ const DEFAULT_HAIR: Record<AvatarGender, string> = { male: "h04", female: "h12" 
 
 // 예전 SVG 머리(얼굴 크기 44)에 맞춰 그린 모자·소품·중국풍 의상을 새 몸 크기에 맞추는 변환
 const HEAD_FIT = "translate(60 10) scale(1.42) translate(-60 -30)";
-// 머리를 덮는 모자는 앞머리를 지운 이마 위(눈썹 위 손가락 두 마디쯤)에 챙이 오도록 낮고 넓게
-const HEAD_COVER_FIT = "translate(60 16) scale(1.5) translate(-60 -30)";
 const ACC_FIT = "translate(60 16) scale(1.28) translate(-60 -30)";
 
 export default function ChineseAvatar({
@@ -991,7 +990,8 @@ export default function ChineseAvatar({
 }) {
   const uid = useId().replace(/:/g, "");
   const hat = looks.hat ? HATS[looks.hat] : undefined;
-  const covers = !!hat && HAT_COVERS.has(looks.hat!);
+  // 모자는 머리를 자르지 않고 머리 꼭대기에 작게 얹는다(머리띠·꽃장식은 머리 둘레에 맞춤)
+  const cap = !!hat && HAT_CAPS.has(looks.hat!);
   const acc = looks.acc ? ACCS[looks.acc] : undefined;
   const bg = (looks.bg && BGS[looks.bg]) || BGS.base;
   const a = animated ? "" : " cav-still";
@@ -1000,6 +1000,7 @@ export default function ChineseAvatar({
   const base = AVATAR_ASSETS.bases[g];
   const hair = AVATAR_ASSETS.hairs.find((h) => h.id === looks.hair && h.gender === g) ?? AVATAR_ASSETS.hairs.find((h) => h.id === DEFAULT_HAIR[gender])!;
   const hb = hair.place![g];
+  const capFit = `translate(60 ${hb[1] + 8.5}) scale(1.02) translate(-60 -46)`;
   const top = AVATAR_ASSETS.tops.find((t) => t.id === looks.top && t.place && t.gender === g);
   const color = HAIR_COLORS.find((c) => c.id === looks.hairColor) ?? HAIR_COLORS[0];
   const costume = looks.outfit ? OUTFITS[looks.outfit] : undefined;
@@ -1011,19 +1012,6 @@ export default function ChineseAvatar({
         <clipPath id={`clip-${uid}`}>
           <rect width="120" height="140" rx="22" />
         </clipPath>
-        <filter id={`soft-${uid}`} x="-10%" y="-10%" width="120%" height="120%">
-          <feGaussianBlur stdDeviation="1.2" />
-        </filter>
-        {covers && (
-          // 머리를 덮는 모자를 쓰면 정수리·앞머리는 지우고 옆머리·뒷머리만 남긴다
-          <mask id={`hat-${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="140">
-            <rect width="120" height="140" fill="#fff" />
-            <g filter={`url(#soft-${uid})`}>
-              <path d="M-5 -10 H125 V36 Q100 40 92 41 L28 41 Q20 40 -5 36 Z" fill="#000" />
-              <rect x="35" y="30" width="49" height="21" rx="9" fill="#000" />
-            </g>
-          </mask>
-        )}
         {color.matrix && (
           <filter id={`hc-${uid}`} colorInterpolationFilters="sRGB">
             <feColorMatrix type="matrix" values={color.matrix} />
@@ -1032,6 +1020,8 @@ export default function ChineseAvatar({
       </defs>
       <g clipPath={`url(#clip-${uid})`}>
         {bg()}
+        {/* 머리 꼭대기·모자까지 액자 안에 들어오도록 몸 전체를 살짝 줄여 아래쪽에 맞춤 */}
+        <g transform="translate(60 140) scale(0.84) translate(-60 -140)">
         <g className="cav-body">
           <image href={`/avatar/base_${g}.webp`} x={base.place[0]} y={base.place[1]} width={base.place[2]} height={base.place[3]} />
           {costume ? (
@@ -1049,12 +1039,12 @@ export default function ChineseAvatar({
             ))}
           </g>
           {/* 머리 — 원본 그림의 얼굴 구멍을 얼굴에 맞춰 통째로 앞에 */}
-          <g mask={covers ? `url(#hat-${uid})` : undefined}>
+          <g>
             <image href={`/avatar/${hair.id}.webp`} x={hb[0]} y={hb[1]} width={hb[2]} height={hb[3]} filter={hairFilter} />
           </g>
           {hat && (
             <g className="cav-hat">
-              <g transform={covers ? HEAD_COVER_FIT : HEAD_FIT}>{hat()}</g>
+              <g transform={cap ? capFit : HEAD_FIT}>{hat()}</g>
             </g>
           )}
           {acc && (
@@ -1065,6 +1055,7 @@ export default function ChineseAvatar({
               </g>
             </g>
           )}
+        </g>
         </g>
       </g>
     </svg>
