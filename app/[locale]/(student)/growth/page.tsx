@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Trophy, Medal, Swords } from "lucide-react";
+import { Trophy, Medal, Swords, CalendarDays, Users, Shirt } from "lucide-react";
 import { getAuthContext } from "@/lib/auth";
 import { GACHA_COST } from "@/lib/gacha";
 import { loadGrowthData } from "@/lib/student-dashboard";
@@ -13,6 +13,9 @@ const GROWTH_LINKS: HubLink[] = [
   { href: "/league", icon: Trophy, title: "리그", desc: "이번 주 순위", tone: "gold" },
   { href: "/badges", icon: Medal, title: "뱃지", desc: "모은 성취", tone: "gold" },
   { href: "/quests", icon: Swords, title: "퀘스트", desc: "도전 과제", tone: "jade" },
+  { href: "/hsk-progress", icon: CalendarDays, title: "학습 기록", desc: "월별 그래프·급수별", tone: "jade" },
+  { href: "/friends", icon: Users, title: "친구 비교", desc: "이번 주 학습 순위", tone: "gold" },
+  { href: "/gacha", icon: Shirt, title: "아바타·의상 뽑기", desc: "의상 지도 채우기", tone: "terra" },
 ];
 
 export const metadata: Metadata = {

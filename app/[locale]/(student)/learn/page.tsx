@@ -1,4 +1,4 @@
-import { BookA, BookOpen, Bookmark, Target, Sparkles, PenLine, Layers, PencilLine, Library, Flame, ClipboardList } from "lucide-react";
+import { BookA, BookOpen, Bookmark, Target, Sparkles, PenLine, Layers, PencilLine, ClipboardList, Search, CalendarDays, Mic } from "lucide-react";
 import { HubGrid, type HubLink } from "@/components/student-ui";
 import { loadLearnData } from "@/lib/student-dashboard";
 import { getCurrentUser } from "@/lib/auth";
@@ -11,24 +11,29 @@ import HskEntryCard from "./_components/HskEntryCard";
 import LearnEmptyState from "./_components/LearnEmptyState";
 import MiniGrid from "./_components/MiniGrid";
 import DueAssignmentsCard from "./_components/DueAssignmentsCard";
+import StudyShowcase from "./_components/StudyShowcase";
 import DailyWritingCard from "@/components/hsk-practice/DailyWritingCard";
 
 // 학습(홈) — 오늘 할 일 허브. 스펙 §3/§5.
 // 인사 → GoalRing 카드 → HeroCard → 미니 2-up(과제·동료리뷰) → 카드뉴스 가로 스크롤.
 // 셸(헤더/하단탭/max-420 중앙정렬)은 (student)/layout.tsx 가 담당.
 // 데이터는 lib/student-dashboard.ts(loadLearnData)에서 실연동.
+// 바로가기 — 성격별 두 묶음. 사자성어·신조어·문법 노트는 위 '핵심 학습' 카드로 따로 내세운다.
 const studyLinks = (tx: Tx): HubLink[] => [
   { href: "/hsk-study", icon: Layers, title: tx("단어 카드", "Word cards", "单词卡"), desc: tx("HSK 5·6급 간격 반복", "HSK 5–6 spaced repetition", "HSK 5·6级间隔重复"), tone: "blue" },
   { href: "/hsk-practice", icon: PencilLine, title: tx("HSK 문제", "HSK quiz", "HSK 练习题"), desc: tx("유형별·모의고사", "By type · mock exam", "分题型·模拟考试"), tone: "blue" },
   { href: "/assignments", icon: ClipboardList, title: tx("과제", "Assignments", "作业"), desc: tx("교수님이 낸 과제·HSK 문제", "From your professor · HSK sets", "老师布置的作业·HSK 题"), tone: "gold" },
-  { href: "/idioms", icon: Library, title: tx("사자성어", "Idioms", "成语"), desc: tx("2030 실전 100선", "100 everyday idioms", "实用成语 100 条"), tone: "jade" },
-  { href: "/trends", icon: Flame, title: tx("신조어", "Buzzwords", "新词"), desc: tx("요즘 중국어 표현", "Trending Chinese", "当下流行中文"), tone: "gold" },
-  { href: "/vocabulary", icon: BookA, title: tx("단어장", "Wordbook", "生词本"), desc: tx("저장한 단어 복습", "Review saved words", "复习保存的单词"), tone: "blue" },
-  { href: "/bookmarks", icon: Bookmark, title: tx("북마크", "Bookmarks", "收藏"), desc: tx("다시 볼 문장", "Sentences to revisit", "要再看的句子"), tone: "blue" },
-  { href: "/goals", icon: Target, title: tx("목표", "Goals", "目标"), desc: tx("학습 목표 관리", "Manage study goals", "管理学习目标"), tone: "jade" },
   { href: "/graded-reading", icon: BookOpen, title: tx("맞춤 리딩", "Graded reading", "定制阅读"), desc: tx("내 약점 문법 지문", "Texts on your weak grammar", "针对弱点语法的短文"), tone: "jade" },
-  { href: "/weekly-suggestions", icon: Sparkles, title: tx("주간 추천", "Weekly picks", "每周推荐"), desc: tx("이번 주 맞춤 학습", "This week's plan", "本周定制学习"), tone: "gold" },
   { href: "/handwriting", icon: PenLine, title: tx("한자 쓰기", "Handwriting", "汉字书写"), desc: tx("획순 따라쓰기 연습", "Stroke-order practice", "笔顺跟写练习"), tone: "jade" },
+  { href: "/pronunciation", icon: Mic, title: tx("발음 연습", "Pronunciation", "发音练习"), desc: tx("따라 읽고 성조 피드백", "Read aloud · tone feedback", "跟读·声调反馈"), tone: "terra" },
+];
+const recordLinks = (tx: Tx): HubLink[] => [
+  { href: "/vocabulary", icon: BookA, title: tx("단어장", "Wordbook", "生词本"), desc: tx("저장한 단어 복습", "Review saved words", "复习保存的单词"), tone: "blue" },
+  { href: "/hsk-dictionary", icon: Search, title: tx("단어 사전", "Dictionary", "单词词典"), desc: tx("HSK 5·6급 검색", "Search HSK 5–6", "HSK 5·6级检索"), tone: "blue" },
+  { href: "/bookmarks", icon: Bookmark, title: tx("북마크", "Bookmarks", "收藏"), desc: tx("다시 볼 문장", "Sentences to revisit", "要再看的句子"), tone: "blue" },
+  { href: "/hsk-progress", icon: CalendarDays, title: tx("학습 기록", "Study history", "学习记录"), desc: tx("월별 그래프·급수별", "Monthly charts · by level", "月度图表·分级别"), tone: "jade" },
+  { href: "/goals", icon: Target, title: tx("목표", "Goals", "目标"), desc: tx("학습 목표 관리", "Manage study goals", "管理学习目标"), tone: "jade" },
+  { href: "/weekly-suggestions", icon: Sparkles, title: tx("주간 추천", "Weekly picks", "每周推荐"), desc: tx("이번 주 맞춤 학습", "This week's plan", "本周定制学习"), tone: "gold" },
 ];
 
 export default async function LearnHomePage() {
@@ -39,6 +44,7 @@ export default async function LearnHomePage() {
   const data = await loadLearnData();
   const tx = txFor(await getLocale());
   const STUDY_LINKS = studyLinks(tx);
+  const RECORD_LINKS = recordLinks(tx);
   const studentName = data?.studentName ?? tx("학생", "student", "同学");
   const active = data?.hasActiveClass ?? false;
 
@@ -54,6 +60,9 @@ export default async function LearnHomePage() {
       </header>
 
       {user && <DueAssignmentsCard userId={user.id} />}
+
+      {/* 핵심 학습 — 사자성어 · 신조어 · 문법 노트를 맨 앞에 */}
+      <StudyShowcase />
 
       {active && data ? (
         // 데스크톱: 참조 레퍼런스의 2컬럼(좌 실전HSK+今日热词 / 우 목표·학습·과제·바로가기).
@@ -75,7 +84,8 @@ export default async function LearnHomePage() {
 
             <MiniGrid tasks={data.tasks} chapterId={data.today.chapterId} />
 
-            <HubGrid title={tx("바로가기", "Shortcuts", "快捷入口")} links={STUDY_LINKS} />
+            <HubGrid title={tx("더 공부하기", "More practice", "更多练习")} links={STUDY_LINKS} />
+            <HubGrid title={tx("내 기록·자료", "My records", "我的记录")} links={RECORD_LINKS} />
 
             {data.cardNews.length > 0 && <CardNewsRail items={data.cardNews} />}
           </div>
@@ -83,7 +93,8 @@ export default async function LearnHomePage() {
       ) : (
         <>
           <LearnEmptyState />
-          <HubGrid title={tx("바로가기", "Shortcuts", "快捷入口")} links={STUDY_LINKS} />
+          <HubGrid title={tx("더 공부하기", "More practice", "更多练习")} links={STUDY_LINKS} />
+          <HubGrid title={tx("내 기록·자료", "My records", "我的记录")} links={RECORD_LINKS} />
         </>
       )}
     </div>

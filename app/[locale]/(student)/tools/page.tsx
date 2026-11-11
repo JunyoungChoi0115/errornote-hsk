@@ -1,4 +1,4 @@
-import { ScanText, Sparkles, Mic, Link2, Languages, FolderOpen, Download, Radio, BookOpenText, Flame, Library, Search, CalendarDays, Users, NotebookPen } from "lucide-react";
+import { ScanText, Sparkles, Mic, Link2, Languages, FolderOpen, Download, Radio, Search, NotebookPen } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { createServerClient } from "@/lib/supabase";
 import { HubGrid, type HubLink } from "@/components/student-ui";
@@ -6,17 +6,9 @@ import ToolCard, { type Tool } from "./_components/ToolCard";
 import { getLocale } from "next-intl/server";
 import { txFor, type Tx } from "@/lib/ui-i18n";
 
-// HSK 대비 사이트(hskpractice100)에서 옮긴 학습 코너
-const hskLinks = (tx: Tx): HubLink[] => [
-  { href: "/idioms", icon: Library, title: tx("사자성어", "Idioms", "成语"), desc: tx("2030 실전 100선", "100 everyday idioms", "实用成语 100 条"), tone: "terra" },
-  { href: "/trends", icon: Flame, title: tx("신조어", "Buzzwords", "新词"), desc: tx("요즘 중국어 표현", "Trending Chinese", "当下流行中文"), tone: "gold" },
-  { href: "/grammar", icon: BookOpenText, title: tx("문법 노트", "Grammar notes", "语法笔记"), desc: tx("문장성분 8편", "8 lessons on sentence parts", "句子成分 8 篇"), tone: "jade" },
-  { href: "/hsk-dictionary", icon: Search, title: tx("단어 사전", "Dictionary", "单词词典"), desc: tx("HSK 5·6급 검색", "Search HSK 5–6", "HSK 5·6级检索"), tone: "blue" },
-  { href: "/hsk-progress", icon: CalendarDays, title: tx("학습 기록", "Study history", "学习记录"), desc: tx("월별 그래프·급수별", "Monthly charts · by level", "月度图表·分级别"), tone: "jade" },
-  { href: "/friends", icon: Users, title: tx("친구 비교", "Friends", "好友对比"), desc: tx("이번 주 학습 순위", "This week's ranking", "本周学习排名"), tone: "gold" },
-];
-
+// 사자성어·신조어·문법 노트는 홈 '핵심 학습'으로, 학습 기록·친구 비교는 '성장'으로 옮겼다.
 const moreTools = (tx: Tx): HubLink[] => [
+  { href: "/hsk-dictionary", icon: Search, title: tx("단어 사전", "Dictionary", "单词词典"), desc: tx("HSK 5·6급 검색", "Search HSK 5–6", "HSK 5·6级检索"), tone: "blue" },
   { href: "/quiz-mistakes", icon: NotebookPen, title: tx("오답 노트", "Mistake notebook", "错题本"), desc: tx("틀린 퀴즈 다시 보기", "Review missed quizzes", "重看答错的测验"), tone: "terra" },
   { href: "/translate", icon: Languages, title: tx("번역 비교", "Translation compare", "翻译对比"), desc: tx("여러 번역 엔진 대조", "Compare translation engines", "对照多个翻译引擎"), tone: "blue" },
   { href: "/portfolio", icon: FolderOpen, title: tx("포트폴리오", "Portfolio", "作品集"), desc: tx("내 글 모아보기", "All my writing", "我的作文合集"), tone: "blue" },
@@ -62,7 +54,6 @@ async function loadToolUsage(): Promise<{
 export default async function ToolsPage() {
   const usage = await loadToolUsage();
   const tx = txFor(await getLocale());
-  const HSK_LINKS = hskLinks(tx);
   const MORE_TOOLS = moreTools(tx);
 
   const tools: Tool[] = [
@@ -109,8 +100,6 @@ export default async function ToolsPage() {
       {tools.map((tool) => (
         <ToolCard key={tool.href} tool={tool} />
       ))}
-
-      <HubGrid title={tx("HSK 학습", "HSK study", "HSK 学习")} links={HSK_LINKS} />
 
       <HubGrid title={tx("더 많은 도구", "More tools", "更多工具")} links={MORE_TOOLS} />
     </section>

@@ -45,6 +45,17 @@ export default async function StudentSettingsPage() {
         </div>
       </Card>
 
+      {/* 계정 보안 — 비밀번호가 유출됐을 때 바로 바꾸고 다른 기기 로그인을 끊을 수 있게 */}
+      <Card className="p-4 text-left">
+        <h2 className="text-base font-extrabold text-ink">계정 보안</h2>
+        <p className="mt-1 text-sm leading-relaxed text-bodytx">
+          비밀번호가 유출된 것 같다면 바로 바꿔 주세요. 바꾸면서 다른 기기의 로그인도 모두 끊을 수 있어요.
+        </p>
+        <a href="/change-password" className="hsk-btn ghost mt-3 block w-full text-center">
+          🔒 비밀번호 변경
+        </a>
+      </Card>
+
       <FeedbackForm />
 
       {admin && (

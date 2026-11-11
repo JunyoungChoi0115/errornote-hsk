@@ -62,6 +62,9 @@ export default async function ProfessorLayout({ children }: { children: React.Re
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
+          <a href="/change-password" className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-ivory hover:text-ink">
+            비밀번호 변경
+          </a>
           <LogoutButton compact />
         </div>
       </header>
