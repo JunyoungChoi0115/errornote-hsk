@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Flame, Loader2, Search, Volume2, X } from "lucide-react";
 import { useRouter } from "@/i18n/routing";
 import { pinyinToneParts, toneTextClass } from "@/lib/pinyin-tone";
@@ -28,13 +28,45 @@ function Pinyin({ text, className = "" }: { text: string; className?: string }) 
   );
 }
 
-/** 오늘 날짜로 정해지는 시작 카드(매일 다른 단어부터) */
-function dayIndex(n: number) {
-  if (!n) return 0;
-  const d = new Date();
-  const key = d.getFullYear() * 1000 + Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 86_400_000);
-  return (key * 2654435761) % n;
+// 설정의 '今日热词 관심분야'(게임·연예·사회·경제·일상·밈) → 신조어 분야·키워드
+const INTEREST_MATCH: Record<string, (t: TrendItem) => boolean> = {
+  game: (t) => /게임|游戏|电竞|玩家|手游|원신|오락/.test(`${t.k} ${t.note ?? ""}`),
+  entertainment: (t) => ["drama", "sns"].includes(catOf(t)) || /연예|아이돌|드라마|예능|가수|배우|팬덤|콘서트|추성/.test(`${t.k} ${t.note ?? ""}`),
+  society: (t) => ["year", "mind"].includes(catOf(t)),
+  economy: (t) => ["work", "life"].includes(catOf(t)) || /소비|돈|월급|경제|취업|직장/.test(`${t.k} ${t.note ?? ""}`),
+  daily: (t) => ["life", "rel", "mind"].includes(catOf(t)),
+  meme: (t) => ["net", "abbr", "sns"].includes(catOf(t)),
+};
+const INTEREST_LABEL: Record<string, string> = { game: "게임", entertainment: "연예", society: "사회", economy: "경제", daily: "일상", meme: "밈" };
+
+// 매번 다른 단어부터 — 들어올 때마다 섞고, 최근에 본 단어는 뒤로 보낸다(이 기기 기록)
+const SEEN_KEY = "en-trend-seen-v1";
+function loadSeen(): string[] {
+  try {
+    return JSON.parse(window.localStorage.getItem(SEEN_KEY) ?? "[]") as string[];
+  } catch {
+    return [];
+  }
 }
+function markSeen(h: string) {
+  try {
+    const next = [h, ...loadSeen().filter((x) => x !== h)].slice(0, 120);
+    window.localStorage.setItem(SEEN_KEY, JSON.stringify(next));
+  } catch {
+    /* 저장 불가 — 무시 */
+  }
+}
+function shuffled<T>(a: T[], seed: number): T[] {
+  const r = [...a];
+  let x = seed || 1;
+  for (let i = r.length - 1; i > 0; i--) {
+    x = (x * 1103515245 + 12345) & 0x7fffffff;
+    const j = x % (i + 1);
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
 
 const iconBtn =
   "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-bodytx transition-colors hover:bg-terra-soft hover:text-terra-dark disabled:opacity-40";
@@ -43,6 +75,9 @@ export default function TrendWordCard() {
   const router = useRouter();
   const { data, error } = useHskData("trend");
   const [cat, setCat] = useState("all");
+  const [interests, setInterests] = useState<string[]>([]);
+  const [seed, setSeed] = useState(0);
+  const [seen, setSeen] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [idx, setIdx] = useState<number | null>(null);
@@ -51,18 +86,43 @@ export default function TrendWordCard() {
   const cache = useRef<Map<string, Blob>>(new Map());
   const touchX = useRef<number | null>(null);
 
+  // 관심분야 불러오기 + 이번 방문의 섞는 순서
+  useEffect(() => {
+    setSeed(Math.floor(Math.random() * 1e9));
+    setSeen(loadSeen());
+    fetch("/api/hotwords/interests")
+      .then((r) => (r.ok ? r.json() : { categories: [] }))
+      .then((d: { categories?: string[] }) => {
+        const c = (d.categories ?? []).filter((x) => INTEREST_MATCH[x]);
+        setInterests(c);
+        if (c.length) setCat("mine");
+      })
+      .catch(() => {});
+  }, []);
+
   const list = useMemo(() => {
     const all = data?.trend ?? [];
     const q = query.trim().toLowerCase();
-    return all.filter(
+    let hits = all.filter(
       (t) =>
-        (cat === "all" || catOf(t) === cat) &&
+        (cat === "all" || (cat === "mine" ? interests.some((k) => INTEREST_MATCH[k]?.(t)) : catOf(t) === cat)) &&
         (!q || t.h.toLowerCase().includes(q) || t.p.toLowerCase().replace(/\s/g, "").includes(q.replace(/\s/g, "")) || t.k.includes(q)),
     );
-  }, [data, cat, query]);
+    if (!hits.length && cat === "mine") hits = all; // 관심분야에 맞는 단어가 없으면 전체에서
+    if (q || !seed) return hits;
+    // 섞되, 최근에 본 단어는 뒤로
+    const mixed = shuffled(hits, seed);
+    const recent = new Set(seen);
+    return [...mixed.filter((t) => !recent.has(t.h)), ...mixed.filter((t) => recent.has(t.h))];
+    // seen 은 처음 한 번만 반영(넘기는 중에 순서가 바뀌지 않게)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, cat, query, interests, seed]);
 
-  const i = Math.min(idx ?? dayIndex(list.length), Math.max(0, list.length - 1));
+  const i = Math.min(idx ?? 0, Math.max(0, list.length - 1));
   const word: TrendItem | undefined = list[i];
+  useEffect(() => {
+    if (word) markSeen(word.h);
+  }, [word]);
 
   async function say(text: string) {
     if (speakingText) return;
@@ -151,13 +211,29 @@ export default function TrendWordCard() {
 
         {/* 분야 */}
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]" role="group" aria-label="분야">
+          {interests.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setCat("mine");
+                setIdx(0);
+              }}
+              aria-pressed={cat === "mine"}
+              title={`관심분야: ${interests.map((k) => INTEREST_LABEL[k]).join("·")}`}
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
+                cat === "mine" ? "bg-terra text-white" : "border border-terra/25 bg-surface text-terra-dark hover:bg-terra-soft"
+              }`}
+            >
+              ★ 내 관심 ({interests.map((k) => INTEREST_LABEL[k]).join("·")})
+            </button>
+          )}
           {TCATS.map(([k, label]) => (
             <button
               key={k}
               type="button"
               onClick={() => {
                 setCat(k);
-                setIdx(k === "all" ? null : 0);
+                setIdx(0);
               }}
               aria-pressed={cat === k}
               className={`shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
