@@ -32,7 +32,7 @@ export async function GET() {
   }
   const admin = createAdminClient()
   const [{ data: items }, have, { data: looks }, { data: stats }] = await Promise.all([
-    admin.from('reward_items').select('code, slot, name_ko, name_zh, rarity, icon, sort_order').eq('category', 'costume').order('sort_order'),
+    admin.from('reward_items').select('code, slot, name_ko, name_zh, rarity, icon, sort_order').eq('category', 'costume').eq('in_pool', true).order('sort_order'),
     owned(auth.userId),
     createServerClient().from('avatar_looks').select('hat, outfit, acc, bg, gender').eq('student_id', auth.userId).maybeSingle(),
     createServerClient().from('gamification_stats').select('activity_coins').eq('student_id', auth.userId).maybeSingle(),

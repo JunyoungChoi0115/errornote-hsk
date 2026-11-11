@@ -9,7 +9,6 @@ export type AvatarLooks = Partial<Record<AvatarSlot, string | null>> & { gender?
 
 /** 아이템 한 줄 설명(지역·민족 의상 소개) */
 export const COSTUME_NOTE: Record<string, string> = {
-  cos_outfit_hanfu: "명나라 양식의 한족 전통 복식. 깃을 오른쪽으로 여미는 교령우임(交领右衽)이 특징.",
   cos_outfit_tangzhuang: "중국식 매듭 단추(盘扣)와 차이나 칼라가 있는 상의. 설날에 많이 입어요.",
   cos_outfit_zhongshan: "쑨원(孙中山)의 이름을 딴 근대 정장. 주머니 네 개와 단추 다섯 개.",
   cos_outfit_qipao: "1920~30년대 상하이에서 유행한 몸에 맞는 치파오(海派旗袍).",
@@ -18,7 +17,6 @@ export const COSTUME_NOTE: Record<string, string> = {
   cos_outfit_mongol: "몽골족의 긴 겉옷 델(蒙古袍). 말 타기 좋게 옆이 트이고 띠를 맵니다.",
   cos_outfit_dai: "윈난 시솽반나 다이족 여성의 짧은 상의와 긴 통치마.",
   cos_outfit_atlas: "신장 위구르족의 무지개빛 홀치기염색 비단 아틀라스(艾德莱斯).",
-  cos_outfit_korean: "옌볜 조선족의 치마저고리. 고름과 높은 허리선의 긴 치마.",
   cos_outfit_miao: "구이저우 묘족의 명절 옷. 은 목걸이와 화려한 자수가 특징.",
   cos_outfit_opera: "경극 배우의 무대 의상. 길게 늘어진 흰 소매 수수(水袖)로 감정을 표현해요.",
   cos_hat_bun: "머리를 틀어 올리고 비녀(发簪)를 꽂은 고전 머리.",
@@ -58,14 +56,6 @@ const OUTFITS: Record<string, () => ReactNode> = {
   base: () => (
     <Torso fill="#8fb3c9">
       <path d="M52 92 Q60 99 68 92" fill="none" stroke="#6f93a8" strokeWidth="2" />
-    </Torso>
-  ),
-  cos_outfit_hanfu: () => (
-    <Torso fill="#f2e8d6">
-      <path d="M50 91 L66 116" stroke="#9c2f2f" strokeWidth="4" />
-      <path d="M70 91 L58 106" stroke="#9c2f2f" strokeWidth="4" />
-      <rect x="37" y="116" width="46" height="6" fill="#9c2f2f" />
-      <path d="M33 141 L37 100 L26 136 Z M87 141 L83 100 L94 136 Z" fill="#e6d8bf" />
     </Torso>
   ),
   cos_outfit_tangzhuang: () => (
@@ -153,14 +143,6 @@ const OUTFITS: Record<string, () => ReactNode> = {
         />
       ))}
     </Torso>
-  ),
-  cos_outfit_korean: () => (
-    <g>
-      <path d={TORSO} fill="#f39bb4" />
-      <path d="M37 100 Q60 86 83 100 L84 112 Q60 118 36 112 Z" fill="#fbf7f0" />
-      <path d="M52 92 L60 104 L68 92" fill="none" stroke="#8a5aa8" strokeWidth="2.5" />
-      <path d="M60 104 Q66 112 64 124 M60 104 Q70 108 72 120" stroke="#c2185b" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-    </g>
   ),
   cos_outfit_miao: () => (
     <Torso fill="#23264a">

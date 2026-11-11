@@ -10,6 +10,7 @@ import ProfileMenu from "@/components/student-ui/ProfileMenu";
 import SelectionWordbook from "@/components/hsk-practice/SelectionWordbook";
 import Companion from "@/components/gamification/Companion";
 import HeaderAvatar from "@/components/avatar/HeaderAvatar";
+import CompanionGlyph from "@/components/gamification/CompanionGlyph";
 import { companionStage, companionEmoji } from "@/lib/companion";
 import { BottomNav, StatChip } from "@/components/student-ui";
 
@@ -84,6 +85,7 @@ export default async function StudentLayout({
             <HeaderAvatar />
             <Companion
               emoji={companionEmoji(stage)}
+              icon={<CompanionGlyph stage={stage} />}
               title={t(`stage${stage}`)}
               subtitle={companionSubtitle}
               ariaLabel={t("ariaLabel")}
