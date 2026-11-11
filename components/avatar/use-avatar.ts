@@ -84,3 +84,4 @@ async function patch(body: Record<string, string | null>, local: AvatarLooks): P
 export const setGender = (gender: AvatarGender) => patch({ gender }, { gender });
 export const setHair = (hair: string | null) => patch({ hair }, { hair });
 export const setHairColor = (hairColor: string | null) => patch({ hairColor }, { hairColor });
+export const setTop = (top: string | null) => patch({ top }, { top });

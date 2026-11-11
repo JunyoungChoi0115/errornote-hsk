@@ -23,9 +23,10 @@ async function owned(userId: string): Promise<Set<string>> {
   return set
 }
 
-const HAIRS = ['m_layer', 'm_side', 'm_curly', 'm_buzz', 'f_wave', 'f_straight', 'f_bob', 'f_pony']
+const HAIRS = Array.from({ length: 18 }, (_, i) => `h${String(i + 1).padStart(2, '0')}`)
+const TOPS = Array.from({ length: 16 }, (_, i) => `t${String(i).padStart(2, '0')}`)
 const HAIR_COLORS = ['brown', 'black', 'chestnut', 'ash']
-type LookRow = { hat: string | null; outfit: string | null; acc: string | null; bg: string | null; gender: 'female' | 'male'; hair: string | null; hair_color: string | null }
+type LookRow = { hat: string | null; outfit: string | null; acc: string | null; bg: string | null; gender: 'female' | 'male'; hair: string | null; hair_color: string | null; top: string | null }
 
 /** DB 행 → 화면용(hairColor) */
 const toLooks = (r: Partial<LookRow> | null) => ({
@@ -34,8 +35,10 @@ const toLooks = (r: Partial<LookRow> | null) => ({
   acc: r?.acc ?? null,
   bg: r?.bg ?? null,
   gender: r?.gender ?? 'female',
-  hair: r?.hair ?? null,
+  // 예전 SVG 머리(m_*/f_*)는 새 그림 자료에 없어 기본 머리로
+  hair: r?.hair && HAIRS.includes(r.hair) ? r.hair : null,
   hairColor: r?.hair_color ?? null,
+  top: r?.top ?? null,
 })
 
 export async function GET() {
@@ -49,7 +52,7 @@ export async function GET() {
   const [{ data: items }, have, { data: looks }, { data: stats }] = await Promise.all([
     admin.from('reward_items').select('code, slot, name_ko, name_zh, rarity, icon, sort_order').eq('category', 'costume').eq('in_pool', true).order('sort_order'),
     owned(auth.userId),
-    createServerClient().from('avatar_looks').select('hat, outfit, acc, bg, gender, hair, hair_color').eq('student_id', auth.userId).maybeSingle(),
+    createServerClient().from('avatar_looks').select('hat, outfit, acc, bg, gender, hair, hair_color, top').eq('student_id', auth.userId).maybeSingle(),
     createServerClient().from('gamification_stats').select('activity_coins').eq('student_id', auth.userId).maybeSingle(),
   ])
   return NextResponse.json({
@@ -59,7 +62,7 @@ export async function GET() {
   })
 }
 
-/** 바꾸기 — { gender } | { hair } | { hairColor } | { slot, code|null } (의상은 가진 것만) */
+/** 바꾸기 — { gender } | { hair } | { hairColor } | { top } | { slot, code|null } (의상은 가진 것만) */
 export async function PUT(req: Request) {
   let auth
   try {
@@ -67,9 +70,9 @@ export async function PUT(req: Request) {
   } catch (err) {
     return authFail(err)
   }
-  const body = (await req.json().catch(() => ({}))) as { slot?: string; code?: string | null; gender?: string; hair?: string | null; hairColor?: string | null }
+  const body = (await req.json().catch(() => ({}))) as { slot?: string; code?: string | null; gender?: string; hair?: string | null; hairColor?: string | null; top?: string | null }
   const admin = createAdminClient()
-  const { data: cur } = await admin.from('avatar_looks').select('hat, outfit, acc, bg, gender, hair, hair_color').eq('student_id', auth.userId).maybeSingle()
+  const { data: cur } = await admin.from('avatar_looks').select('hat, outfit, acc, bg, gender, hair, hair_color, top').eq('student_id', auth.userId).maybeSingle()
   const next: LookRow = {
     hat: cur?.hat ?? null,
     outfit: cur?.outfit ?? null,
@@ -78,6 +81,7 @@ export async function PUT(req: Request) {
     gender: (cur?.gender ?? 'female') as 'female' | 'male',
     hair: cur?.hair ?? null,
     hair_color: cur?.hair_color ?? null,
+    top: cur?.top ?? null,
   }
 
   if (body.gender !== undefined) {
@@ -89,6 +93,9 @@ export async function PUT(req: Request) {
   } else if (body.hairColor !== undefined) {
     if (body.hairColor !== null && !HAIR_COLORS.includes(body.hairColor)) return NextResponse.json({ error: '알 수 없는 머리 색' }, { status: 400 })
     next.hair_color = body.hairColor
+  } else if (body.top !== undefined) {
+    if (body.top !== null && !TOPS.includes(body.top)) return NextResponse.json({ error: '알 수 없는 옷' }, { status: 400 })
+    next.top = body.top
   } else {
     const slot = body.slot as Slot
     if (!SLOTS.includes(slot)) return NextResponse.json({ error: '알 수 없는 자리' }, { status: 400 })

@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Lock, Sparkles } from "lucide-react";
-import ChineseAvatar, { COSTUME_NOTE, HAIR_COLORS, HAIRSTYLES, type AvatarLooks, type AvatarSlot } from "./ChineseAvatar";
-import { publishAvatar, setGender, setHair, setHairColor, useAvatar, wear, type CostumeItem } from "./use-avatar";
+import ChineseAvatar, { COSTUME_NOTE, HAIR_COLORS, HAIRSTYLES, TOPS, type AvatarLooks, type AvatarSlot } from "./ChineseAvatar";
+import { publishAvatar, setGender, setHair, setHairColor, setTop, useAvatar, wear, type CostumeItem } from "./use-avatar";
 
 // 아바타 꾸미기 뽑기 — 보석(도장)으로 중국 각 지역·민족의 의상·머리·소품·배경을 뽑아 입힌다.
 const SLOT_TABS: { slot: AvatarSlot; label: string }[] = [
@@ -62,6 +62,8 @@ export default function AvatarStudio({ cost }: { cost: number }) {
   if (!state) return <p className="rounded-xl2 bg-surface p-6 text-center text-sm text-muted">아바타를 불러오는 중…</p>;
 
   const list = items.filter((i) => i.slot === tab);
+  const gender = looks.gender === "male" ? "male" : "female";
+  const curHair = looks.hair && HAIRSTYLES.some((h) => h.id === looks.hair && h.gender === gender) ? looks.hair : gender === "male" ? "h04" : "h12";
 
   return (
     <div className="space-y-4">
@@ -130,10 +132,9 @@ export default function AvatarStudio({ cost }: { cost: number }) {
           <p className="text-[14px] font-bold text-ink">머리 모양 · 색</p>
           <p className="text-[11.5px] text-muted">뽑기 없이 언제든 바꿀 수 있어요</p>
         </div>
-        <ul className="mt-2 grid grid-cols-4 gap-1.5 sm:grid-cols-8">
-          {HAIRSTYLES.map((h) => {
-            const cur = looks.hair ?? ((looks.gender ?? "female") === "female" ? "f_wave" : "m_layer");
-            const on = cur === h.id;
+        <ul className="mt-2 grid grid-cols-4 gap-1.5 sm:grid-cols-6">
+          {HAIRSTYLES.filter((h) => h.gender === gender).map((h) => {
+            const on = curHair === h.id;
             return (
               <li key={h.id}>
                 <button
@@ -142,7 +143,7 @@ export default function AvatarStudio({ cost }: { cost: number }) {
                   onClick={() => void setHair(h.id).then((ok) => !ok && setErr("저장하지 못했어요. 다시 해 주세요."))}
                   className={`flex w-full flex-col items-center rounded-lg border p-1 transition-transform active:scale-95 ${on ? "border-seal bg-surface-2" : "border-hairline bg-surface hover:border-seal"}`}
                 >
-                  <ChineseAvatar looks={{ gender: h.gender, hair: h.id, hairColor: looks.hairColor }} size={48} animated={false} title={h.label} />
+                  <ChineseAvatar looks={{ gender, hair: h.id, hairColor: looks.hairColor, top: looks.top }} size={52} animated={false} title={h.label} />
                   <span className="mt-0.5 text-[10.5px] leading-tight text-bodytx">{h.label}</span>
                 </button>
               </li>
@@ -168,6 +169,31 @@ export default function AvatarStudio({ cost }: { cost: number }) {
           })}
           <span className="text-[12px] text-bodytx">{(HAIR_COLORS.find((c) => c.id === (looks.hairColor ?? "brown")) ?? HAIR_COLORS[0]).label}</span>
         </div>
+      </section>
+
+      <section className="hsk-card p-4" aria-label="기본 옷">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-[14px] font-bold text-ink">기본 옷</p>
+          <p className="text-[11.5px] text-muted">{looks.outfit ? "뽑기 의상을 입는 중이에요 — 의상을 벗으면 보여요" : "뽑기 없이 언제든 바꿀 수 있어요"}</p>
+        </div>
+        <ul className="mt-2 grid grid-cols-4 gap-1.5 sm:grid-cols-6">
+          {TOPS.filter((t) => t.gender === "u" || t.gender === (gender === "male" ? "m" : "f")).map((t) => {
+            const on = (TOPS.some((x) => x.id === looks.top && x.gender === (gender === "male" ? "m" : "f")) ? looks.top : "t00") === t.id;
+            return (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => void setTop(t.id === "t00" ? null : t.id).then((ok) => !ok && setErr("저장하지 못했어요. 다시 해 주세요."))}
+                  className={`flex w-full flex-col items-center rounded-lg border p-1 transition-transform active:scale-95 ${on ? "border-seal bg-surface-2" : "border-hairline bg-surface hover:border-seal"}`}
+                >
+                  <ChineseAvatar looks={{ gender, hair: looks.hair, hairColor: looks.hairColor, top: t.id }} size={52} animated={false} title={t.label} />
+                  <span className="mt-0.5 text-[10.5px] leading-tight text-bodytx">{t.label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <div className="flex gap-1.5" role="tablist" aria-label="꾸미기 자리">
@@ -202,7 +228,7 @@ export default function AvatarStudio({ cost }: { cost: number }) {
                 }`}
               >
                 <span className={it.owned ? "" : "opacity-35 grayscale"}>
-                  <ChineseAvatar looks={{ gender: looks.gender, hair: looks.hair, hairColor: looks.hairColor, [tab]: it.code }} size={64} animated={false} title={it.name_ko} />
+                  <ChineseAvatar looks={{ gender: looks.gender, hair: looks.hair, hairColor: looks.hairColor, top: looks.top, [tab]: it.code }} size={64} animated={false} title={it.name_ko} />
                 </span>
                 <span className="text-[12.5px] font-semibold text-ink">
                   {!it.owned && <Lock size={11} className="mr-0.5 inline" aria-hidden />}
