@@ -171,7 +171,7 @@ function TrendSlide({ t, i, n, hook, tx }: { t: TrendItem; i: number; n: number;
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-xl3 border border-hairline bg-surface">
       <Link href="/trends" className="relative block focus:outline-none focus-visible:ring-2 focus-visible:ring-seal/60">
-        <TrendArt h={t.h} c1={th.c1} c2={th.c2} className="block aspect-[5/3] w-full" />
+        <TrendArt h={t.h} c1={th.c1} c2={th.c2} e={th.e} className="block aspect-[5/3] w-full" />
         <span className="absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow-sm" style={{ background: th.c1 }}>
           {th.e} {TCAT_LABEL[cat] ?? tx("신조어", "Buzzword", "新词")}
         </span>

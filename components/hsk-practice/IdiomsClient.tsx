@@ -5,6 +5,7 @@ import { useHskData } from "@/lib/hsk-practice/data";
 import { IDIOM_CATS, IDIOM_LABEL, IDIOM_THEME } from "@/lib/hsk-practice/constants";
 import { highlightTerm } from "@/lib/hsk-practice/quiz";
 import { LoadState, PageHead, Rich, SpeakButton } from "./ui";
+import IdiomArt from "@/components/learn/art/IdiomArt";
 
 // 사자성어 — 2030 실전 100선. 주제를 고르면 가로로 넘기는 카드뉴스.
 
@@ -80,6 +81,7 @@ export default function IdiomsClient() {
           const th = IDIOM_THEME[t.cat];
           return (
             <article key={t.h} data-i={i} className="hsk-card overflow-hidden">
+              <IdiomArt h={t.h} className="block aspect-[5/3] w-full" />
               <div className="p-5 text-white" style={{ background: `linear-gradient(150deg, ${th.c1}, ${th.c2})` }}>
                 <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-semibold">{IDIOM_LABEL[t.cat]}</span>
                 <div lang="zh" className="mt-3 font-cn text-[40px] font-bold leading-tight">

@@ -10,13 +10,13 @@ import {
   TTHEME,
   XHS_HOOKS,
   catOf,
-  exPic,
   xhsContext,
   xhsHashtags,
 } from "@/lib/hsk-practice/constants";
 import { highlightTerm, shuffle } from "@/lib/hsk-practice/quiz";
 import type { TrendItem } from "@/lib/hsk-practice/types";
 import { LoadState, PageHead, Rich, SpeakButton } from "./ui";
+import TrendArt from "@/components/learn/art/TrendArt";
 
 // 신조어 — 요즘 중국어 인터넷 유행어·구어. 주제를 고르면 샤오홍슈 스타일 카드뉴스를 세로로 넘긴다.
 
@@ -140,13 +140,11 @@ export default function TrendsClient() {
           const label = TCAT_LABEL[c] || "밈·유행어";
           return (
             <article key={t.h} data-h={t.h} className="hsk-card overflow-hidden">
+              <TrendArt h={t.h} c1={bt?.c1 || th.c1} c2={bt?.c2 || th.c2} e={th.e} className="block aspect-[5/3] w-full" />
               <div
-                className="relative flex min-h-[170px] flex-col justify-end p-5 text-white"
+                className="relative flex min-h-[120px] flex-col justify-end p-5 pt-9 text-white"
                 style={{ background: `linear-gradient(150deg, ${bt?.c1 || th.c1}, ${bt?.c2 || th.c2})` }}
               >
-                <span className="absolute right-4 top-3 text-[44px] opacity-90" aria-hidden>
-                  {exPic(t).join("")}
-                </span>
                 <span className="w-fit rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-semibold">{label}</span>
                 <span lang="zh" className={`mt-2 font-cn-sans font-bold leading-tight ${t.h.length > 6 ? "text-[26px]" : "text-[36px]"}`}>
                   {t.h}
