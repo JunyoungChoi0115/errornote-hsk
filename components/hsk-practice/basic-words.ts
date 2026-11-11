@@ -4,7 +4,7 @@ import type { DictItem } from "@/lib/hsk-practice/types";
 let basicPromise: Promise<DictItem[]> | null = null;
 export function loadBasicWords(): Promise<DictItem[]> {
   if (!basicPromise) {
-    basicPromise = fetch("/hsk-practice-data/basic.json?v=2026-11-10")
+    basicPromise = fetch("/hsk-practice-data/basic.json?v=2026-11-11")
       .then((r) => (r.ok ? (r.json() as Promise<DictItem[]>) : []))
       .catch(() => []);
   }

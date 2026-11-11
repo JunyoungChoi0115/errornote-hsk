@@ -105,6 +105,41 @@ function search(index: Entry[], raw: string): Entry[] {
     .map(([e]) => e);
 }
 
+/** 품사 — 자료에 없으면 뜻풀이로 추정 */
+function posOf(e: Entry): { label: string; guessed: boolean } | null {
+  if (e.pos) return { label: e.pos, guessed: false };
+  const first = e.k.split(/[,;，、/]/)[0].trim();
+  if (!first) return null;
+  if (/(하다|되다|시키다)$/.test(first)) return { label: "동사·형용사", guessed: true };
+  if (/[가-힣]다$/.test(first)) return { label: /(이다|롭다|스럽다|답다|없다|있다|같다|싶다)$/.test(first) ? "형용사" : "동사", guessed: true };
+  return { label: "명사", guessed: true };
+}
+
+const meaningKeys = (k: string) =>
+  k
+    .replace(/\([^)]*\)/g, "")
+    .split(/[,;，、/·]/)
+    .map((w) => w.trim().replace(/(하다|되다|이다|다)$/, ""))
+    .filter((w) => w.length >= 2);
+
+/** 연관어 — 같은 글자가 들어간 말 + 뜻이 비슷한 말 */
+function related(index: Entry[], e: Entry): { shared: Entry[]; similar: Entry[] } {
+  const chars = [...new Set([...e.h].filter((c) => HAN.test(c)))];
+  const shared: { e: Entry; s: number }[] = [];
+  const keys = new Set(meaningKeys(e.k));
+  const similar: Entry[] = [];
+  for (const x of index) {
+    if (x.h === e.h || !HAN.test(x.h) || x.h.length > 4) continue;
+    if (chars.length && x.h.length >= 2) {
+      const hit = chars.filter((c) => x.h.includes(c)).length;
+      if (hit) shared.push({ e: x, s: hit * 10 + (x.h[0] === e.h[0] ? 3 : 0) + (x.pos ? 1 : 0) - x.h.length });
+    }
+    if (keys.size && similar.length < 6 && meaningKeys(x.k).some((w) => keys.has(w))) similar.push(x);
+  }
+  shared.sort((a, b) => b.s - a.s);
+  return { shared: shared.slice(0, 8).map((x) => x.e), similar: similar.slice(0, 5) };
+}
+
 export default function WritingDictionary({
   onInsert,
   onClose,
@@ -231,8 +266,52 @@ export default function WritingDictionary({
             </p>
             <p className="mt-0.5 text-[13px] text-ink">
               {picked.k}
-              {picked.pos && <span className="ml-1 text-[11px] text-muted">[{picked.pos}]</span>}
             </p>
+            {(() => {
+              const pos = posOf(picked);
+              return pos ? (
+                <p className="mt-1 text-[12px]">
+                  <span className="rounded bg-surface px-1.5 py-0.5 font-semibold text-ink">{tx("품사", "Part of speech", "词性")}: {pos.label}</span>
+                  {pos.guessed && <span className="ml-1 text-[11px] text-muted">({tx("뜻풀이로 추정", "guessed", "推测")})</span>}
+                </p>
+              ) : null;
+            })()}
+            {(() => {
+              const rel = related(index, picked);
+              const chip = (x: Entry) => (
+                <button
+                  key={`${x.h}-${x.p}`}
+                  type="button"
+                  onClick={() => {
+                    setQ(x.h);
+                    void lookUp(x);
+                  }}
+                  title={`${x.p} ${x.k}`}
+                  className="rounded-md border border-hairline bg-surface px-1.5 py-0.5 text-left text-[12px] hover:border-seal"
+                >
+                  <span lang="zh" className="font-cn font-semibold text-ink">
+                    {x.h}
+                  </span>
+                  <span className="ml-1 text-muted">{x.k.split(/[,;，]/)[0].slice(0, 10)}</span>
+                </button>
+              );
+              return rel.shared.length || rel.similar.length ? (
+                <div className="mt-2 space-y-1.5 border-t border-hairline pt-2">
+                  {rel.shared.length > 0 && (
+                    <div>
+                      <p className="text-[11px] font-semibold text-muted">{tx("같은 글자가 들어간 말", "Words with the same characters", "含相同汉字的词")}</p>
+                      <div className="mt-0.5 flex flex-wrap gap-1">{rel.shared.map(chip)}</div>
+                    </div>
+                  )}
+                  {rel.similar.length > 0 && (
+                    <div>
+                      <p className="text-[11px] font-semibold text-muted">{tx("뜻이 비슷한 말", "Similar meaning", "近义词")}</p>
+                      <div className="mt-0.5 flex flex-wrap gap-1">{rel.similar.map(chip)}</div>
+                    </div>
+                  )}
+                </div>
+              ) : null;
+            })()}
             <div className="mt-2 flex items-center gap-2">
               {onInsert && (
                 <button type="button" onClick={() => onInsert(picked.h)} className="inline-flex items-center gap-1 rounded-lg bg-seal px-2.5 py-1 text-[12.5px] font-semibold text-white">
@@ -261,6 +340,7 @@ export default function WritingDictionary({
                 {e.h}
               </span>
               <span className="ml-1.5 text-[12px] text-bodytx">{e.p}</span>
+              {posOf(e) && <span className="ml-1 text-[10.5px] text-muted">[{posOf(e)!.label}]</span>}
               {e.mine && <span className="ml-1 rounded bg-gold/15 px-1 text-[10.5px] text-ink">{tx("내 사전", "Mine", "我的词典")}</span>}
               <span className="block truncate text-[12.5px] text-muted">{e.k}</span>
             </button>
