@@ -2462,8 +2462,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          hair?: string | null
-          hair_color?: string | null
           hat?: string | null
           outfit?: string | null
           acc?: string | null
