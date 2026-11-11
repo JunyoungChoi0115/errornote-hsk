@@ -2519,6 +2519,24 @@ export type Database = {
         }
         Relationships: []
       }
+      costume_region_claims: {
+        Row: {
+          student_id: string
+          region: string
+          coins: number
+          created_at: string
+        }
+        Insert: {
+          student_id: string
+          region: string
+          coins?: number
+          created_at?: string
+        }
+        Update: {
+          coins?: number
+        }
+        Relationships: []
+      }
       daily_goal_claims: {
         Row: {
           student_id: string

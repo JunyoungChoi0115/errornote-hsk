@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Lock, Sparkles } from "lucide-react";
 import ChineseAvatar, { COSTUME_NOTE, HAIR_COLORS, HAIRSTYLES, TOPS, type AvatarLooks, type AvatarSlot } from "./ChineseAvatar";
+import CostumeMap from "./CostumeMap";
 import { publishAvatar, setGender, setHair, setHairColor, setTop, useAvatar, wear, type CostumeItem } from "./use-avatar";
 
 // 아바타 꾸미기 뽑기 — 보석(도장)으로 중국 각 지역·민족의 의상·머리·소품·배경을 뽑아 입힌다.
@@ -126,6 +127,8 @@ export default function AvatarStudio({ cost }: { cost: number }) {
           )}
         </div>
       </section>
+
+      <CostumeMap state={state} />
 
       <section className="hsk-card p-4" aria-label="머리 꾸미기">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
