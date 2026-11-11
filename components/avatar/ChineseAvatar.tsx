@@ -292,12 +292,17 @@ const OUTFITS: Record<string, (g: G) => ReactNode> = {
   // 하얼빈 — 영하 30도를 버티는 빵빵한 롱패딩(羽绒服)
   cos_outfit_harbin: (g) => (
     <Robe g={g} fill={g === "m" ? "#c8322b" : "#f4f1ec"} line={g === "m" ? "#7d1d17" : "#b9b1a5"} collar={g === "m" ? "#a82720" : "#e9e3da"} collarLine={g === "m" ? "#7d1d17" : "#b9b1a5"}>
-      {[110, 119, 128, 137].map((y) => (
-        <path key={y} d={`M10 ${y + 1} Q60 ${y + 5} 110 ${y + 1}`} fill="none" stroke={g === "m" ? "#8f231d" : "#cfc7bb"} strokeWidth="1.1" />
-      ))}
-      {[106, 115, 124, 133].map((y) => (
-        <path key={y} d={`M16 ${y + 2} Q60 ${y + 5} 104 ${y + 2}`} fill="none" stroke="#fff" strokeWidth="1.4" opacity="0.25" />
-      ))}
+      <clipPath id={`cav-hb-${g}`}>
+        <path d={GEO[g].body} />
+      </clipPath>
+      <g clipPath={`url(#cav-hb-${g})`}>
+        {[110, 119, 128, 137].map((y) => (
+          <path key={y} d={`M8 ${y + 1} Q60 ${y + 5} 112 ${y + 1}`} fill="none" stroke={g === "m" ? "#8f231d" : "#cfc7bb"} strokeWidth="1.1" />
+        ))}
+        {[106, 115, 124, 133].map((y) => (
+          <path key={y} d={`M8 ${y + 2} Q60 ${y + 5} 112 ${y + 2}`} fill="none" stroke="#fff" strokeWidth="1.4" opacity="0.25" />
+        ))}
+      </g>
       <path d={`M${GEO[g].cx} ${GEO[g].cb - 1} V141`} stroke={g === "m" ? "#7d1d17" : "#b9b1a5"} strokeWidth="1.2" />
       {/* 털 달린 후드 테두리 */}
       <path d={g === "m" ? "M44 101 Q40 93 46 89 M76 101 Q80 93 74 89" : "M45 104 Q41 96 47 91 M73.6 104 Q77.6 96 71.6 91"} stroke="#e9dccb" strokeWidth="4.5" strokeLinecap="round" fill="none" />
@@ -1040,7 +1045,7 @@ export default function ChineseAvatar({
           </g>
           {/* 머리 — 원본 그림의 얼굴 구멍을 얼굴에 맞춰 통째로 앞에 */}
           <g>
-            <image href={`/avatar/${hair.id}.webp`} x={hb[0]} y={hb[1]} width={hb[2]} height={hb[3]} filter={hairFilter} />
+            <image href={`/avatar/${hair.id}.webp`} x={hb[0]} y={hb[1]} width={hb[2]} height={hb[3]} preserveAspectRatio="none" filter={hairFilter} />
           </g>
           {hat && (
             <g className="cav-hat">
