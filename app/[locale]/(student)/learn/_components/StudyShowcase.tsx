@@ -1,24 +1,207 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, BookOpenText, Flame, Library } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, BookOpenText, Flame, Library, Pause, Play } from "lucide-react";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { txFor } from "@/lib/ui-i18n";
 import { useHskData } from "@/lib/hsk-practice/data";
-import { IDIOM_LABEL, IDIOM_THEME } from "@/lib/hsk-practice/constants";
+import { catOf, IDIOM_LABEL, IDIOM_THEME, TCAT_LABEL, TTHEME, XHS_HOOKS } from "@/lib/hsk-practice/constants";
+import type { IdiomItem, TrendItem } from "@/lib/hsk-practice/types";
+import IdiomArt from "@/components/learn/art/IdiomArt";
+import TrendArt from "@/components/learn/art/TrendArt";
 
-// 홈 전면 '핵심 학습' — 사자성어 · 신조어 · 문법 노트를 큰 카드로 바로 보여 준다.
-// 오늘 날짜로 고른 성어·신조어 한 개씩과 문법 노트 목록(이어 읽기)을 미리 보여 주고 각 화면으로 보낸다.
+// 홈 '핵심 학습' — 사자성어·신조어를 그림이 있는 카드뉴스로 오늘 5장씩 자동으로 넘겨 보여 주고,
+// 문법 노트는 8편 목록(이어 읽기)으로 보여 준다.
 
 export const GRAMMAR_LAST_KEY = "en-grammar-last-v1";
+const PER_DAY = 5;
+const SLIDE_MS = 5000;
 
 function daySeed() {
   const d = new Date();
   return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate();
 }
-const pick = <T,>(a: T[], salt: number) => (a.length ? a[(daySeed() * 7919 + salt) % a.length] : undefined);
+function todays<T>(a: T[], salt: number, n: number): T[] {
+  const r = [...a];
+  let x = daySeed() * 7919 + salt;
+  for (let i = r.length - 1; i > 0; i--) {
+    x = (x * 1103515245 + 12345) & 0x7fffffff;
+    const j = x % (i + 1);
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r.slice(0, n);
+}
 const plain = (html?: string) => (html ?? "").replace(/<[^>]+>/g, "");
+
+/** 자동으로 옆으로 넘어가는 카드 묶음. 손가락으로 밀거나 마우스를 올리면 멈추고, 화면 밖이면 쉬어 간다. */
+function AutoDeck({ label, slides, accent }: { label: string; slides: ReactNode[]; accent: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [idx, setIdx] = useState(0);
+  const [hold, setHold] = useState(false); // 사용자가 만지는 중
+  const [stopped, setStopped] = useState(false); // 일시정지 버튼
+  const [seen, setSeen] = useState(false); // 화면 안에 있는지
+  const [reduced, setReduced] = useState(false);
+  const resume = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setReduced(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setIdx(Number((e.target as HTMLElement).dataset.i))),
+      { root: el, threshold: 0.6 },
+    );
+    el.querySelectorAll("[data-i]").forEach((s) => io.observe(s));
+    const vis = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 });
+    vis.observe(el);
+    return () => {
+      io.disconnect();
+      vis.disconnect();
+    };
+  }, [slides.length]);
+
+  const go = (i: number) => {
+    const el = box.current;
+    if (!el) return;
+    el.scrollTo({ left: i * el.clientWidth, behavior: reduced ? "auto" : "smooth" });
+  };
+  const running = seen && !hold && !stopped && !reduced && slides.length > 1;
+
+  useEffect(() => {
+    if (!running) return;
+    const t = setTimeout(() => {
+      if (document.visibilityState === "visible") go((idx + 1) % slides.length);
+    }, SLIDE_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, idx, slides.length]);
+
+  const touch = () => {
+    setHold(true);
+    if (resume.current) clearTimeout(resume.current);
+    resume.current = setTimeout(() => setHold(false), 8000);
+  };
+  useEffect(() => () => void (resume.current && clearTimeout(resume.current)), []);
+
+  return (
+    <div
+      className={`relative ${running ? "" : "cn-paused"}`}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={label}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHold(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setHold(false)}
+      onTouchStart={touch}
+      onFocus={() => setHold(true)}
+      onBlur={() => setHold(false)}
+    >
+      <div ref={box} className="hsk-hsnap rounded-xl3" style={{ gap: 0 }}>
+        {slides.map((s, i) => (
+          <div key={i} data-i={i} aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} className="min-w-0">
+            {s}
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex items-center gap-1.5">
+        {slides.map((_, i) => (
+          <button
+            key={i}
+            type="button"
+            aria-label={`${i + 1}번째 카드`}
+            aria-current={i === idx}
+            onClick={() => go(i)}
+            className={`relative h-1.5 overflow-hidden rounded-full bg-hairline transition-all ${i === idx ? "w-8" : "w-3"}`}
+          >
+            {i === idx && <span key={`${idx}-${running}`} className="cn-dot-fill absolute inset-0 rounded-full" style={{ background: accent }} />}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => setStopped((v) => !v)}
+          aria-label={stopped ? "자동 넘김 켜기" : "자동 넘김 멈추기"}
+          className="ml-auto flex h-6 w-6 items-center justify-center rounded-full text-muted hover:bg-ivory hover:text-ink"
+        >
+          {stopped ? <Play size={12} aria-hidden /> : <Pause size={12} aria-hidden />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function IdiomSlide({ it, i, n, tx }: { it: IdiomItem; i: number; n: number; tx: ReturnType<typeof txFor> }) {
+  const th = IDIOM_THEME[it.cat] ?? { c1: "#3f6fc0", c2: "#9db8ea", e: "📚" };
+  const ex = it.ex?.[0];
+  return (
+    <Link href="/idioms" className="block h-full overflow-hidden rounded-xl3 border border-hairline bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-seal/60">
+      <div className="relative">
+        <IdiomArt h={it.h} className="block aspect-[5/3] w-full" />
+        <span className="absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow-sm" style={{ background: th.c1 }}>
+          {th.e} {IDIOM_LABEL[it.cat]}
+        </span>
+        <span className="absolute right-2.5 top-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">
+          {i + 1}/{n}
+        </span>
+      </div>
+      <div className="space-y-1 p-3.5">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <p lang="zh" className="font-cn text-[24px] font-bold leading-tight tracking-wide text-ink">
+            {it.h}
+          </p>
+          <p className="text-[12.5px] text-bodytx">{it.p}</p>
+        </div>
+        <p className="text-[12px] text-muted">{tx("직역", "Literally", "直译")} · {it.k}</p>
+        <p className="line-clamp-2 text-[13.5px] font-semibold leading-snug" style={{ color: th.c1 }}>
+          {it.note}
+        </p>
+        {ex && (
+          <p lang="zh" className="line-clamp-1 border-l-2 pl-2 font-cn text-[12.5px] text-bodytx" style={{ borderColor: th.c2 }}>
+            {ex.z}
+          </p>
+        )}
+      </div>
+    </Link>
+  );
+}
+
+function TrendSlide({ t, i, n, hook, tx }: { t: TrendItem; i: number; n: number; hook: string; tx: ReturnType<typeof txFor> }) {
+  const cat = catOf(t);
+  const th = TTHEME[cat] ?? { c1: "#ec6440", c2: "#ffab8c", e: "🔥" };
+  const ex = t.ex?.z ?? t.d?.find((l) => l.z.includes(t.h))?.z ?? t.d?.[0]?.z;
+  return (
+    <div className="flex h-full flex-col overflow-hidden rounded-xl3 border border-hairline bg-surface">
+      <Link href="/trends" className="relative block focus:outline-none focus-visible:ring-2 focus-visible:ring-seal/60">
+        <TrendArt h={t.h} c1={th.c1} c2={th.c2} className="block aspect-[5/3] w-full" />
+        <span className="absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow-sm" style={{ background: th.c1 }}>
+          {th.e} {TCAT_LABEL[cat] ?? tx("신조어", "Buzzword", "新词")}
+        </span>
+        <span className="absolute right-2.5 top-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">
+          {i + 1}/{n}
+        </span>
+        <span className="absolute inset-x-2.5 bottom-2 truncate rounded-lg bg-white/85 px-2 py-0.5 text-center text-[11.5px] font-bold text-ink">{hook}</span>
+      </Link>
+      <div className="flex flex-1 flex-col space-y-1 p-3.5">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <p lang="zh" className="font-cn text-[24px] font-bold leading-tight text-ink">
+            {t.h}
+          </p>
+          <p className="text-[12.5px] text-bodytx">{t.p}</p>
+        </div>
+        <p className="line-clamp-2 text-[13.5px] font-semibold leading-snug" style={{ color: th.c1 }}>
+          {plain(t.k)}
+        </p>
+        {ex && (
+          <p lang="zh" className="line-clamp-1 border-l-2 pl-2 font-cn text-[12.5px] text-bodytx" style={{ borderColor: th.c2 }}>
+            {ex}
+          </p>
+        )}
+        <Link href={`/hotword-practice?h=${encodeURIComponent(t.h)}`} className="mt-auto inline-flex items-center gap-1 pt-1 text-[12.5px] font-bold" style={{ color: th.c1 }}>
+          {tx("이 단어로 한 문장 써 보기", "Write a sentence with it", "用它写一句")} <ArrowRight size={13} aria-hidden />
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 export default function StudyShowcase() {
   const tx = txFor(useLocale());
@@ -33,13 +216,22 @@ export default function StudyShowcase() {
     }
   }, []);
 
-  const idiom = useMemo(() => pick(data?.idiom ?? [], 11), [data]);
-  const trend = useMemo(() => pick((data?.trend ?? []).filter((t) => t.k && t.h.length <= 8 && /[\u4e00-\u9fff]/.test(t.h)), 29), [data]);
+  const idioms = useMemo(() => todays(data?.idiom ?? [], 11, PER_DAY), [data]);
+  const trends = useMemo(() => todays((data?.trend ?? []).filter((t) => t.k && t.h.length <= 8 && /[一-鿿]/.test(t.h)), 29, PER_DAY), [data]);
   const articles = data?.grammar.articles ?? [];
-  const th = idiom ? IDIOM_THEME[idiom.cat] : undefined;
+  const hooks = useMemo(() => todays(XHS_HOOKS, 5, PER_DAY), []);
 
-  const cta = "mt-auto inline-flex items-center gap-1 pt-3 text-[13px] font-bold";
-  const skeleton = <div className="h-14 animate-pulse rounded-xl2 bg-white/25" aria-hidden />;
+  const head = (icon: ReactNode, title: string, href: string, more: string, color: string) => (
+    <div className="mb-2 flex items-center justify-between gap-2">
+      <h3 className="flex items-center gap-1.5 text-[13.5px] font-extrabold" style={{ color }}>
+        {icon} {title}
+      </h3>
+      <Link href={href} className="inline-flex items-center gap-0.5 text-[12px] font-bold text-bodytx hover:text-ink">
+        {more} <ArrowRight size={12} aria-hidden />
+      </Link>
+    </div>
+  );
+  const skeleton = <div className="aspect-[5/4] w-full animate-pulse rounded-xl3 bg-surface-2" aria-hidden />;
 
   return (
     <section aria-labelledby="core-study-title" className="space-y-3">
@@ -47,91 +239,55 @@ export default function StudyShowcase() {
         <h2 id="core-study-title" className="text-[15px] font-extrabold text-ink">
           {tx("핵심 학습", "Core study", "核心学习")}
         </h2>
-        <p className="text-[12px] text-muted">{tx("매일 하나씩 바뀌어요", "A new pick every day", "每天换一个")}</p>
+        <p className="text-[12px] text-muted">{tx("오늘의 카드뉴스 · 매일 바뀌어요", "Today's cards · new every day", "今日卡片 · 每天更新")}</p>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-3">
-        {/* 사자성어 */}
-        <Link
-          href="/idioms"
-          className="card-pop flex min-h-[188px] flex-col rounded-xl3 p-4 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-seal/60"
-          style={{ background: `linear-gradient(150deg, ${th?.c1 ?? "#3f6fc0"}, ${th?.c2 ?? "#9db8ea"})` }}
-        >
-          <span className="flex items-center gap-1.5 text-[12px] font-bold opacity-90">
-            <Library size={15} aria-hidden /> {tx("사자성어 · 오늘의 성어", "Idiom of the day", "今日成语")}
-          </span>
-          {idiom ? (
-            <div className="mt-2">
-              <p lang="zh" className="font-cn text-[26px] font-bold leading-tight tracking-wide">
-                {idiom.h}
-              </p>
-              <p className="text-[12.5px] opacity-90">{idiom.p}</p>
-              <p className="mt-1.5 line-clamp-2 text-[13px] font-semibold leading-snug">{idiom.note}</p>
-              <p className="mt-0.5 text-[11.5px] opacity-80">#{IDIOM_LABEL[idiom.cat]}</p>
-            </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div>
+          {head(<Library size={15} aria-hidden />, tx("오늘의 사자성어", "Idioms of the day", "今日成语"), "/idioms", tx("100선 전체", "All 100", "全部 100 条"), "#3f6fc0")}
+          {idioms.length ? (
+            <AutoDeck label={tx("오늘의 사자성어 카드뉴스", "Idiom cards", "今日成语卡片")} accent="#3f6fc0" slides={idioms.map((it, i) => <IdiomSlide key={it.h} it={it} i={i} n={idioms.length} tx={tx} />)} />
           ) : (
-            <div className="mt-2">{skeleton}</div>
+            skeleton
           )}
-          <span className={cta}>
-            {tx("2030 실전 100선 보기", "See all 100", "查看 100 条")} <ArrowRight size={14} aria-hidden />
-          </span>
-        </Link>
-
-        {/* 신조어 */}
-        <div className="card-pop flex min-h-[188px] flex-col rounded-xl3 p-4 text-white" style={{ background: "linear-gradient(150deg, #c1442f, #f0a35e)" }}>
-          <span className="flex items-center gap-1.5 text-[12px] font-bold opacity-90">
-            <Flame size={15} aria-hidden /> {tx("신조어 · 요즘 중국어", "Buzzword of the day", "今日新词")}
-          </span>
-          {trend ? (
-            <div className="mt-2">
-              <p lang="zh" className="font-cn text-[26px] font-bold leading-tight">
-                {trend.h}
-              </p>
-              <p className="text-[12.5px] opacity-90">{trend.p}</p>
-              <p className="mt-1.5 line-clamp-2 text-[13px] font-semibold leading-snug">{plain(trend.k)}</p>
-            </div>
-          ) : (
-            <div className="mt-2">{skeleton}</div>
-          )}
-          <div className="mt-auto flex flex-wrap gap-x-4 pt-3">
-            <Link href="/trends" className="inline-flex items-center gap-1 text-[13px] font-bold underline-offset-2 hover:underline">
-              {tx(`신조어 ${data ? data.trend.length : ""}개 보기`, "Browse buzzwords", "浏览新词")} <ArrowRight size={14} aria-hidden />
-            </Link>
-            {trend && (
-              <Link href={`/hotword-practice?h=${encodeURIComponent(trend.h)}`} className="inline-flex items-center gap-1 text-[13px] font-bold opacity-90 underline-offset-2 hover:underline">
-                {tx("이 단어로 작문", "Write with it", "用它写句子")}
-              </Link>
-            )}
-          </div>
         </div>
-
-        {/* 문법 노트 */}
-        <div className="hsk-card flex min-h-[188px] flex-col p-4">
-          <span className="flex items-center gap-1.5 text-[12px] font-bold text-jade-dark">
-            <BookOpenText size={15} aria-hidden /> {tx("문법 노트 · 문장성분 8편", "Grammar notes · 8 lessons", "语法笔记 · 8 篇")}
-          </span>
-          {articles.length ? (
-            <ol className="mt-2 space-y-1">
-              {articles.slice(0, 8).map((a, i) => (
-                <li key={a.title}>
-                  <Link
-                    href={`/grammar#g${i}`}
-                    className={`flex items-center gap-2 rounded-lg px-1.5 py-0.5 text-[12.5px] hover:bg-ivory ${last === i ? "bg-jade-soft font-bold text-ink" : "text-bodytx"}`}
-                  >
-                    <span className="w-4 shrink-0 text-right tabular-nums text-muted">{i + 1}</span>
-                    <span className="min-w-0 truncate">{a.title.split(" — ")[0]}</span>
-                    {last === i && <span className="ml-auto shrink-0 text-[10.5px] text-jade-dark">{tx("읽던 곳", "Last read", "上次")}</span>}
-                  </Link>
-                </li>
-              ))}
-            </ol>
+        <div>
+          {head(<Flame size={15} aria-hidden />, tx("오늘의 신조어", "Buzzwords of the day", "今日新词"), "/trends", tx(`${data ? data.trend.length : ""}개 전체`, "Browse all", "全部新词"), "#d4502f")}
+          {trends.length ? (
+            <AutoDeck label={tx("오늘의 신조어 카드뉴스", "Buzzword cards", "今日新词卡片")} accent="#d4502f" slides={trends.map((t, i) => <TrendSlide key={t.h} t={t} i={i} n={trends.length} hook={hooks[i] ?? ""} tx={tx} />)} />
           ) : (
-            <div className="mt-2 h-24 animate-pulse rounded-xl2 bg-ivory" aria-hidden />
+            skeleton
           )}
-          <Link href={last != null ? `/grammar#g${last}` : "/grammar"} className={`${cta} text-jade-dark`}>
-            {last != null ? tx("이어 읽기", "Continue", "继续阅读") : tx("처음부터 읽기", "Start reading", "开始阅读")} <ArrowRight size={14} aria-hidden />
+        </div>
+      </div>
+
+      {/* 문법 노트 — 8편 가로 목록 + 이어 읽기 */}
+      <div className="hsk-card p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-jade-dark">
+            <BookOpenText size={15} aria-hidden /> {tx("문법 노트 · 문장성분 8편", "Grammar notes · 8 lessons", "语法笔记 · 8 篇")}
+          </h3>
+          <Link href={last != null ? `/grammar#g${last}` : "/grammar"} className="inline-flex items-center gap-1 rounded-full bg-jade px-3 py-1 text-[12.5px] font-bold text-white">
+            {last != null ? tx(`${last + 1}편 이어 읽기`, "Continue", "继续阅读") : tx("처음부터 읽기", "Start reading", "开始阅读")} <ArrowRight size={13} aria-hidden />
           </Link>
         </div>
+        {articles.length ? (
+          <ol className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            {articles.slice(0, 8).map((a, i) => (
+              <li key={a.title}>
+                <Link
+                  href={`/grammar#g${i}`}
+                  className={`flex h-full items-center gap-2 rounded-xl2 border px-2.5 py-2 text-[12.5px] transition-colors hover:border-jade ${last === i ? "border-jade bg-jade-soft font-bold text-ink" : "border-hairline bg-surface text-bodytx"}`}
+                >
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-jade/15 text-[11px] font-bold tabular-nums text-jade-dark">{i + 1}</span>
+                  <span className="min-w-0 truncate">{a.title.split(" — ")[0]}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div className="mt-3 h-20 animate-pulse rounded-xl2 bg-ivory" aria-hidden />
+        )}
       </div>
     </section>
   );

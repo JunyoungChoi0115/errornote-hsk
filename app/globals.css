@@ -410,3 +410,11 @@
 .cav.cav-still .cav-blink { animation: none; }
 @keyframes cav-lid { 0%, 91%, 97%, 100% { opacity: 0; } 92.5%, 95.5% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cav .cav-blink { animation: none; } }
+/* 홈 '핵심 학습' 카드뉴스 — 자동 넘김 진행 막대 · 그림 둥실 */
+.cn-dot-fill { transform-origin: left center; animation: cn-fill var(--cn-dur, 5s) linear forwards; }
+.cn-paused .cn-dot-fill { animation-play-state: paused; }
+@keyframes cn-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.cn-float { animation: cn-float 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.cn-float-2 { animation: cn-float 3.4s ease-in-out -1.2s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes cn-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .cn-dot-fill, .cn-float, .cn-float-2 { animation: none; } .cn-dot-fill { transform: scaleX(1); } }
