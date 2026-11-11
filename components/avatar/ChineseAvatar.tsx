@@ -377,17 +377,16 @@ export default function ChineseAvatar({
   const costume = looks.outfit ? OUTFITS[looks.outfit] : undefined;
   const hairFilter = color.matrix ? `url(#hc-${uid})` : undefined;
   const [ex1, ex2, ey, erx, ery] = base.eyes;
-  // 앞머리는 눈썹 위까지만 얼굴 앞에 — 그 아래 옆머리는 얼굴 뒤로
-  const FRONT_CUT = ey - ery - 1;
   return (
     <svg viewBox="0 0 120 140" width={size} height={(size * 140) / 120} role="img" aria-label={title} className={`cav${a}`}>
       <defs>
         <clipPath id={`clip-${uid}`}>
           <rect width="120" height="140" rx="22" />
         </clipPath>
-        <clipPath id={`front-${uid}`}>
-          <rect x="0" y="-20" width="120" height={FRONT_CUT + 20} />
-        </clipPath>
+        {/* 얼굴 안쪽·목에 걸친 머리는 가린다 — 앞머리와 얼굴 옆 머리만 얼굴 앞에 */}
+        <mask id={`face-${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="140">
+          <image href={`/avatar/face_${g}.webp`} x="0" y="0" width="120" height="140" preserveAspectRatio="none" />
+        </mask>
         {color.matrix && (
           <filter id={`hc-${uid}`} colorInterpolationFilters="sRGB">
             <feColorMatrix type="matrix" values={color.matrix} />
@@ -397,8 +396,6 @@ export default function ChineseAvatar({
       <g clipPath={`url(#clip-${uid})`}>
         {bg()}
         <g className="cav-body">
-          {/* 뒷머리 — 머리 그림 전체를 몸 뒤에 */}
-          <image href={`/avatar/${hair.id}.webp`} x={hb[0]} y={hb[1]} width={hb[2]} height={hb[3]} filter={hairFilter} />
           <image href={`/avatar/base_${g}.webp`} x={base.place[0]} y={base.place[1]} width={base.place[2]} height={base.place[3]} />
           {costume ? (
             <g transform={TORSO_FIT}>{costume()}</g>
@@ -414,8 +411,8 @@ export default function ChineseAvatar({
               </g>
             ))}
           </g>
-          {/* 앞머리 — 이마 위쪽만 얼굴 앞에 */}
-          <g clipPath={`url(#front-${uid})`}>
+          {/* 머리 — 얼굴 안쪽만 비우고 몸·옷 위에 */}
+          <g mask={`url(#face-${uid})`}>
             <image href={`/avatar/${hair.id}.webp`} x={hb[0]} y={hb[1]} width={hb[2]} height={hb[3]} filter={hairFilter} />
           </g>
           {hat && (
