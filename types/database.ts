@@ -2519,6 +2519,30 @@ export type Database = {
         }
         Relationships: []
       }
+      trend_survey_words: {
+        Row: { batch: number; word: string; pinyin: string | null; gloss: string | null; created_at: string }
+        Insert: { batch: number; word: string; pinyin?: string | null; gloss?: string | null; created_at?: string }
+        Update: { pinyin?: string | null; gloss?: string | null }
+        Relationships: []
+      }
+      trend_survey_candidates: {
+        Row: { id: string; batch: number; word: string; sentence: string; src: string | null; kind: 'collected' | 'proposed'; status: 'open' | 'approved' | 'rejected'; created_at: string }
+        Insert: { id?: string; batch: number; word: string; sentence: string; src?: string | null; kind?: 'collected' | 'proposed'; status?: 'open' | 'approved' | 'rejected'; created_at?: string }
+        Update: { status?: 'open' | 'approved' | 'rejected'; sentence?: string; batch?: number }
+        Relationships: []
+      }
+      trend_survey_ratings: {
+        Row: { id: number; candidate_id: string; client_id: string; rater: string | null; score: number; register: 'chat' | 'talk' | 'formal' | 'none' | null; fix: string | null; created_at: string }
+        Insert: { candidate_id: string; client_id: string; rater?: string | null; score: number; register?: 'chat' | 'talk' | 'formal' | 'none' | null; fix?: string | null; created_at?: string }
+        Update: { score?: number; register?: 'chat' | 'talk' | 'formal' | 'none' | null; fix?: string | null; rater?: string | null }
+        Relationships: []
+      }
+      trend_survey_proposals: {
+        Row: { id: number; batch: number; word: string; sentence: string; client_id: string; rater: string | null; created_at: string }
+        Insert: { batch: number; word: string; sentence: string; client_id: string; rater?: string | null; created_at?: string }
+        Update: { sentence?: string }
+        Relationships: []
+      }
       costume_region_claims: {
         Row: {
           student_id: string

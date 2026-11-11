@@ -1,0 +1,602 @@
+{
+ "batch": 1,
+ "collected": "2026-11-11",
+ "words": [
+  {
+   "h": "主打",
+   "k": "주력으로 내세우다 (主打一个 + X)",
+   "reg": "talk",
+   "cands": []
+  },
+  {
+   "h": "特种兵",
+   "k": "초고효율 강행군 여행 (特种兵式旅游)",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "北京成为年轻人最为关注的“特种兵”旅游目的地，重庆、长沙、上海、南京等拥有众多标志性景点和美食的城市，也是“特种兵”旅游的热门目的地。",
+     "src": "https://m.bjnews.com.cn/detail/1684382811169636.html"
+    },
+    {
+     "z": "五天登五岳、48小时吃上海、一日打卡武汉十几个热门景点……",
+     "src": "https://m.bjnews.com.cn/detail/1684382811169636.html"
+    }
+   ]
+  },
+  {
+   "h": "city不city",
+   "k": "세련됐다/도시적이다?",
+   "reg": "chat",
+   "cands": [
+    {
+     "z": "如今，大量外国人来华旅游，怎能不夸上一句“好city”！",
+     "src": "https://www.chinanews.com.cn/cul/2024/06-24/10239475.shtml"
+    }
+   ]
+  },
+  {
+   "h": "泰裤辣",
+   "k": "완전 멋지다 (太酷啦)",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "由于这个“太酷啦”说的过于魔性，加上他的口音和发音，听起来像是“泰裤辣”，就被网友们戏称为“泰裤辣”。",
+     "src": "https://www.digitaling.com/articles/951432.html"
+    }
+   ]
+  },
+  {
+   "h": "班味",
+   "k": "직장에 찌든 티",
+   "reg": "talk",
+   "cands": []
+  },
+  {
+   "h": "那咋了",
+   "k": "그래서 뭐 어쩌라고",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "跟我儿子说一些事情，他说“那咋了”；指出个毛病，他说“那咋了”。",
+     "src": "https://news.ifeng.com/c/8eTV6gBtMhz"
+    },
+    {
+     "z": "学生上课不认真，说他几句，他就说“那咋了”。",
+     "src": "https://news.ifeng.com/c/8eTV6gBtMhz"
+    }
+   ]
+  },
+  {
+   "h": "DeepSeek",
+   "k": "중국산 대형언어모델 (深度求索)",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "这两天，谁要是不说说DeepSeek，好像就不太时髦了。",
+     "src": "https://www.chinanews.com.cn/gn/2025/03-07/10379163.shtml"
+    },
+    {
+     "z": "全国两会期间，DeepSeek太火。",
+     "src": "https://www.chinanews.com.cn/gn/2025/03-07/10379163.shtml"
+    }
+   ]
+  },
+  {
+   "h": "敬自己一杯",
+   "k": "'나 자신에게 한 잔'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "最近，社交媒体上刮起了一股“敬自己”风。",
+     "src": "https://www.chinanews.com.cn/sh/2025/10-17/10500144.shtml"
+    },
+    {
+     "z": "那句“敬你”悄然变成了“敬自己一杯”，简单又郑重。",
+     "src": "https://www.chinanews.com.cn/sh/2025/10-17/10500144.shtml"
+    }
+   ]
+  },
+  {
+   "h": "浪浪山小妖怪",
+   "k": "'낭랑산의 작은 요괴'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "我们都是社会的边角料，却想跨越心中的浪浪山。",
+     "src": "https://m.thepaper.cn/newsDetail_forward_31251688"
+    },
+    {
+     "z": "我们都是没名字的小猪妖，在各自的浪浪山里刷着不同的锅，却有着同款的疲惫。",
+     "src": "https://m.thepaper.cn/newsDetail_forward_31251688"
+    }
+   ]
+  },
+  {
+   "h": "数智化",
+   "k": "디지털·지능화",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "国资委：将组织开展新一轮数智化转型专项行动",
+     "src": "https://www.chinanews.com.cn/cj/2026/05-06/10616159.shtml"
+    }
+   ]
+  },
+  {
+   "h": "智能向善",
+   "k": "'AI는 선을 향해야 한다'",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "人工智能向善普惠发展，关键是坚持以人为本、开放合作、多边主义。",
+     "src": "https://www.news.cn/tech/20260712/ff127d714e2c4b9998c02e2087cfddc4/c.html"
+    }
+   ]
+  },
+  {
+   "h": "未来产业",
+   "k": "미래 산업",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "培育发展未来产业是一项长期性、战略性任务。",
+     "src": "https://www.news.cn/20260608/4bad7c3af98148dcbe697493695bdcdb/c.html"
+    },
+    {
+     "z": "未来产业将新增部分产业环节，重构产业链配套。",
+     "src": "https://www.news.cn/20260608/4bad7c3af98148dcbe697493695bdcdb/c.html"
+    }
+   ]
+  },
+  {
+   "h": "银发力量",
+   "k": "실버 파워",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "近年来，我国各地各部门深入实施“银龄行动”，大力促进老有所为，为推进中国式现代化凝聚“银发力量”。",
+     "src": "https://www.news.cn/politics/20251028/2abaeb46d25a4d668d114111ec3af427/c.html"
+    }
+   ]
+  },
+  {
+   "h": "村超",
+   "k": "'촌 슈퍼리그'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "“村超”，归来！",
+     "src": "https://www.news.cn/sports/20250727/c4c08112822b4d06af490b2db30c47c9/c.html"
+    },
+    {
+     "z": "榕江人深知，是“村超”让这片土地被全国看见。",
+     "src": "https://www.news.cn/sports/20250727/c4c08112822b4d06af490b2db30c47c9/c.html"
+    }
+   ]
+  },
+  {
+   "h": "佛系",
+   "k": "'불계', 초연한 태도",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "“佛系”说一切随缘，但这“无所谓”背后却不一定是真的不在意。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_1904498"
+    },
+    {
+     "z": "佛系追星的核心是——不撕。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_1904498"
+    }
+   ]
+  },
+  {
+   "h": "松弛感",
+   "k": "느슨함, 여유",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "618消费洞察报告：年轻人乐意为“松弛感”买单",
+     "src": "https://m.huanqiu.com/article/4DNmAzthuin"
+    }
+   ]
+  },
+  {
+   "h": "如何呢又能怎",
+   "k": "'어쩌겠어, 별수 있나'",
+   "reg": "talk",
+   "cands": []
+  },
+  {
+   "h": "淡人 · 浓人",
+   "k": "'옅은 사람 / 진한 사람'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "你是“淡人”还是“浓人”？",
+     "src": "https://www.thepaper.cn/newsDetail_forward_26708785"
+    },
+    {
+     "z": "大家争相认领的人设或者说努力想成为的样子，是“淡人”。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_26708785"
+    }
+   ]
+  },
+  {
+   "h": "发疯文学",
+   "k": "'미친 척 글쓰기'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "当现实让人发疯，“发疯文学”就是年轻人的解药。",
+     "src": "https://m.jiemian.com/article/9980819.html"
+    }
+   ]
+  },
+  {
+   "h": "废话文学",
+   "k": "'헛소리 문학'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "我家后院有两棵树，一棵是枣树，另一棵也是枣树。",
+     "src": "https://www.chinanews.com.cn/cul/2021/11-17/9610677.shtml"
+    },
+    {
+     "z": "对，没错，这就是前段时间在网络上兴起的“废话文学”。",
+     "src": "https://www.chinanews.com.cn/cul/2021/11-17/9610677.shtml"
+    }
+   ]
+  },
+  {
+   "h": "糊弄学",
+   "k": "'대충 넘기기학'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "让这届年轻人沉迷的“糊弄学”到底是啥学？",
+     "src": "https://m.thepaper.cn/newsDetail_forward_9847788"
+    },
+    {
+     "z": "该网友瞬间顿悟，觉得人生苦短，糊弄一下也没什么不可以，从而创建了“糊弄学”豆瓣小组。",
+     "src": "https://m.thepaper.cn/newsDetail_forward_9847788"
+    }
+   ]
+  },
+  {
+   "h": "人间清醒",
+   "k": "세상 물정에 밝은 사람",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "今天咱们先来看看其中一位主持嘉宾的经典语录，也就是堪称人间清醒的杨天真。",
+     "src": "https://www.digitaling.com/articles/869679.html"
+    }
+   ]
+  },
+  {
+   "h": "情绪稳定",
+   "k": "정서적으로 안정적",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "也有网友直接在征婚交友条件中，赫然写上“情绪稳定”四个大字。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_24320167"
+    }
+   ]
+  },
+  {
+   "h": "蕉绿",
+   "k": "'덜 익은 초록 바나나' (焦虑 언어유희)",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "听说这届职场人正在流行用“蕉绿”打败“焦虑”。",
+     "src": "https://www.yicai.com/news/102145003.html"
+    }
+   ]
+  },
+  {
+   "h": "尾款人",
+   "k": "'잔금 인간'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "10月31日晚8点，随着“尾款人”纷纷结账，双十一大幕正式开启。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_20561013"
+    }
+   ]
+  },
+  {
+   "h": "牛马",
+   "k": "'소와 말' (부려지는 노동력)",
+   "reg": "chat",
+   "cands": [
+    {
+     "z": "“牛马”这个源于农耕文化的古老词汇，如今已成为继“打工人”之后年轻劳动者用以自我调侃的新标签。",
+     "src": "https://tidenews.com.cn/news.html?id=3259954"
+    },
+    {
+     "z": "只要你与同学同事交谈时触发开关“我们牛马”，所有潜台词便昭然若揭——“被压榨了，烦”。",
+     "src": "https://tidenews.com.cn/news.html?id=3259954"
+    }
+   ]
+  },
+  {
+   "h": "00后整顿职场",
+   "k": "'00년대생이 직장을 정돈한다'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "00后“整顿职场”，在整顿什么？",
+     "src": "https://www.chinanews.com.cn/sh/2022/07-23/9810233.shtml"
+    },
+    {
+     "z": "在网上，流传着各种“00后整顿职场”的事迹——反向背调、准点下班、拒绝团建。",
+     "src": "https://www.chinanews.com.cn/sh/2022/07-23/9810233.shtml"
+    }
+   ]
+  },
+  {
+   "h": "慢就业",
+   "k": "'느린 취업'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "投了一轮简历后，张雪决定当一个“慢就业族”。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_23639776"
+    },
+    {
+     "z": "“毕业就工作”的模式，被年轻人切换成“慢就业”模式。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_23639776"
+    }
+   ]
+  },
+  {
+   "h": "闭环",
+   "k": "클로즈드 루프",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "“闭环”是指自己把自己说通。",
+     "src": "https://www.chinanews.com.cn/gn/2024/02-05/10159178.shtml"
+    }
+   ]
+  },
+  {
+   "h": "抓手",
+   "k": "'손잡이', 실행 수단",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "而互联网大厂的员工们或许永远也没办法找到「抓手」在哪。",
+     "src": "https://www.ifanr.com/1409298"
+    }
+   ]
+  },
+  {
+   "h": "赋能",
+   "k": "역량 부여, 임파워먼트",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "在互联网行业里，赋能简单来说就是赋予能量，无论是资本上的能量，或是团队上的能量。",
+     "src": "https://www.ifanr.com/1409298"
+    }
+   ]
+  },
+  {
+   "h": "复盘",
+   "k": "복기 (바둑 용어)",
+   "reg": "formal",
+   "cands": []
+  },
+  {
+   "h": "对齐颗粒度",
+   "k": "'세밀도를 맞추다'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "“对齐颗粒度”其实指双方核对口径。",
+     "src": "https://www.chinanews.com.cn/gn/2024/02-05/10159178.shtml"
+    }
+   ]
+  },
+  {
+   "h": "拉通",
+   "k": "'쭉 연결하다'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "基础版动词组有解藕、拉通、辐射、赋能、复用。",
+     "src": "https://www.chinanews.com.cn/gn/2024/02-05/10159178.shtml"
+    }
+   ]
+  },
+  {
+   "h": "打法",
+   "k": "'전투법', 전략",
+   "reg": "talk",
+   "cands": []
+  },
+  {
+   "h": "做完你的做你的",
+   "k": "업무가 뒤죽박죽 겹치는 상황",
+   "reg": "talk",
+   "cands": []
+  },
+  {
+   "h": "孔乙己的长衫",
+   "k": "'쿵이지의 두루마기'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "起初，“孔乙己的长衫”让一群年轻人找到了共鸣。",
+     "src": "https://www.chinanews.com.cn/sh/2023/04-03/9983179.shtml"
+    }
+   ]
+  },
+  {
+   "h": "村咖",
+   "k": "'시골 카페'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "一杯“村咖”，疗愈身心。",
+     "src": "https://www.news.cn/comments/20250203/2e9639435dbd4fbdb0c1ad1f9f97d4d8/c.html"
+    },
+    {
+     "z": "一杯“村咖”，激发活力。",
+     "src": "https://www.news.cn/comments/20250203/2e9639435dbd4fbdb0c1ad1f9f97d4d8/c.html"
+    }
+   ]
+  },
+  {
+   "h": "多巴胺穿搭",
+   "k": "'도파민 코디'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "今年夏天，“多巴胺穿搭”因其风格色彩鲜艳、活力快乐，越来越受到年轻人的关注和效仿。",
+     "src": "https://m.thepaper.cn/newsDetail_forward_24384902"
+    }
+   ]
+  },
+  {
+   "h": "蹭老式消费",
+   "k": "'노년층에 얹혀가는 소비'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "常菁的首次“蹭老式消费”，就达成了一场出乎意料的超高体验。",
+     "src": "https://www.jiemian.com/article/11181315.html"
+    }
+   ]
+  },
+  {
+   "h": "谷子经济",
+   "k": "'구쯔 이코노미' (굿즈 소비)",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "迄今为止，我买的‘谷子’都可以‘摆阵’了。",
+     "src": "https://www.chinanews.com.cn/cj/2024/12-20/10339871.shtml"
+    },
+    {
+     "z": "“谷子经济”爆火，新奇却非偶然。",
+     "src": "https://www.chinanews.com.cn/cj/2024/12-20/10339871.shtml"
+    }
+   ]
+  },
+  {
+   "h": "反向消费",
+   "k": "'역방향 소비'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "2025年，年轻人的抠门远远不止反向消费。",
+     "src": "https://www.jiemian.com/article/12224182.html"
+    }
+   ]
+  },
+  {
+   "h": "平替",
+   "k": "'평민 대체품'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "真正的平替，是想要兼具高端品质和较低价格的东西。",
+     "src": "https://www.jiemian.com/article/12224182.html"
+    }
+   ]
+  },
+  {
+   "h": "悦己经济",
+   "k": "'나를 기쁘게 하는 경제'",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "情绪消费破圈展现悦己能量。",
+     "src": "https://www.news.cn/fashion/20250811/b8a52828811643c296d9ded2b0e10999/c.html"
+    }
+   ]
+  },
+  {
+   "h": "上门经济",
+   "k": "'방문형 경제'",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "上门经济发展也带起一批新兴职业，例如上门厨师、上门收纳师、宠物喂养师等。",
+     "src": "https://www.ourchinastory.com/cn/8209"
+    },
+    {
+     "z": "“上门经济”火热的背后，是社会分工愈趋精细化、专业化。",
+     "src": "https://www.ourchinastory.com/cn/8209"
+    }
+   ]
+  },
+  {
+   "h": "情绪经济",
+   "k": "'감정 경제'",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "当下，情绪价值越来越成为消费决策的内在驱动力。",
+     "src": "https://www.news.cn/fashion/20250811/b8a52828811643c296d9ded2b0e10999/c.html"
+    }
+   ]
+  },
+  {
+   "h": "电子木鱼",
+   "k": "'전자 목탁'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "准确地说，敲击的是“电子木鱼”，积累的是“赛博功德”。",
+     "src": "https://m.thepaper.cn/newsDetail_forward_21742405"
+    }
+   ]
+  },
+  {
+   "h": "寺庙游",
+   "k": "'절 여행'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "但在以前，寺庙游很难和年轻人联系在一起。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_22138282"
+    }
+   ]
+  },
+  {
+   "h": "City walk",
+   "k": "시티워크, 도시 산책",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "最近，大家对Citywalk一定都不陌生了。",
+     "src": "https://www.chinanews.com.cn/gn/2023/08-02/10053796.shtml"
+    },
+    {
+     "z": "已经有人连续在朋友圈发了10多天自己的Citywalk。",
+     "src": "https://www.chinanews.com.cn/gn/2023/08-02/10053796.shtml"
+    }
+   ]
+  },
+  {
+   "h": "痛包",
+   "k": "'痛가방' (오타쿠 가방)",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "2024年，有25万只痛包在闲鱼被卖出。",
+     "src": "https://www.yzwb.net/news/community/202501/t20250114_187801.html"
+    },
+    {
+     "z": "痛包，指的是挂满二次元角色徽章或玩偶等周边的包包。",
+     "src": "https://www.yzwb.net/news/community/202501/t20250114_187801.html"
+    }
+   ]
+  }
+ ]
+}
