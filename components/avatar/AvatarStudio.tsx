@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Lock, Sparkles } from "lucide-react";
-import ChineseAvatar, { COSTUME_NOTE, type AvatarLooks, type AvatarSlot } from "./ChineseAvatar";
-import { publishAvatar, setGender, useAvatar, wear, type CostumeItem } from "./use-avatar";
+import ChineseAvatar, { COSTUME_NOTE, HAIR_COLORS, HAIRSTYLES, type AvatarLooks, type AvatarSlot } from "./ChineseAvatar";
+import { publishAvatar, setGender, setHair, setHairColor, useAvatar, wear, type CostumeItem } from "./use-avatar";
 
 // 아바타 꾸미기 뽑기 — 보석(도장)으로 중국 각 지역·민족의 의상·머리·소품·배경을 뽑아 입힌다.
 const SLOT_TABS: { slot: AvatarSlot; label: string }[] = [
@@ -125,6 +125,51 @@ export default function AvatarStudio({ cost }: { cost: number }) {
         </div>
       </section>
 
+      <section className="hsk-card p-4" aria-label="머리 꾸미기">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-[14px] font-bold text-ink">머리 모양 · 색</p>
+          <p className="text-[11.5px] text-muted">뽑기 없이 언제든 바꿀 수 있어요</p>
+        </div>
+        <ul className="mt-2 grid grid-cols-4 gap-1.5 sm:grid-cols-8">
+          {HAIRSTYLES.map((h) => {
+            const cur = looks.hair ?? ((looks.gender ?? "female") === "female" ? "f_wave" : "m_layer");
+            const on = cur === h.id;
+            return (
+              <li key={h.id}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => void setHair(h.id).then((ok) => !ok && setErr("저장하지 못했어요. 다시 해 주세요."))}
+                  className={`flex w-full flex-col items-center rounded-lg border p-1 transition-transform active:scale-95 ${on ? "border-seal bg-surface-2" : "border-hairline bg-surface hover:border-seal"}`}
+                >
+                  <ChineseAvatar looks={{ gender: h.gender, hair: h.id, hairColor: looks.hairColor }} size={48} animated={false} title={h.label} />
+                  <span className="mt-0.5 text-[10.5px] leading-tight text-bodytx">{h.label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-2.5 flex flex-wrap items-center gap-2" role="group" aria-label="머리 색">
+          <span className="text-[12px] font-semibold text-muted">색</span>
+          {HAIR_COLORS.map((c) => {
+            const on = (looks.hairColor ?? "brown") === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={on}
+                aria-label={c.label}
+                title={c.label}
+                onClick={() => void setHairColor(c.id).then((ok) => !ok && setErr("저장하지 못했어요. 다시 해 주세요."))}
+                className={`h-7 w-7 rounded-full border-2 transition-transform active:scale-90 ${on ? "border-seal" : "border-surface"}`}
+                style={{ background: `linear-gradient(135deg, ${c.hi}, ${c.base})` }}
+              />
+            );
+          })}
+          <span className="text-[12px] text-bodytx">{(HAIR_COLORS.find((c) => c.id === (looks.hairColor ?? "brown")) ?? HAIR_COLORS[0]).label}</span>
+        </div>
+      </section>
+
       <div className="flex gap-1.5" role="tablist" aria-label="꾸미기 자리">
         {SLOT_TABS.map((t) => (
           <button key={t.slot} type="button" role="tab" aria-selected={tab === t.slot} aria-pressed={tab === t.slot} onClick={() => setTab(t.slot)} className="hsk-chip">
@@ -157,7 +202,7 @@ export default function AvatarStudio({ cost }: { cost: number }) {
                 }`}
               >
                 <span className={it.owned ? "" : "opacity-35 grayscale"}>
-                  <ChineseAvatar looks={{ gender: looks.gender, [tab]: it.code }} size={64} animated={false} title={it.name_ko} />
+                  <ChineseAvatar looks={{ gender: looks.gender, hair: looks.hair, hairColor: looks.hairColor, [tab]: it.code }} size={64} animated={false} title={it.name_ko} />
                 </span>
                 <span className="text-[12.5px] font-semibold text-ink">
                   {!it.owned && <Lock size={11} className="mr-0.5 inline" aria-hidden />}

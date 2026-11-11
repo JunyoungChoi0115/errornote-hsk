@@ -71,12 +71,16 @@ export async function wear(slot: AvatarSlot, code: string | null): Promise<Avata
   return j.looks;
 }
 
-export async function setGender(gender: AvatarGender): Promise<boolean> {
-  if (cache) publishAvatar({ ...cache, looks: { ...cache.looks, gender } }); // 바로 반영
+/** 성별·머리 모양·머리 색 바꾸기 (뽑기 없이 누구나) */
+async function patch(body: Record<string, string | null>, local: AvatarLooks): Promise<boolean> {
+  if (cache) publishAvatar({ ...cache, looks: { ...cache.looks, ...local } }); // 바로 반영
   const r = await fetch("/api/avatar", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ gender }),
+    body: JSON.stringify(body),
   });
   return r.ok;
 }
+export const setGender = (gender: AvatarGender) => patch({ gender }, { gender });
+export const setHair = (hair: string | null) => patch({ hair }, { hair });
+export const setHairColor = (hairColor: string | null) => patch({ hairColor }, { hairColor });

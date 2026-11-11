@@ -402,3 +402,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cav .cav-body, .cav .cav-eyes, .cav .cav-hat, .cav .cav-acc { animation: none; }
 }
+.cav .cav-locks { animation: cav-sway 5s ease-in-out infinite; transform-origin: 60px 54px; }
+.cav.cav-still .cav-locks { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cav .cav-locks { animation: none; } }

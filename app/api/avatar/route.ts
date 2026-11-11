@@ -23,6 +23,21 @@ async function owned(userId: string): Promise<Set<string>> {
   return set
 }
 
+const HAIRS = ['m_layer', 'm_side', 'm_curly', 'm_buzz', 'f_wave', 'f_straight', 'f_bob', 'f_pony']
+const HAIR_COLORS = ['brown', 'black', 'chestnut', 'ash']
+type LookRow = { hat: string | null; outfit: string | null; acc: string | null; bg: string | null; gender: 'female' | 'male'; hair: string | null; hair_color: string | null }
+
+/** DB 행 → 화면용(hairColor) */
+const toLooks = (r: Partial<LookRow> | null) => ({
+  hat: r?.hat ?? null,
+  outfit: r?.outfit ?? null,
+  acc: r?.acc ?? null,
+  bg: r?.bg ?? null,
+  gender: r?.gender ?? 'female',
+  hair: r?.hair ?? null,
+  hairColor: r?.hair_color ?? null,
+})
+
 export async function GET() {
   let auth
   try {
@@ -34,16 +49,17 @@ export async function GET() {
   const [{ data: items }, have, { data: looks }, { data: stats }] = await Promise.all([
     admin.from('reward_items').select('code, slot, name_ko, name_zh, rarity, icon, sort_order').eq('category', 'costume').eq('in_pool', true).order('sort_order'),
     owned(auth.userId),
-    createServerClient().from('avatar_looks').select('hat, outfit, acc, bg, gender').eq('student_id', auth.userId).maybeSingle(),
+    createServerClient().from('avatar_looks').select('hat, outfit, acc, bg, gender, hair, hair_color').eq('student_id', auth.userId).maybeSingle(),
     createServerClient().from('gamification_stats').select('activity_coins').eq('student_id', auth.userId).maybeSingle(),
   ])
   return NextResponse.json({
     items: (items ?? []).map((i) => ({ ...i, owned: have.has(i.code) })),
-    looks: looks ?? {},
+    looks: toLooks(looks),
     coins: stats?.activity_coins ?? 0,
   })
 }
 
+/** 바꾸기 — { gender } | { hair } | { hairColor } | { slot, code|null } (의상은 가진 것만) */
 export async function PUT(req: Request) {
   let auth
   try {
@@ -51,31 +67,44 @@ export async function PUT(req: Request) {
   } catch (err) {
     return authFail(err)
   }
-  const body = (await req.json().catch(() => ({}))) as { slot?: string; code?: string | null; gender?: string }
-  if (body.gender) {
+  const body = (await req.json().catch(() => ({}))) as { slot?: string; code?: string | null; gender?: string; hair?: string | null; hairColor?: string | null }
+  const admin = createAdminClient()
+  const { data: cur } = await admin.from('avatar_looks').select('hat, outfit, acc, bg, gender, hair, hair_color').eq('student_id', auth.userId).maybeSingle()
+  const next: LookRow = {
+    hat: cur?.hat ?? null,
+    outfit: cur?.outfit ?? null,
+    acc: cur?.acc ?? null,
+    bg: cur?.bg ?? null,
+    gender: (cur?.gender ?? 'female') as 'female' | 'male',
+    hair: cur?.hair ?? null,
+    hair_color: cur?.hair_color ?? null,
+  }
+
+  if (body.gender !== undefined) {
     if (body.gender !== 'female' && body.gender !== 'male') return NextResponse.json({ error: '알 수 없는 성별' }, { status: 400 })
-    const { data: cur0 } = await createAdminClient().from('avatar_looks').select('hat, outfit, acc, bg, gender').eq('student_id', auth.userId).maybeSingle()
-    const looks = { hat: cur0?.hat ?? null, outfit: cur0?.outfit ?? null, acc: cur0?.acc ?? null, bg: cur0?.bg ?? null, gender: body.gender as 'female' | 'male' }
-    const { error } = await createAdminClient().from('avatar_looks').upsert({ student_id: auth.userId, ...looks, updated_at: new Date().toISOString() })
-    if (error) return NextResponse.json({ error: '저장하지 못했어요' }, { status: 500 })
-    return NextResponse.json({ looks })
+    next.gender = body.gender
+  } else if (body.hair !== undefined) {
+    if (body.hair !== null && !HAIRS.includes(body.hair)) return NextResponse.json({ error: '알 수 없는 머리 모양' }, { status: 400 })
+    next.hair = body.hair
+  } else if (body.hairColor !== undefined) {
+    if (body.hairColor !== null && !HAIR_COLORS.includes(body.hairColor)) return NextResponse.json({ error: '알 수 없는 머리 색' }, { status: 400 })
+    next.hair_color = body.hairColor
+  } else {
+    const slot = body.slot as Slot
+    if (!SLOTS.includes(slot)) return NextResponse.json({ error: '알 수 없는 자리' }, { status: 400 })
+    const code = body.code ?? null
+    if (code) {
+      const { data: item } = await admin.from('reward_items').select('code, slot').eq('code', code).maybeSingle()
+      if (!item || item.slot !== slot) return NextResponse.json({ error: '이 자리에 입힐 수 없는 아이템이에요' }, { status: 400 })
+      if (!(await owned(auth.userId)).has(code)) return NextResponse.json({ error: '아직 없는 아이템이에요' }, { status: 403 })
+    }
+    next[slot] = code
   }
-  const slot = body.slot as Slot
-  if (!SLOTS.includes(slot)) return NextResponse.json({ error: '알 수 없는 자리' }, { status: 400 })
-  const code = body.code ?? null
-  if (code) {
-    const { data: item } = await createAdminClient().from('reward_items').select('code, slot').eq('code', code).maybeSingle()
-    if (!item || item.slot !== slot) return NextResponse.json({ error: '이 자리에 입힐 수 없는 아이템이에요' }, { status: 400 })
-    if (!(await owned(auth.userId)).has(code)) return NextResponse.json({ error: '아직 없는 아이템이에요' }, { status: 403 })
-  }
-  const { data: cur } = await createAdminClient().from('avatar_looks').select('hat, outfit, acc, bg, gender').eq('student_id', auth.userId).maybeSingle()
-  const next = { hat: cur?.hat ?? null, outfit: cur?.outfit ?? null, acc: cur?.acc ?? null, bg: cur?.bg ?? null, gender: (cur?.gender ?? 'female') as 'female' | 'male', [slot]: code }
-  const { error } = await createAdminClient()
-    .from('avatar_looks')
-    .upsert({ student_id: auth.userId, ...next, updated_at: new Date().toISOString() })
+
+  const { error } = await admin.from('avatar_looks').upsert({ student_id: auth.userId, ...next, updated_at: new Date().toISOString() })
   if (error) {
     console.error('[api/avatar PUT]', error)
     return NextResponse.json({ error: '저장하지 못했어요' }, { status: 500 })
   }
-  return NextResponse.json({ looks: next })
+  return NextResponse.json({ looks: toLooks(next) })
 }

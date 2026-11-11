@@ -2446,6 +2446,8 @@ export type Database = {
           acc: string | null
           bg: string | null
           gender: 'female' | 'male'
+          hair: string | null
+          hair_color: string | null
           updated_at: string
         }
         Insert: {
@@ -2455,14 +2457,20 @@ export type Database = {
           acc?: string | null
           bg?: string | null
           gender?: 'female' | 'male'
+          hair?: string | null
+          hair_color?: string | null
           updated_at?: string
         }
         Update: {
+          hair?: string | null
+          hair_color?: string | null
           hat?: string | null
           outfit?: string | null
           acc?: string | null
           bg?: string | null
           gender?: 'female' | 'male'
+          hair?: string | null
+          hair_color?: string | null
           updated_at?: string
         }
         Relationships: []
