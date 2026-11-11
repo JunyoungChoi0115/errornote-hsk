@@ -14,7 +14,20 @@ const PUNCT = /[，。！？、；：,.!?~…"'“”‘’「」（）()\s]/;
 const FORMAL = /(因此|然而|此外|据悉|据报道|本人|贵公司|尊敬的|综上所述|特此|敬请|报告显示|研究表明|与此同时)/;
 const YOU = /(你|您)/;
 
+export const REG_LABEL = { chat: "채팅만", talk: "대화 OK", formal: "기사·공식 OK" } as const;
+export const TONE_LABEL = { pos: "긍정", neu: "중립", self: "자조", sat: "풍자", neg: "비하" } as const;
+
 function register(t: TrendItem): UsageTip {
+  // 쓰임 조사(격식)가 있으면 그것을 먼저 따른다
+  if (t.reg) {
+    const base =
+      t.reg === "chat"
+        ? "메신저·댓글 같은 채팅에서만 자연스러워요. 말로 하거나 발표·보고서·이메일에는 쓰지 않아요."
+        : t.reg === "talk"
+          ? "친구·동료와의 대화나 SNS에서는 자연스러워요. 격식 있는 글에서는 피하거나 따옴표로 묶어 주세요."
+          : "기사·공식 글에도 나오는 말이라 격식 있는 자리에서도 쓸 수 있어요.";
+    return { level: t.reg === "formal" ? "ok" : "tip", title: `쓰는 자리 · ${REG_LABEL[t.reg]}`, text: t.avoid ? `${base} 주의: ${t.avoid}` : base };
+  }
   const cat = catOf(t);
   const badge = t.badge ?? "";
   if (badge.includes("숫자 해음"))
@@ -58,8 +71,20 @@ export function usageTips(t: TrendItem, sentence: string): UsageTip[] {
   const cat = catOf(t);
   const note = (t.note ?? "").replace(/<[^>]+>/g, "");
 
-  // 뉘앙스
-  if (/(자조|풍자|반어|비하|놀림|비꼼|조롱)/.test(note)) {
+  // 뉘앙스 — 조사 자료 우선
+  if (t.tone === "neg") {
+    tips.push({ level: "warn", title: "뉘앙스 · 비하", text: "남을 낮추는 뉘앙스가 있는 말이에요. 특정 사람을 가리켜 쓰면 무례하게 들려요. 뜻을 이해하는 데 그치거나, 인용할 때만 쓰세요." });
+  } else if (t.tone === "self" || t.tone === "sat") {
+    tips.push(
+      YOU.test(s)
+        ? { level: "warn", title: `뉘앙스 · ${TONE_LABEL[t.tone]}`, text: "상대(你·您)를 직접 가리키면 놀리는 말처럼 들릴 수 있어요. 나를 주어로 쓰거나 상황을 말할 때 쓰면 자연스러워요." }
+        : { level: "ok", title: `뉘앙스 · ${TONE_LABEL[t.tone]}`, text: t.tone === "self" ? "나 자신이나 상황을 가볍게 자조할 때 잘 어울려요." : "세태를 비꼬는 말이라 상황·현상을 말할 때 잘 어울려요." },
+    );
+  } else if (t.tone === "pos") {
+    tips.push({ level: "ok", title: "뉘앙스 · 긍정", text: "칭찬·감탄하는 긍정적인 말이에요." });
+  } else if (t.tone) {
+    // 중립 — 아래 해설 기반 점검은 건너뜀
+  } else if (/(자조|풍자|반어|비하|놀림|비꼼|조롱)/.test(note)) {
     tips.push(
       YOU.test(s)
         ? { level: "warn", title: "뉘앙스", text: "자조·풍자 뉘앙스가 있는 말이라 상대(你·您)를 직접 가리키면 놀리는 말처럼 들릴 수 있어요. 나를 주어로 쓰면 더 자연스러워요." }
@@ -70,7 +95,7 @@ export function usageTips(t: TrendItem, sentence: string): UsageTip[] {
   }
 
   // 격식 문장과 섞임
-  if (["abbr", "net", "sns", "drama"].includes(cat) && FORMAL.test(s)) {
+  if ((t.reg ? t.reg !== "formal" : ["abbr", "net", "sns", "drama"].includes(cat)) && FORMAL.test(s)) {
     tips.push({ level: "warn", title: "말투 섞임", text: "因此·然而 같은 글말 문장 안에 인터넷 유행어를 넣으면 어색해요. 말투를 대화체로 맞추거나 유행어를 따옴표로 묶어 보세요." });
   }
 
@@ -90,6 +115,15 @@ export function usageTips(t: TrendItem, sentence: string): UsageTip[] {
     } else {
       tips.push({ level: "ok", title: "자주 쓰는 결합", text: `「${mine[0]}${t.h}」 — 예문과 같은 방식으로 썼어요.` });
     }
+  }
+  // 조사한 대표 결합과 비교
+  if (t.combo?.length) {
+    const hit = t.combo.find((c) => s.includes(c.replace(/[「」]/g, "")));
+    tips.push(
+      hit
+        ? { level: "ok", title: "대표 결합", text: `「${hit}」 — 실제로 자주 쓰는 결합으로 썼어요.` }
+        : { level: "tip", title: "대표 결합", text: `실제로는 「${t.combo.join("」「")}」처럼 자주 써요. 한번 넣어 보세요.` },
+    );
   }
   return tips;
 }

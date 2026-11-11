@@ -10,7 +10,7 @@ import { useHskData } from "@/lib/hsk-practice/data";
 import { catOf } from "@/lib/hsk-practice/constants";
 import { checkGrammar } from "@/lib/hsk-practice/grammar-check";
 import { CONCEPT_UNITS } from "@/lib/hsk-practice/concepts";
-import { usageTips } from "./usage-check";
+import { REG_LABEL, TONE_LABEL, usageTips } from "./usage-check";
 import type { TrendItem } from "@/lib/hsk-practice/types";
 import { useWordbook } from "@/lib/hsk-practice/use-progress";
 import { LoadState } from "./ui";
@@ -274,6 +274,7 @@ export default function HotwordPractice({ term }: { term: string | null }) {
           </div>
         )}
         <p className="mt-2 text-[11.5px] text-muted">🔊를 눌러 듣고 소리 내어 두 번 따라 읽어 보세요.</p>
+        {trendItem && (trendItem.reg || trendItem.combo || trendItem.more) && <UsageMemo item={trendItem} />}
       </section>
 
       {/* ② 뜻 고르기 */}
@@ -457,6 +458,41 @@ function usedIdx(order: string[], scrambled: { t: string; i: number }[], i: numb
   const rank = sameBefore.findIndex((x) => x.i === i);
   const usedCount = order.filter((t) => t === me.t).length;
   return rank < usedCount;
+}
+
+/** ① 아래 쓰임 메모 — 신조어 쓰임 조사(격식·뉘앙스·대표 결합·피할 상황·추가 예문) */
+function UsageMemo({ item }: { item: TrendItem }) {
+  const regCls = { chat: "bg-blue-soft text-blue-dark", talk: "bg-jade/15 text-jade", formal: "bg-gold/25 text-gold-dark" } as const;
+  const toneCls = item.tone === "neg" ? "bg-seal/15 text-seal" : item.tone === "self" || item.tone === "sat" ? "bg-gold/20 text-gold-dark" : "bg-surface-2 text-bodytx";
+  return (
+    <div className="mt-3 space-y-1.5 rounded-xl2 border border-hairline bg-surface p-3 text-left">
+      <p className="flex flex-wrap items-center gap-1.5 text-[12px] font-bold text-ink">
+        쓰임 메모
+        {item.reg && <span className={`rounded px-1.5 py-0.5 text-[11px] ${regCls[item.reg]}`}>{REG_LABEL[item.reg]}</span>}
+        {item.tone && <span className={`rounded px-1.5 py-0.5 text-[11px] ${toneCls}`}>{TONE_LABEL[item.tone]}</span>}
+      </p>
+      {item.combo && (
+        <p className="text-[12.5px] text-bodytx">
+          자주 붙는 말{" "}
+          {item.combo.map((c) => (
+            <span key={c} lang="zh" className="mr-1 rounded bg-surface-2 px-1.5 font-cn text-ink">
+              {c}
+            </span>
+          ))}
+        </p>
+      )}
+      {item.avoid && <p className="text-[12.5px] text-bodytx">⚠ {item.avoid}</p>}
+      {item.more && (
+        <ul className="space-y-0.5">
+          {item.more.map((z) => (
+            <li key={z} lang="zh" className="font-cn text-[13.5px] text-ink">
+              · {z}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 /** ⑤ 내 문장 — 규칙 문법 점검 + 실생활 쓰임 점검 */

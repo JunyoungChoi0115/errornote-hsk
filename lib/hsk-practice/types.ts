@@ -45,6 +45,18 @@ export interface TrendItem {
   badge?: string
   year?: string | number
   genre?: string
+  /** 쓰임 조사(2026-11): 어느 자리까지 — chat 채팅만 / talk 대화 OK / formal 기사·공식 OK */
+  reg?: 'chat' | 'talk' | 'formal'
+  /** 뉘앙스 — pos 긍정 / neu 중립 / self 자조 / sat 풍자 / neg 비하 */
+  tone?: 'pos' | 'neu' | 'self' | 'sat' | 'neg'
+  /** 쓰면 안 되는 상황(한 줄) */
+  avoid?: string
+  /** 앞뒤에 자주 붙는 말 */
+  combo?: string[]
+  /** 추가 예문(중국어) */
+  more?: string[]
+  /** 조사 출처 */
+  src?: string
 }
 
 export interface IdiomItem {
