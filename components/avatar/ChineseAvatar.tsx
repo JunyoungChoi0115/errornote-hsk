@@ -53,130 +53,334 @@ const SKIN_SHADE = "#f2c6ae";
 const LINE = "#d39a84";
 const HAIR = "#2b2421";
 const HAIR_HI = "#5a4038";
-const TORSO = "M33 141 L37 100 Q60 86 83 100 L87 141 Z";
+// ── 뽑기 의상 — 새 몸(레이어 그림)의 목·어깨선에 맞춰 남녀 따로 그린다 ──
+type G = "m" | "f";
+const GEO: Record<G, { body: string; collar: string; collarFold: string; cx: number; cb: number; slant: string; seamL: string; seamR: string; sleeveL: string; sleeveR: string }> = {
+  m: {
+    body: "M8.5 141 C9.5 123 12.5 111 22 105.5 C30 100.5 40 97.5 48.6 96 Q59.8 100 71 96 C79.6 97.5 89.6 100.5 97.6 105.5 C107 111 110 123 111 141 Z",
+    collar: "M48.4 98.6 L48.9 90.4 Q59.8 93.6 70.7 90.4 L71.2 98.6 Q59.8 102.2 48.4 98.6 Z",
+    collarFold: "M48.6 94.6 Q59.8 98 71 94.6",
+    cx: 59.8,
+    cb: 101.2,
+    slant: "M62.5 101 Q72 103 77 109 Q79.5 113 80 118",
+    seamL: "M25 105 Q28.5 121 26.5 141",
+    seamR: "M94.6 105 Q91.2 121 93.2 141",
+    sleeveL: "M8.5 141 C9.5 123 12.5 111 22 105.5 L25 105 Q28.5 121 26.5 141 Z",
+    sleeveR: "M111 141 C110 123 107 111 97.6 105.5 L94.6 105 Q91.2 121 93.2 141 Z",
+  },
+  f: {
+    body: "M8.5 141 C9.5 125 12.5 114 20.5 108.6 C28.5 103.6 40 100.6 50 99.2 Q59.3 103.4 68.6 99.2 C78.6 100.6 90 103.6 98 108.6 C106 114 109 125 110.5 141 Z",
+    collar: "M49.6 101.4 L50.1 92.2 Q59.3 95.4 68.5 92.2 L69 101.4 Q59.3 105 49.6 101.4 Z",
+    collarFold: "M49.8 96.8 Q59.3 100.2 68.8 96.8",
+    cx: 59.3,
+    cb: 104,
+    slant: "M62 103.6 Q70.5 105.6 75.5 111.6 Q78 115.6 78.5 121",
+    seamL: "M25.5 108.6 Q28.8 124 27 141",
+    seamR: "M93.2 108.6 Q89.8 124 91.6 141",
+    sleeveL: "M8.5 141 C9.5 125 12.5 114 20.5 108.6 L25.5 108.6 Q28.8 124 27 141 Z",
+    sleeveR: "M110.5 141 C109 125 106 114 98 108.6 L93.2 108.6 Q89.8 124 91.6 141 Z",
+  },
+};
 
-function Torso({ fill, children }: { fill: string; children?: ReactNode }) {
+/** 몸판 + 소매 그늘 + 바깥선 */
+function Robe({ g, fill, line, collar, collarLine, children }: { g: G; fill: string; line: string; collar?: string | null; collarLine?: string; children?: ReactNode }) {
+  const o = GEO[g];
   return (
-    <g>
-      <path d={TORSO} fill={fill} />
+    <g strokeLinejoin="round">
+      <path d={o.body} fill={fill} stroke={line} strokeWidth="0.9" />
+      <path d={o.sleeveL} fill="#000" opacity="0.07" />
+      <path d={o.sleeveR} fill="#000" opacity="0.1" />
+      <path d={o.seamL} fill="none" stroke={line} strokeWidth="0.7" opacity="0.7" />
+      <path d={o.seamR} fill="none" stroke={line} strokeWidth="0.7" opacity="0.7" />
       {children}
+      {collar !== null && (
+        <g>
+          <path d={o.collar} fill={collar ?? fill} stroke={collarLine ?? line} strokeWidth="0.8" />
+          <path d={o.collarFold} fill="none" stroke={collarLine ?? line} strokeWidth="0.5" opacity="0.6" />
+          {/* 목 아래 그늘 */}
+          <path d={`M${o.cx - 9} ${o.cb - 0.6} Q${o.cx} ${o.cb + 3.4} ${o.cx + 9} ${o.cb - 0.6}`} fill="none" stroke="#000" strokeWidth="1.6" opacity="0.12" />
+        </g>
+      )}
     </g>
   );
 }
 
-const OUTFITS: Record<string, () => ReactNode> = {
-  base: () => (
-    <Torso fill="#8fb3c9">
-      <path d="M52 92 Q60 99 68 92" fill="none" stroke="#6f93a8" strokeWidth="2" />
-    </Torso>
-  ),
-  cos_outfit_tangzhuang: () => (
-    <Torso fill="#c0392b">
-      <rect x="53" y="90" width="14" height="5" rx="2" fill="#a52d22" />
-      {[102, 110, 118, 126].map((y) => (
-        <path key={y} d={`M55 ${y} H65`} stroke="#f4c542" strokeWidth="2" strokeLinecap="round" />
-      ))}
-      <path d="M60 95 V141" stroke="#f4c542" strokeWidth="1" />
-    </Torso>
-  ),
-  cos_outfit_zhongshan: () => (
-    <Torso fill="#4a5a63">
-      <path d="M51 90 L60 100 L69 90" fill="#3b4950" />
-      {[104, 112, 120, 128, 136].map((y) => (
-        <circle key={y} cx="60" cy={y} r="1.3" fill="#c9d2d6" />
-      ))}
-      <rect x="42" y="104" width="10" height="8" rx="1" fill="none" stroke="#3b4950" strokeWidth="1.5" />
-      <rect x="68" y="104" width="10" height="8" rx="1" fill="none" stroke="#3b4950" strokeWidth="1.5" />
-      <rect x="41" y="124" width="12" height="9" rx="1" fill="none" stroke="#3b4950" strokeWidth="1.5" />
-      <rect x="67" y="124" width="12" height="9" rx="1" fill="none" stroke="#3b4950" strokeWidth="1.5" />
-    </Torso>
-  ),
-  cos_outfit_qipao: () => (
-    <Torso fill="#2c4a8a">
-      <rect x="53" y="88" width="14" height="7" rx="2" fill="#24407a" />
-      <path d="M60 95 Q66 100 76 102" fill="none" stroke="#e9c46a" strokeWidth="2" />
-      {[
-        [45, 112],
-        [70, 120],
-        [52, 132],
-        [76, 134],
-        [40, 128],
-      ].map(([x, y]) => (
-        <g key={`${x}${y}`} fill="#f2a7c3">
-          <circle cx={x} cy={y} r="2.4" />
-          <circle cx={x + 2.5} cy={y + 1} r="1.6" fill="#f7d1df" />
-        </g>
-      ))}
-    </Torso>
-  ),
-  cos_outfit_xiangyun: () => (
-    <Torso fill="#3b2a24">
-      <rect x="53" y="89" width="14" height="6" rx="2" fill="#2c1f1b" />
-      <path d="M44 104 Q48 120 44 138 M76 104 Q72 120 76 138" stroke="#6b5045" strokeWidth="3" fill="none" opacity="0.7" />
-      {[101, 109, 117, 125, 133].map((y) => (
-        <circle key={y} cx="60" cy={y} r="1.5" fill="#c49a6c" />
-      ))}
-    </Torso>
-  ),
-  cos_outfit_tibetan: () => (
-    <Torso fill="#7a2e2e">
-      <path d="M48 90 Q60 104 74 90 L72 96 Q60 108 50 96 Z" fill="#f5f0e6" />
-      {["#d9372a", "#2a9d58", "#f2c230", "#2f6db5"].map((c, i) => (
-        <rect key={c} x="35" y={126 + i * 3.5} width="50" height="3.5" fill={c} />
-      ))}
-      <rect x="37" y="116" width="46" height="5" fill="#e0a43a" />
-    </Torso>
-  ),
-  cos_outfit_mongol: () => (
-    <Torso fill="#2f6db5">
-      <path d="M52 90 Q62 98 66 112" fill="none" stroke="#f2c230" strokeWidth="3" />
-      <rect x="36" y="117" width="48" height="7" fill="#e8742c" />
-      <path d="M44 141 V124 M76 141 V124" stroke="#f2c230" strokeWidth="2" />
-    </Torso>
-  ),
-  cos_outfit_dai: () => (
-    <Torso fill="#f6c1cf">
-      <rect x="35" y="112" width="50" height="29" fill="#2a9d8f" />
-      {[118, 126, 134].map((y) => (
-        <path key={y} d={`M35 ${y} L40 ${y - 3} L45 ${y} L50 ${y - 3} L55 ${y} L60 ${y - 3} L65 ${y} L70 ${y - 3} L75 ${y} L80 ${y - 3} L85 ${y}`} fill="none" stroke="#f2e3a0" strokeWidth="1.5" />
-      ))}
-      <rect x="35" y="110" width="50" height="3" fill="#e9c46a" />
-    </Torso>
-  ),
-  cos_outfit_atlas: () => (
-    <Torso fill="#d9372a">
-      {["#f2c230", "#2f6db5", "#2a9d58", "#f2c230", "#2f6db5"].map((c, i) => (
-        <path
-          key={i}
-          d={`M${40 + i * 9} 98 l3 6 -3 6 3 6 -3 6 3 6 -3 6 3 6`}
-          fill="none"
-          stroke={c}
-          strokeWidth="3"
-        />
-      ))}
-    </Torso>
-  ),
-  cos_outfit_miao: () => (
-    <Torso fill="#23264a">
-      {[0, 1, 2].map((i) => (
-        <path key={i} d={`M${46 - i * 3} ${94 + i * 5} Q60 ${106 + i * 6} ${74 + i * 3} ${94 + i * 5}`} fill="none" stroke="#dfe3ea" strokeWidth="2.5" />
-      ))}
-      {[48, 56, 64, 72].map((x) => (
-        <circle key={x} cx={x} cy="116" r="1.6" fill="#dfe3ea" />
-      ))}
-      <rect x="35" y="126" width="50" height="6" fill="#d9372a" />
-      <rect x="35" y="132" width="50" height="3" fill="#f2c230" />
-    </Torso>
-  ),
-  cos_outfit_opera: () => (
-    <g>
-      <path d={TORSO} fill="#c0392b" />
-      <circle cx="60" cy="116" r="9" fill="none" stroke="#f2c230" strokeWidth="2" />
-      <path d="M55 116 Q60 109 65 116 Q60 123 55 116" fill="#f2c230" />
-      <rect x="36" y="128" width="48" height="5" fill="#2a9d58" />
-      <path d="M33 128 Q24 136 22 141 L34 141 Z M87 122 Q98 130 100 141 L86 141 Z" fill="#fbf7f0" />
+/** 매듭단추(盘扣) — 가로 고리 */
+function Knot({ x, y, c, w = 7 }: { x: number; y: number; c: string; w?: number }) {
+  return (
+    <g stroke={c} strokeWidth="1.3" strokeLinecap="round" fill="none">
+      <path d={`M${x - w / 2} ${y} H${x + w / 2}`} />
+      <circle cx={x - w / 2} cy={y} r="1.2" fill={c} stroke="none" />
+      <circle cx={x + w / 2} cy={y} r="1.2" fill={c} stroke="none" />
     </g>
+  );
+}
+/** 꽃무늬 한 송이 */
+function Flower({ x, y, c, r = 2.4 }: { x: number; y: number; c: string; r?: number }) {
+  return (
+    <g fill={c}>
+      {[0, 72, 144, 216, 288].map((a) => (
+        <circle key={a} cx={x + Math.cos((a * Math.PI) / 180) * r * 0.8} cy={y + Math.sin((a * Math.PI) / 180) * r * 0.8} r={r * 0.62} />
+      ))}
+      <circle cx={x} cy={y} r={r * 0.4} fill="#fff6d8" />
+    </g>
+  );
+}
+/** 대각선 여밈(大襟)을 따라 놓을 매듭 자리 */
+const SLANT_KNOTS: Record<G, [number, number][]> = {
+  m: [[66, 102.4], [74, 106], [79, 114]],
+  f: [[65.5, 105], [73, 108.6], [77.5, 116]],
+};
+
+const OUTFITS: Record<string, (g: G) => ReactNode> = {
+  // 당장(唐装) — 남: 가운데 여밈 + 금색 매듭 / 여: 대각선 여밈 + 꽃무늬
+  cos_outfit_tangzhuang: (g) =>
+    g === "m" ? (
+      <Robe g="m" fill="#b8322a" line="#7d1d17" collar="#a02a22">
+        <path d="M59.8 101 V141" stroke="#7d1d17" strokeWidth="0.9" />
+        {[108, 116, 124, 132].map((y) => (
+          <Knot key={y} x={59.8} y={y} c="#f0c04a" />
+        ))}
+        <path d="M33 128 Q40 125 47 128 M73 128 Q80 125 87 128" stroke="#d9564b" strokeWidth="1" fill="none" opacity="0.7" />
+      </Robe>
+    ) : (
+      <Robe g="f" fill="#d24a5c" line="#8f2534" collar="#bb3a4b">
+        <path d={GEO.f.slant} fill="none" stroke="#f0c04a" strokeWidth="1.4" />
+        {SLANT_KNOTS.f.map(([x, y]) => (
+          <Knot key={x} x={x} y={y} c="#f6d77a" w={5} />
+        ))}
+        <Flower x={40} y={121} c="#f6b1bf" />
+        <Flower x={50} y={133} c="#f6b1bf" r={2} />
+        <Flower x={72} y={131} c="#f6b1bf" />
+        <path d="M49.6 101.4 Q59.3 105 69 101.4" stroke="#f0c04a" strokeWidth="1" fill="none" />
+      </Robe>
+    ),
+  // 중산복(中山装) — 남: 접은 깃·단추 5개·주머니 4개 / 여: 허리띠 있는 레닌복
+  cos_outfit_zhongshan: (g) =>
+    g === "m" ? (
+      <Robe g="m" fill="#4b5b62" line="#2c373c" collar={null}>
+        <path d="M48.4 96 L59.8 108 L71.2 96 L71 91 Q59.8 95 48.6 91 Z" fill="#3e4c52" stroke="#2c373c" strokeWidth="0.8" />
+        <path d="M48.4 96 L54 104 L59.8 108 M71.2 96 L65.6 104 L59.8 108" stroke="#2c373c" strokeWidth="0.8" fill="none" />
+        <path d="M59.8 108 V141" stroke="#2c373c" strokeWidth="0.9" />
+        {[113, 120, 127, 134].map((y) => (
+          <circle key={y} cx="61.6" cy={y} r="1.2" fill="#c9d2d6" />
+        ))}
+        {[
+          [36, 112],
+          [73, 112],
+        ].map(([x, y]) => (
+          <path key={x} d={`M${x} ${y} h11 v8 h-11 Z M${x} ${y} l5.5 3 l5.5 -3`} fill="none" stroke="#2c373c" strokeWidth="0.8" />
+        ))}
+        {[
+          [34, 128],
+          [73, 128],
+        ].map(([x, y]) => (
+          <path key={x} d={`M${x} ${y} h13 v11 h-13 Z M${x} ${y} h13 v3 h-13`} fill="none" stroke="#2c373c" strokeWidth="0.8" />
+        ))}
+      </Robe>
+    ) : (
+      <Robe g="f" fill="#62737b" line="#36454b" collar={null}>
+        <path d="M49.6 99 L59.3 110 L69 99 L68.6 93.6 Q59.3 97.6 50 93.6 Z" fill="#55666e" stroke="#36454b" strokeWidth="0.8" />
+        <path d="M59.3 110 V141" stroke="#36454b" strokeWidth="0.9" />
+        {[115, 122].map((y) => (
+          <circle key={y} cx="61" cy={y} r="1.2" fill="#d6dde0" />
+        ))}
+        <rect x="21" y="128" width="78" height="5" fill="#3f4e55" />
+        <rect x="56" y="127.4" width="6.6" height="6.2" rx="1" fill="none" stroke="#d6dde0" strokeWidth="1" />
+        <path d="M70 114 q5 2 10 0" stroke="#36454b" strokeWidth="0.8" fill="none" />
+        <path d="M39 114 q5 2 10 0" stroke="#36454b" strokeWidth="0.8" fill="none" />
+      </Robe>
+    ),
+  // 치파오(旗袍) — 여: 높은 깃·대각선 여밈·꽃 / 남: 같은 결의 장삼(长衫), 둥근 무늬
+  cos_outfit_qipao: (g) =>
+    g === "f" ? (
+      <Robe g="f" fill="#2c4a8a" line="#18295a" collar="#24407a">
+        <path d={GEO.f.slant} fill="none" stroke="#e9c46a" strokeWidth="1.4" />
+        {SLANT_KNOTS.f.map(([x, y]) => (
+          <Knot key={x} x={x} y={y} c="#f2d58a" w={5} />
+        ))}
+        {[
+          [38, 118],
+          [47, 131],
+          [70, 125],
+          [80, 136],
+          [57, 139],
+        ].map(([x, y]) => (
+          <g key={`${x}${y}`}>
+            <Flower x={x} y={y} c="#f2a7c3" r={2.6} />
+            <path d={`M${x + 2} ${y + 2.5} q3 2 5 0`} stroke="#6fae8a" strokeWidth="1" fill="none" />
+          </g>
+        ))}
+        <path d="M49.6 101.4 Q59.3 105 69 101.4 M50.1 92.2 Q59.3 95.4 68.5 92.2" stroke="#e9c46a" strokeWidth="0.9" fill="none" />
+      </Robe>
+    ) : (
+      <Robe g="m" fill="#22355f" line="#121d38" collar="#1b2b4f">
+        <path d={GEO.m.slant} fill="none" stroke="#121d38" strokeWidth="1.1" />
+        {SLANT_KNOTS.m.map(([x, y]) => (
+          <Knot key={x} x={x} y={y} c="#c8d3ea" w={5} />
+        ))}
+        {[
+          [40, 122],
+          [74, 132],
+          [48, 138],
+        ].map(([x, y]) => (
+          <g key={x} fill="none" stroke="#3b5287" strokeWidth="1">
+            <circle cx={x} cy={y} r="4" />
+            <circle cx={x} cy={y} r="1.6" />
+          </g>
+        ))}
+      </Robe>
+    ),
+  // 샹윈사(香云纱) — 광둥 순더의 윤기 나는 비단, 남: 가운데 단추 / 여: 대각선 여밈
+  cos_outfit_xiangyun: (g) => (
+    <Robe g={g} fill="#3b2a24" line="#1e1411" collar="#2e201b">
+      <path d="M30 112 Q36 124 33 141 M88 112 Q83 126 86 141" stroke="#6b5045" strokeWidth="3" fill="none" opacity="0.55" />
+      <path d="M42 106 Q45 116 43 126" stroke="#8a6656" strokeWidth="1.6" fill="none" opacity="0.4" />
+      {g === "m" ? (
+        <>
+          <path d="M59.8 101 V141" stroke="#1e1411" strokeWidth="0.9" />
+          {[107, 114, 121, 128, 135].map((y) => (
+            <circle key={y} cx="59.8" cy={y} r="1.5" fill="#c49a6c" stroke="#7a5a3a" strokeWidth="0.4" />
+          ))}
+        </>
+      ) : (
+        <>
+          <path d={GEO.f.slant} fill="none" stroke="#1e1411" strokeWidth="1.1" />
+          {SLANT_KNOTS.f.map(([x, y]) => (
+            <Knot key={x} x={x} y={y} c="#c49a6c" w={5} />
+          ))}
+          <path d="M21 136 Q60 131 99 136" stroke="#c49a6c" strokeWidth="1" fill="none" opacity="0.7" />
+        </>
+      )}
+    </Robe>
   ),
+  // 티베트 추바 — 남: 털 깃 대각선 + 허리띠 / 여: 흰 블라우스 깃 + 줄무늬 앞치마(邦典)
+  cos_outfit_tibetan: (g) =>
+    g === "m" ? (
+      <Robe g="m" fill="#7a2e2e" line="#4c1a1a" collar={null}>
+        <path d="M48.6 96 Q56 99 60 101 L84 128 L76 132 L52 104 Q48 100 48.6 96 Z" fill="#f3ece0" stroke="#cdbfa8" strokeWidth="0.8" />
+        <path d="M71 96 Q66 99 61 102" stroke="#f3ece0" strokeWidth="4" fill="none" strokeLinecap="round" />
+        <rect x="12" y="130" width="96" height="6" fill="#e0a43a" stroke="#a8761f" strokeWidth="0.6" />
+        <circle cx="44" cy="133" r="2.2" fill="#2a9d8f" />
+      </Robe>
+    ) : (
+      <Robe g="f" fill="#6e2a35" line="#43161e" collar="#f5f0e6" collarLine="#cdbfa8">
+        <path d="M50 99.2 L59.3 108 L68.6 99.2 L66 104 L59.3 111 L52.6 104 Z" fill="#f5f0e6" />
+        <path d={GEO.f.slant} fill="none" stroke="#e0a43a" strokeWidth="1.2" />
+        <rect x="33" y="122" width="53" height="19" fill="#f5f0e6" />
+        {["#d9372a", "#2a9d58", "#f2c230", "#2f6db5", "#d9372a", "#f2c230"].map((c, i) => (
+          <rect key={i} x="33.6" y={123 + i * 3} width="51.8" height="3" fill={c} />
+        ))}
+        <rect x="18" y="119" width="84" height="3.4" fill="#e0a43a" />
+      </Robe>
+    ),
+  // 몽골 델 — 남: 금색 테 대각선 + 주황 허리띠 / 여: 솟은 어깨·은 장식
+  cos_outfit_mongol: (g) =>
+    g === "m" ? (
+      <Robe g="m" fill="#2f6db5" line="#1a4378" collar="#f2c230" collarLine="#a8841a">
+        <path d={GEO.m.slant} fill="none" stroke="#f2c230" strokeWidth="3" />
+        <rect x="11" y="124" width="98" height="8" fill="#e8742c" stroke="#a84d16" strokeWidth="0.6" />
+        <path d="M30 132 V141 M90 132 V141" stroke="#f2c230" strokeWidth="2" />
+      </Robe>
+    ) : (
+      <g>
+        <path d="M15 114 Q14 102 26 104 Q30 106 30 112 Z M105 114 Q106 102 94 104 Q90 106 90 112 Z" fill="#4a86c9" stroke="#1a4378" strokeWidth="0.8" />
+        <Robe g="f" fill="#4a86c9" line="#1a4378" collar="#f2c230" collarLine="#a8841a">
+          <path d={GEO.f.slant} fill="none" stroke="#f2c230" strokeWidth="2.6" />
+          <path d="M18 110 Q24 104 30 110 M102 110 Q96 104 90 110" stroke="#f2c230" strokeWidth="1.6" fill="none" />
+          <rect x="15" y="128" width="90" height="6" fill="#e86a8a" stroke="#a83a5a" strokeWidth="0.6" />
+          {[48, 54, 60, 66].map((x) => (
+            <circle key={x} cx={x - 0.7} cy="137.5" r="1.5" fill="#dfe3ea" stroke="#9aa3ad" strokeWidth="0.4" />
+          ))}
+          <circle cx="49.6" cy="106" r="1.6" fill="#d9372a" />
+        </Robe>
+      </g>
+    ),
+  // 다이족 — 여: 몸에 붙는 짧은 상의 + 통치마 / 남: 깃 없는 흰 저고리 + 허리천
+  cos_outfit_dai: (g) =>
+    g === "f" ? (
+      <Robe g="f" fill="#f6c1cf" line="#c27a8f" collar={null}>
+        <path d="M50 99.2 Q59.3 106 68.6 99.2" fill="none" stroke="#c27a8f" strokeWidth="0.9" />
+        <path d="M59.3 104 V118" stroke="#c27a8f" strokeWidth="0.8" />
+        {[108, 113].map((y) => (
+          <circle key={y} cx="59.3" cy={y} r="1" fill="#fff" />
+        ))}
+        <path d="M14 120 Q60 116 106 120 L110.5 141 L8.5 141 Z" fill="#2a9d8f" stroke="#17675e" strokeWidth="0.8" />
+        <rect x="13" y="118.4" width="94" height="3" fill="#e9c46a" />
+        {[127, 135].map((y) => (
+          <path key={y} d={`M13 ${y} ${Array.from({ length: 12 }, (_, i) => `L${17 + i * 8} ${y - 3} L${21 + i * 8} ${y}`).join(" ")}`} fill="none" stroke="#f2e3a0" strokeWidth="1.2" />
+        ))}
+      </Robe>
+    ) : (
+      <Robe g="m" fill="#f3efe6" line="#b5aa93" collar={null}>
+        <path d="M48.6 96 Q59.8 103 71 96" fill="none" stroke="#b5aa93" strokeWidth="0.9" />
+        <path d="M59.8 101 V141" stroke="#b5aa93" strokeWidth="0.8" />
+        {[107, 114, 121].map((y) => (
+          <Knot key={y} x={59.8} y={y} c="#8a7c60" w={5} />
+        ))}
+        <rect x="11" y="128" width="98" height="7" fill="#2a9d8f" stroke="#17675e" strokeWidth="0.6" />
+        <path d="M11 131.5 H109" stroke="#e9c46a" strokeWidth="0.9" />
+      </Robe>
+    ),
+  // 아틀라스(艾德莱斯) 비단 — 여: 물결 무늬 원피스 / 남: 세로 줄무늬 차판 + 허리띠
+  cos_outfit_atlas: (g) =>
+    g === "f" ? (
+      <Robe g="f" fill="#d9372a" line="#8f1f16" collar={null}>
+        <path d="M50 99.2 Q59.3 107 68.6 99.2" fill="none" stroke="#8f1f16" strokeWidth="0.9" />
+        {["#f2c230", "#2f6db5", "#2a9d58", "#f2c230", "#2f6db5", "#2a9d58", "#f2c230"].map((c, i) => (
+          <path key={`z${i}`} d={`M${30 + i * 10} 108 l3 5 -3 5 3 5 -3 5 3 5 -3 5 3 5`} fill="none" stroke={c} strokeWidth="2.6" strokeLinejoin="round" />
+        ))}
+      </Robe>
+    ) : (
+      <Robe g="m" fill="#3b2f63" line="#211a3a" collar={null}>
+        <path d="M48.6 96 L59.8 112 L71 96" fill="#f3efe6" stroke="#b5aa93" strokeWidth="0.8" />
+        {[30, 38, 46, 74, 82, 90].map((x, i) => (
+          <path key={x} d={`M${x} ${106 - Math.abs(x - 60) / 10} V141`} stroke={i % 2 ? "#2a9d58" : "#c8a24a"} strokeWidth="2.2" />
+        ))}
+        <path d="M59.8 112 V141" stroke="#211a3a" strokeWidth="1" />
+        <rect x="11" y="127" width="98" height="6" fill="#d9372a" stroke="#8f1f16" strokeWidth="0.6" />
+      </Robe>
+    ),
+  // 먀오족 — 여: 은 목걸이(银项圈)와 수놓은 띠 / 남: 짙은 저고리 + 수놓은 띠
+  cos_outfit_miao: (g) =>
+    g === "f" ? (
+      <Robe g="f" fill="#23264a" line="#11132a" collar={null}>
+        <path d="M27 110 Q59.3 126 91.6 110 L92 116 Q59.3 132 27 116 Z" fill="#d9372a" />
+        <path d="M27 116 Q59.3 132 92 116" stroke="#f2c230" strokeWidth="1.6" fill="none" />
+        {[0, 1, 2].map((i) => (
+          <path key={i} d={`M${49 - i * 3.5} ${98 + i * 3.4} Q59.3 ${107 + i * 4.6} ${69.6 + i * 3.5} ${98 + i * 3.4}`} fill="none" stroke="#e7ebf1" strokeWidth={2.6 - i * 0.3} strokeLinecap="round" />
+        ))}
+        {[47, 53, 59.3, 65.6, 71.6].map((x) => (
+          <path key={x} d={`M${x} ${113 + (Math.abs(x - 59.3) < 1 ? 1.4 : 0)} v4`} stroke="#e7ebf1" strokeWidth="1.2" strokeLinecap="round" />
+        ))}
+      </Robe>
+    ) : (
+      <Robe g="m" fill="#23264a" line="#11132a" collar="#1a1c38">
+        <path d={GEO.m.slant} fill="none" stroke="#d9372a" strokeWidth="3" />
+        <path d={GEO.m.slant} fill="none" stroke="#f2c230" strokeWidth="0.9" />
+        <rect x="11" y="128" width="98" height="7" fill="#d9372a" />
+        <path d="M11 131.5 H109" stroke="#f2c230" strokeWidth="1" strokeDasharray="2 2" />
+      </Robe>
+    ),
+  // 경극 — 남: 붉은 관복 + 둥근 흉배·옥대 / 여: 화단(花旦) 구름 어깨장식(云肩) + 물소매
+  cos_outfit_opera: (g) =>
+    g === "m" ? (
+      <Robe g="m" fill="#c0392b" line="#7d1d17" collar="#2a9d58" collarLine="#17675e">
+        <path d={GEO.m.slant} fill="none" stroke="#2a9d58" strokeWidth="2.4" />
+        <circle cx="59.8" cy="118" r="9" fill="#d84a3b" stroke="#f2c230" strokeWidth="1.8" />
+        <path d="M54.6 118 Q59.8 111 65 118 Q59.8 125 54.6 118" fill="#f2c230" />
+        <path d="M12 131 Q60 141 108 131" stroke="#e6d07a" strokeWidth="4" fill="none" />
+        <path d="M8.5 141 L10 133 L22 141 Z M111 141 L110 133 L98 141 Z" fill="#fbf7f0" />
+      </Robe>
+    ) : (
+      <Robe g="f" fill="#e9799a" line="#a3405e" collar="#f7d6e0" collarLine="#c27a8f">
+        {/* 구름 어깨장식 */}
+        <path d="M28 108 Q32 100 40 104 Q44 97 51 101 Q59.3 108 67.6 101 Q74.6 97 78.6 104 Q86.6 100 90.6 108 Q86 114 80 113 Q76 120 69 117 Q59.3 124 49.6 117 Q42.6 120 38.6 113 Q32.6 114 28 108 Z" fill="#f2c230" stroke="#a8841a" strokeWidth="0.7" />
+        <path d="M34 109 Q40 106 44 110 M74.6 110 Q78.6 106 84.6 109 M53 112 Q59.3 116 65.6 112" stroke="#d9372a" strokeWidth="1" fill="none" />
+        <Flower x={59.3} y={128} c="#fbe3ea" r={3} />
+        <path d="M8.5 141 C9 134 11 130 14 128 L22 141 Z M110.5 141 C110 134 108 130 105 128 L97 141 Z" fill="#fbf7f0" stroke="#d8cfc2" strokeWidth="0.6" />
+      </Robe>
+    ),
 };
 
 const HATS: Record<string, () => ReactNode> = {
@@ -349,7 +553,6 @@ const DEFAULT_HAIR: Record<AvatarGender, string> = { male: "h04", female: "h12" 
 
 // 예전 SVG 머리(얼굴 크기 44)에 맞춰 그린 모자·소품·중국풍 의상을 새 몸 크기에 맞추는 변환
 const HEAD_FIT = "translate(60 16) scale(1.28) translate(-60 -30)";
-const TORSO_FIT = "translate(60 102) scale(1.93 1.3) translate(-60 -93)";
 
 export default function ChineseAvatar({
   looks,
@@ -398,7 +601,7 @@ export default function ChineseAvatar({
         <g className="cav-body">
           <image href={`/avatar/base_${g}.webp`} x={base.place[0]} y={base.place[1]} width={base.place[2]} height={base.place[3]} />
           {costume ? (
-            <g transform={TORSO_FIT}>{costume()}</g>
+            costume(g)
           ) : (
             top && <image href={`/avatar/${top.id}.webp`} x={top.place![g][0]} y={top.place![g][1]} width={top.place![g][2]} height={top.place![g][3]} />
           )}
