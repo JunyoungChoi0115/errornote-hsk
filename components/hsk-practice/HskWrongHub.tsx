@@ -7,6 +7,8 @@ import { indexBank } from "@/lib/hsk-practice/assignment";
 import { QLABEL_KO } from "@/lib/hsk-practice/constants";
 import type { QuizItem } from "@/lib/hsk-practice/types";
 import WorksheetSolver from "./WorksheetSolver";
+import { GRADUATED, REVIEW_GAPS, gradeReview, isDue, reviewOf } from "@/lib/hsk-practice/review";
+import { todayStr } from "@/lib/hsk-practice/progress";
 
 // 오류 탭 — HSK 오답 한곳에 모으기: 문제 탭 · 실전 HSK · 배포 과제 · 교수님께 보낸 풀이의 오답을
 // 문항 은행 유형별로 묶고, 유형별(또는 전체)로 다시 풀 수 있게 한다.
@@ -35,9 +37,9 @@ const strip = (h: string) => h.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, 
 
 export default function HskWrongHub() {
   const { data } = useHskData("questions");
-  const { progress } = useHskProgress();
+  const { progress, update } = useHskProgress();
   const [api, setApi] = useState<ApiData | null>(null);
-  const [solve, setSolve] = useState<{ title: string; items: QuizItem[] } | null>(null);
+  const [solve, setSolve] = useState<{ title: string; items: QuizItem[]; review?: boolean } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
@@ -106,8 +108,27 @@ export default function HskWrongHub() {
       .sort((a, b) => b.list.length - a.list.length);
   }, [data, api, progress]);
 
+  // 간격 복습 — 오늘 복습할 오답(틀린 다음 날 → 3일 → 7일 → 14일)
+  const today = todayStr();
+  const all = groups ? groups.flatMap((g) => g.list) : [];
+  const recs = all.map((e) => ({ e, r: reviewOf(progress?.review?.[e.item.id], e.at) }));
+  const due = recs.filter((x) => isDue(x.r, today)).sort((a, b) => (a.r.due < b.r.due ? -1 : 1));
+  const graduated = recs.filter((x) => x.r.s >= GRADUATED).length;
+  const upcoming = recs.filter((x) => x.r.s < GRADUATED && x.r.due > today).sort((a, b) => (a.r.due < b.r.due ? -1 : 1))[0];
+
+  const onReviewed = (results: { id: string; ok: boolean }[]) => {
+    const byId = new Map(recs.map((x) => [x.e.item.id, x]));
+    update((d) => {
+      d.review = d.review ?? {};
+      results.forEach(({ id, ok }) => {
+        const x = byId.get(id);
+        if (x) d.review[id] = gradeReview(x.r, ok, today);
+      });
+    }, { correct: results.filter((r) => r.ok).length });
+  };
+
   if (solve) {
-    return <WorksheetSolver items={solve.items} title={solve.title} onBack={() => setSolve(null)} />;
+    return <WorksheetSolver items={solve.items} title={solve.title} onBack={() => setSolve(null)} onGraded={solve.review ? onReviewed : undefined} />;
   }
   if (!groups) {
     return <div className="h-24 animate-pulse rounded-xl3 bg-surface" aria-busy="true" aria-label="HSK 오답 불러오는 중" />;
@@ -131,6 +152,33 @@ export default function HskWrongHub() {
         </span>
       </div>
       <p className="mt-0.5 text-[12px] text-bodytx">문제 탭 · 실전 HSK · 배포 과제 · 교수님께 보낸 풀이에서 틀린 문제를 유형별로 모았어요.</p>
+
+      {total > 0 && (
+        <div className="mt-3 rounded-xl2 border border-seal/30 bg-surface p-3" aria-label="오늘의 오답 복습">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="min-w-0 flex-1 text-[13.5px] font-bold text-ink">
+              🔁 오늘 복습할 오답 <span className="text-seal">{due.length}</span>문항
+            </p>
+            <button
+              type="button"
+              disabled={!due.length}
+              onClick={() => {
+                setSolve({ title: "오늘의 오답 복습", items: due.slice(0, 20).map((x) => x.e.item), review: true });
+                window.scrollTo(0, 0);
+              }}
+              className="hsk-btn disabled:opacity-50"
+            >
+              {due.length ? `복습 시작${due.length > 20 ? " (20문항)" : ""}` : "오늘은 끝!"}
+            </button>
+          </div>
+          <p className="mt-1 text-[11.5px] text-bodytx">
+            틀린 문제를 {REVIEW_GAPS.join("·")}일 간격으로 다시 내요. 맞히면 다음 간격으로, 또 틀리면 내일 다시. 4번 연속 맞히면 졸업이에요.
+          </p>
+          <p className="mt-0.5 text-[11.5px] text-muted">
+            졸업 {graduated}문항{upcoming && !due.length ? ` · 다음 복습 ${upcoming.r.due.slice(5).replace("-", "/")}` : ""}
+          </p>
+        </div>
+      )}
 
       {!total ? (
         <p className="mt-3 text-[13px] text-jade">아직 틀린 HSK 문제가 없어요. 👏</p>

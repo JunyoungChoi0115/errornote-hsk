@@ -178,6 +178,8 @@ export interface HskProgress {
     wrong: Record<string, WrongRecord>
     done: Record<string, { d: string; ok: boolean }>
   }
+  /** 오답 간격 복습 상태(lib/hsk-practice/review.ts) */
+  review: Record<string, { s: number; due: string }>
   settings: {
     newPerDay: number
     friendOn?: boolean

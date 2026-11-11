@@ -28,6 +28,7 @@ export function normProgress(raw: unknown): HskProgress {
       wrong: obj(quiz.wrong, {}),
       done: obj(quiz.done, {}),
     },
+    review: obj(s.review, {}),
     settings,
   }
 }
