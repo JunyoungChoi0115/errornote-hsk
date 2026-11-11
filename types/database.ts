@@ -2445,6 +2445,7 @@ export type Database = {
           outfit: string | null
           acc: string | null
           bg: string | null
+          gender: 'female' | 'male'
           updated_at: string
         }
         Insert: {
@@ -2453,6 +2454,7 @@ export type Database = {
           outfit?: string | null
           acc?: string | null
           bg?: string | null
+          gender?: 'female' | 'male'
           updated_at?: string
         }
         Update: {
@@ -2460,6 +2462,7 @@ export type Database = {
           outfit?: string | null
           acc?: string | null
           bg?: string | null
+          gender?: 'female' | 'male'
           updated_at?: string
         }
         Relationships: []

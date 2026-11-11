@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Lock, Sparkles } from "lucide-react";
 import ChineseAvatar, { COSTUME_NOTE, type AvatarLooks, type AvatarSlot } from "./ChineseAvatar";
-import { publishAvatar, useAvatar, wear, type CostumeItem } from "./use-avatar";
+import { publishAvatar, setGender, useAvatar, wear, type CostumeItem } from "./use-avatar";
 
 // 아바타 꾸미기 뽑기 — 보석(도장)으로 중국 각 지역·민족의 의상·머리·소품·배경을 뽑아 입힌다.
 const SLOT_TABS: { slot: AvatarSlot; label: string }[] = [
@@ -70,6 +70,27 @@ export default function AvatarStudio({ cost }: { cost: number }) {
           <ChineseAvatar looks={shown} size={170} />
         </div>
         <div className="w-full min-w-0 flex-1 space-y-2">
+          <div className="flex items-center gap-1.5" role="group" aria-label="아바타 성별">
+            <span className="text-[12px] font-semibold text-muted">아바타</span>
+            {(
+              [
+                ["female", "여성"],
+                ["male", "남성"],
+              ] as const
+            ).map(([g, label]) => (
+              <button
+                key={g}
+                type="button"
+                aria-pressed={(looks.gender ?? "female") === g}
+                onClick={() => void setGender(g).then((ok) => !ok && setErr("저장하지 못했어요. 다시 해 주세요."))}
+                className={`rounded-full px-3 py-1 text-[12.5px] font-bold transition-transform active:scale-95 ${
+                  (looks.gender ?? "female") === g ? "bg-seal text-white" : "border border-line2 bg-surface text-bodytx"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <p className="text-[13px] text-bodytx">
             내 보석 <b className="text-[18px] text-ink">💎 {state.coins}</b>
             <span className="ml-2 text-muted">
@@ -136,7 +157,7 @@ export default function AvatarStudio({ cost }: { cost: number }) {
                 }`}
               >
                 <span className={it.owned ? "" : "opacity-35 grayscale"}>
-                  <ChineseAvatar looks={{ [tab]: it.code }} size={64} animated={false} title={it.name_ko} />
+                  <ChineseAvatar looks={{ gender: looks.gender, [tab]: it.code }} size={64} animated={false} title={it.name_ko} />
                 </span>
                 <span className="text-[12.5px] font-semibold text-ink">
                   {!it.owned && <Lock size={11} className="mr-0.5 inline" aria-hidden />}

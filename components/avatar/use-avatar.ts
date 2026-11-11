@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { AvatarLooks, AvatarSlot } from "./ChineseAvatar";
+import type { AvatarGender, AvatarLooks, AvatarSlot } from "./ChineseAvatar";
 
 export interface CostumeItem {
   code: string;
@@ -69,4 +69,14 @@ export async function wear(slot: AvatarSlot, code: string | null): Promise<Avata
   const j = (await r.json()) as { looks: AvatarLooks };
   if (cache) publishAvatar({ ...cache, looks: j.looks });
   return j.looks;
+}
+
+export async function setGender(gender: AvatarGender): Promise<boolean> {
+  if (cache) publishAvatar({ ...cache, looks: { ...cache.looks, gender } }); // 바로 반영
+  const r = await fetch("/api/avatar", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ gender }),
+  });
+  return r.ok;
 }

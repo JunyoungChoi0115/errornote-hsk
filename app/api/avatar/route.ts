@@ -34,7 +34,7 @@ export async function GET() {
   const [{ data: items }, have, { data: looks }, { data: stats }] = await Promise.all([
     admin.from('reward_items').select('code, slot, name_ko, name_zh, rarity, icon, sort_order').eq('category', 'costume').order('sort_order'),
     owned(auth.userId),
-    createServerClient().from('avatar_looks').select('hat, outfit, acc, bg').eq('student_id', auth.userId).maybeSingle(),
+    createServerClient().from('avatar_looks').select('hat, outfit, acc, bg, gender').eq('student_id', auth.userId).maybeSingle(),
     createServerClient().from('gamification_stats').select('activity_coins').eq('student_id', auth.userId).maybeSingle(),
   ])
   return NextResponse.json({
@@ -51,7 +51,15 @@ export async function PUT(req: Request) {
   } catch (err) {
     return authFail(err)
   }
-  const body = (await req.json().catch(() => ({}))) as { slot?: string; code?: string | null }
+  const body = (await req.json().catch(() => ({}))) as { slot?: string; code?: string | null; gender?: string }
+  if (body.gender) {
+    if (body.gender !== 'female' && body.gender !== 'male') return NextResponse.json({ error: '알 수 없는 성별' }, { status: 400 })
+    const { data: cur0 } = await createAdminClient().from('avatar_looks').select('hat, outfit, acc, bg, gender').eq('student_id', auth.userId).maybeSingle()
+    const looks = { hat: cur0?.hat ?? null, outfit: cur0?.outfit ?? null, acc: cur0?.acc ?? null, bg: cur0?.bg ?? null, gender: body.gender as 'female' | 'male' }
+    const { error } = await createAdminClient().from('avatar_looks').upsert({ student_id: auth.userId, ...looks, updated_at: new Date().toISOString() })
+    if (error) return NextResponse.json({ error: '저장하지 못했어요' }, { status: 500 })
+    return NextResponse.json({ looks })
+  }
   const slot = body.slot as Slot
   if (!SLOTS.includes(slot)) return NextResponse.json({ error: '알 수 없는 자리' }, { status: 400 })
   const code = body.code ?? null
@@ -60,8 +68,8 @@ export async function PUT(req: Request) {
     if (!item || item.slot !== slot) return NextResponse.json({ error: '이 자리에 입힐 수 없는 아이템이에요' }, { status: 400 })
     if (!(await owned(auth.userId)).has(code)) return NextResponse.json({ error: '아직 없는 아이템이에요' }, { status: 403 })
   }
-  const { data: cur } = await createAdminClient().from('avatar_looks').select('hat, outfit, acc, bg').eq('student_id', auth.userId).maybeSingle()
-  const next = { hat: cur?.hat ?? null, outfit: cur?.outfit ?? null, acc: cur?.acc ?? null, bg: cur?.bg ?? null, [slot]: code }
+  const { data: cur } = await createAdminClient().from('avatar_looks').select('hat, outfit, acc, bg, gender').eq('student_id', auth.userId).maybeSingle()
+  const next = { hat: cur?.hat ?? null, outfit: cur?.outfit ?? null, acc: cur?.acc ?? null, bg: cur?.bg ?? null, gender: cur?.gender ?? 'female', [slot]: code }
   const { error } = await createAdminClient()
     .from('avatar_looks')
     .upsert({ student_id: auth.userId, ...next, updated_at: new Date().toISOString() })

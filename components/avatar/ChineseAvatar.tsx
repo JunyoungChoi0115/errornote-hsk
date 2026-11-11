@@ -4,7 +4,8 @@
 import type { ReactNode } from "react";
 
 export type AvatarSlot = "hat" | "outfit" | "acc" | "bg";
-export type AvatarLooks = Partial<Record<AvatarSlot, string | null>>;
+export type AvatarGender = "female" | "male";
+export type AvatarLooks = Partial<Record<AvatarSlot, string | null>> & { gender?: AvatarGender | null };
 
 /** 아이템 한 줄 설명(지역·민족 의상 소개) */
 export const COSTUME_NOTE: Record<string, string> = {
@@ -41,6 +42,7 @@ export const COSTUME_NOTE: Record<string, string> = {
 
 const SKIN = "#f4d3b8";
 const HAIR = "#2b2421";
+const HAIR_HI = "#5a4038";
 const TORSO = "M33 141 L37 100 Q60 86 83 100 L87 141 Z";
 
 function Torso({ fill, children }: { fill: string; children?: ReactNode }) {
@@ -355,6 +357,7 @@ export default function ChineseAvatar({
   const acc = looks.acc ? ACCS[looks.acc] : undefined;
   const bg = (looks.bg && BGS[looks.bg]) || BGS.base;
   const a = animated ? "" : " cav-still";
+  const female = (looks.gender ?? "female") === "female";
   return (
     <svg viewBox="0 0 120 140" width={size} height={(size * 140) / 120} role="img" aria-label={title} className={`cav${a}`}>
       <defs>
@@ -365,21 +368,74 @@ export default function ChineseAvatar({
       <g clipPath="url(#cav-clip)">
         {bg()}
         <g className="cav-body">
+          {/* 뒷머리(여성: 어깨까지 오는 긴 생머리) */}
+          {female && (
+            <path d="M35 52 Q32 26 60 25 Q88 26 85 52 L88 104 Q80 109 74 102 L76 62 Q60 50 44 62 L46 102 Q40 109 32 104 Z" fill={HAIR} />
+          )}
           {outfit()}
           {/* 목·손 */}
-          <rect x="54" y="78" width="12" height="12" fill={SKIN} />
+          <path d="M54 74 H66 V90 Q60 94 54 90 Z" fill="#ecc3a6" />
           <circle cx="36" cy="124" r="5" fill={SKIN} />
           <circle cx="86" cy="116" r="5" fill={SKIN} />
-          {/* 얼굴 */}
-          <circle cx="60" cy="56" r="24" fill={SKIN} />
-          <path d="M36 56 Q36 30 60 30 Q84 30 84 56 Q78 41 60 41 Q42 41 36 56 Z" fill={HAIR} />
+          {/* 얼굴 — 갸름한 턱선 */}
+          <path d="M38 52 Q38 30 60 30 Q82 30 82 52 Q82 68 71 77 Q60 84 49 77 Q38 68 38 52 Z" fill={SKIN} />
+          <ellipse cx="38.5" cy="57" rx="2.5" ry="4" fill="#ecc3a6" />
+          <ellipse cx="81.5" cy="57" rx="2.5" ry="4" fill="#ecc3a6" />
+          {/* 앞머리 */}
+          {female ? (
+            <g>
+              <path d="M37 54 Q36 28 60 27 Q84 28 83 54 Q79 42 70 39 Q66 47 58 43 Q50 49 42 46 Q39 50 37 54 Z" fill={HAIR} />
+              <path d="M38 52 Q36 70 41 84 Q37 72 39 60 Z M82 52 Q84 70 79 84 Q83 72 81 60 Z" fill={HAIR} />
+              <path d="M48 32 Q56 29 64 31" fill="none" stroke={HAIR_HI} strokeWidth="1.6" strokeLinecap="round" />
+            </g>
+          ) : (
+            <g>
+              <path d="M37 54 Q34 27 60 25 Q86 26 83 52 Q81 40 74 37 Q70 43 62 39 Q54 44 46 40 Q41 44 37 54 Z" fill={HAIR} />
+              <path d="M37 54 Q36 46 40 42 L41 56 Z M83 52 Q84 46 80 42 L79 56 Z" fill={HAIR} />
+              <path d="M50 30 Q58 27 66 29" fill="none" stroke={HAIR_HI} strokeWidth="1.6" strokeLinecap="round" />
+            </g>
+          )}
+          {/* 눈썹 */}
+          {female ? (
+            <path d="M46 50 Q50 48 54 49.5 M66 49.5 Q70 48 74 50" fill="none" stroke="#5a4038" strokeWidth="1.1" strokeLinecap="round" />
+          ) : (
+            <path d="M45 50 Q50 47.5 55 49 M65 49 Q70 47.5 75 50" fill="none" stroke={HAIR} strokeWidth="1.9" strokeLinecap="round" />
+          )}
+          {/* 눈 — 눈동자·하이라이트·쌍꺼풀 선 */}
           <g className="cav-eyes">
-            <ellipse cx="51" cy="58" rx="2.3" ry="3" fill={HAIR} />
-            <ellipse cx="69" cy="58" rx="2.3" ry="3" fill={HAIR} />
+            {[51, 69].map((cx, k) => (
+              <g key={cx}>
+                <ellipse cx={cx} cy="58" rx={female ? 3.6 : 3.1} ry={female ? 4.4 : 3.7} fill="#3a2622" />
+                <ellipse cx={cx} cy="59.5" rx={female ? 2.4 : 2} ry={female ? 2.6 : 2.1} fill="#7a4d3a" />
+                <circle cx={cx - 1.2} cy="56.4" r={female ? 1.3 : 1.1} fill="#fff" />
+                <circle cx={cx + 1.3} cy="60.6" r="0.6" fill="#fff" opacity="0.8" />
+                <path
+                  d={`M${cx - 4.4} 55.6 Q${cx} ${female ? 52.4 : 53.2} ${cx + 4.4} 55.6`}
+                  fill="none"
+                  stroke="#2b1c18"
+                  strokeWidth={female ? 1.5 : 1.3}
+                  strokeLinecap="round"
+                />
+                {female && (
+                  <path
+                    d={k === 0 ? `M${cx - 4.2} 55.8 l-1.6 -1.4` : `M${cx + 4.2} 55.8 l1.6 -1.4`}
+                    stroke="#2b1c18"
+                    strokeWidth="1.1"
+                    strokeLinecap="round"
+                  />
+                )}
+              </g>
+            ))}
           </g>
-          <circle cx="46" cy="65" r="3" fill="#f2a7a0" opacity="0.6" />
-          <circle cx="74" cy="65" r="3" fill="#f2a7a0" opacity="0.6" />
-          <path d="M56 67 Q60 70 64 67" fill="none" stroke="#9c4a3a" strokeWidth="1.6" strokeLinecap="round" />
+          {/* 코·볼·입 */}
+          <path d="M60.5 62.5 Q61.5 65 59.6 65.6" fill="none" stroke="#d9a68a" strokeWidth="1" strokeLinecap="round" />
+          <ellipse cx="45.5" cy="66" rx="3.6" ry="2.2" fill="#f4a0a0" opacity={female ? 0.55 : 0.3} />
+          <ellipse cx="74.5" cy="66" rx="3.6" ry="2.2" fill="#f4a0a0" opacity={female ? 0.55 : 0.3} />
+          {female ? (
+            <path d="M56.5 69.5 Q60 72.5 63.5 69.5 Q60 71 56.5 69.5 Z" fill="#e0607a" stroke="#c94a63" strokeWidth="0.8" strokeLinejoin="round" />
+          ) : (
+            <path d="M56.5 69.5 Q60 72 63.5 69.5" fill="none" stroke="#a5503f" strokeWidth="1.4" strokeLinecap="round" />
+          )}
           {hat && <g className="cav-hat">{hat()}</g>}
           {acc && <g className="cav-acc">{acc()}</g>}
         </g>
