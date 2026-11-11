@@ -69,7 +69,7 @@ export async function PUT(req: Request) {
     if (!(await owned(auth.userId)).has(code)) return NextResponse.json({ error: '아직 없는 아이템이에요' }, { status: 403 })
   }
   const { data: cur } = await createAdminClient().from('avatar_looks').select('hat, outfit, acc, bg, gender').eq('student_id', auth.userId).maybeSingle()
-  const next = { hat: cur?.hat ?? null, outfit: cur?.outfit ?? null, acc: cur?.acc ?? null, bg: cur?.bg ?? null, gender: cur?.gender ?? 'female', [slot]: code }
+  const next = { hat: cur?.hat ?? null, outfit: cur?.outfit ?? null, acc: cur?.acc ?? null, bg: cur?.bg ?? null, gender: (cur?.gender ?? 'female') as 'female' | 'male', [slot]: code }
   const { error } = await createAdminClient()
     .from('avatar_looks')
     .upsert({ student_id: auth.userId, ...next, updated_at: new Date().toISOString() })
