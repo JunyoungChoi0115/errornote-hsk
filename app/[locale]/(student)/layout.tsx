@@ -9,6 +9,7 @@ import StudentShellWidth from "@/components/student/StudentShellWidth";
 import ProfileMenu from "@/components/student-ui/ProfileMenu";
 import SelectionWordbook from "@/components/hsk-practice/SelectionWordbook";
 import Companion from "@/components/gamification/Companion";
+import HeaderAvatar from "@/components/avatar/HeaderAvatar";
 import { companionStage, companionEmoji } from "@/lib/companion";
 import { BottomNav, StatChip } from "@/components/student-ui";
 
@@ -80,6 +81,7 @@ export default async function StudentLayout({
             >
               error<span className="text-blue">note</span>
             </Link>
+            <HeaderAvatar />
             <Companion
               emoji={companionEmoji(stage)}
               title={t(`stage${stage}`)}

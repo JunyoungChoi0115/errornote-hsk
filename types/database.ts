@@ -2056,34 +2056,40 @@ export type Database = {
         Row: {
           id: string
           code: string
-          category: 'sound_pack' | 'theme' | 'avatar' | 'sticker'
+          category: 'sound_pack' | 'theme' | 'avatar' | 'sticker' | 'costume'
           name_ko: string
           name_zh: string
           rarity: 'common' | 'rare' | 'epic'
           icon: string
           sort_order: number
+          slot: 'hat' | 'outfit' | 'acc' | 'bg' | null
+          in_pool: boolean
           created_at: string
         }
         Insert: {
           id?: string
           code: string
-          category: 'sound_pack' | 'theme' | 'avatar' | 'sticker'
+          category: 'sound_pack' | 'theme' | 'avatar' | 'sticker' | 'costume'
           name_ko: string
           name_zh?: string
           rarity?: 'common' | 'rare' | 'epic'
           icon?: string
           sort_order?: number
+          slot?: 'hat' | 'outfit' | 'acc' | 'bg' | null
+          in_pool?: boolean
           created_at?: string
         }
         Update: {
           id?: string
           code?: string
-          category?: 'sound_pack' | 'theme' | 'avatar' | 'sticker'
+          category?: 'sound_pack' | 'theme' | 'avatar' | 'sticker' | 'costume'
           name_ko?: string
           name_zh?: string
           rarity?: 'common' | 'rare' | 'epic'
           icon?: string
           sort_order?: number
+          slot?: 'hat' | 'outfit' | 'acc' | 'bg' | null
+          in_pool?: boolean
           created_at?: string
         }
         Relationships: []
@@ -2431,6 +2437,32 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      avatar_looks: {
+        Row: {
+          student_id: string
+          hat: string | null
+          outfit: string | null
+          acc: string | null
+          bg: string | null
+          updated_at: string
+        }
+        Insert: {
+          student_id: string
+          hat?: string | null
+          outfit?: string | null
+          acc?: string | null
+          bg?: string | null
+          updated_at?: string
+        }
+        Update: {
+          hat?: string | null
+          outfit?: string | null
+          acc?: string | null
+          bg?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       word_cards: {
         Row: {

@@ -14,10 +14,10 @@ export interface OwnedCard {
 
 // 오늘의 목표 연속 달성 보상 (꾸미기 아이템 코드 = reward_items.code)
 export const STREAK_MILESTONES: { days: number; code: string; label: string; icon: string }[] = [
-  { days: 3, code: 'sticker_fire', label: '불타는 스티커', icon: '🔥' },
-  { days: 7, code: 'theme_lantern', label: '홍등 테마', icon: '🏮' },
-  { days: 14, code: 'sound_guzheng', label: '古筝 사운드팩', icon: '🎼' },
-  { days: 30, code: 'avatar_immortal', label: '신선 误 아바타', icon: '✨' },
+  { days: 3, code: 'cos_acc_lantern', label: '홍등롱(아바타 소품)', icon: '🏮' },
+  { days: 7, code: 'cos_outfit_qipao', label: '상하이 치파오(아바타 옷)', icon: '🌸' },
+  { days: 14, code: 'cos_bg_bund', label: '와이탄 야경(아바타 배경)', icon: '🌃' },
+  { days: 30, code: 'cos_outfit_opera', label: '경극 의상(아바타 옷)', icon: '🎭' },
 ]
 /** 이미 가진 아이템이면 대신 주는 보석 */
 export const STREAK_DUP_COINS = 50

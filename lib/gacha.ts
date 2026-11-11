@@ -18,7 +18,7 @@ function db(): SupabaseClient<Database> {
 /** 가챠 1회 기본 비용(활동 화폐). 데일리 퀘스트 1일치(≈30) ≈ 1뽑기. */
 export const GACHA_COST = 30
 
-export type RewardCategory = 'sound_pack' | 'theme' | 'avatar' | 'sticker'
+export type RewardCategory = 'sound_pack' | 'theme' | 'avatar' | 'sticker' | 'costume'
 export type RewardRarity = 'common' | 'rare' | 'epic'
 
 export interface RewardItem {

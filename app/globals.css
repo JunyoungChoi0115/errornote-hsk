@@ -388,3 +388,17 @@
     color: var(--seal-ink);
   }
 }
+
+/* ── 중국풍 아바타(components/avatar/ChineseAvatar) — 아주 살짝 움직임: 숨쉬기·깜빡임·모자 살랑·소품 들썩 ── */
+.cav .cav-body { animation: cav-breathe 3.6s ease-in-out infinite; transform-origin: 60px 140px; }
+.cav .cav-eyes { animation: cav-blink 5.2s infinite; transform-origin: 60px 58px; }
+.cav .cav-hat { animation: cav-sway 4.4s ease-in-out infinite; transform-origin: 60px 52px; }
+.cav .cav-acc { animation: cav-bob 2.9s ease-in-out infinite; }
+.cav.cav-still .cav-body, .cav.cav-still .cav-eyes, .cav.cav-still .cav-hat, .cav.cav-still .cav-acc { animation: none; }
+@keyframes cav-breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-1.8px) scaleY(1.012); } }
+@keyframes cav-blink { 0%, 90%, 100% { transform: scaleY(1); } 93% { transform: scaleY(0.12); } 96% { transform: scaleY(1); } }
+@keyframes cav-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes cav-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .cav .cav-body, .cav .cav-eyes, .cav .cav-hat, .cav .cav-acc { animation: none; }
+}

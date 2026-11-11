@@ -1,0 +1,157 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Lock, Sparkles } from "lucide-react";
+import ChineseAvatar, { COSTUME_NOTE, type AvatarLooks, type AvatarSlot } from "./ChineseAvatar";
+import { publishAvatar, useAvatar, wear, type CostumeItem } from "./use-avatar";
+
+// 아바타 꾸미기 뽑기 — 보석(도장)으로 중국 각 지역·민족의 의상·머리·소품·배경을 뽑아 입힌다.
+const SLOT_TABS: { slot: AvatarSlot; label: string }[] = [
+  { slot: "outfit", label: "옷" },
+  { slot: "hat", label: "머리" },
+  { slot: "acc", label: "소품" },
+  { slot: "bg", label: "배경" },
+];
+const RARITY: Record<CostumeItem["rarity"], { label: string; cls: string }> = {
+  common: { label: "일반", cls: "bg-surface-2 text-bodytx" },
+  rare: { label: "희귀", cls: "bg-blue-soft text-blue-dark" },
+  epic: { label: "전설", cls: "bg-gold/25 text-gold-dark" },
+};
+
+export default function AvatarStudio({ cost }: { cost: number }) {
+  const { state, reload } = useAvatar();
+  const [tab, setTab] = useState<AvatarSlot>("outfit");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [got, setGot] = useState<{ item: CostumeItem; dup: boolean } | null>(null);
+  const [preview, setPreview] = useState<AvatarLooks | null>(null);
+
+  const items = useMemo(() => state?.items ?? [], [state]);
+  const looks = state?.looks ?? {};
+  const shown = preview ?? looks;
+  const ownedCount = items.filter((i) => i.owned).length;
+
+  const pull = async () => {
+    setBusy(true);
+    setErr(null);
+    setGot(null);
+    try {
+      const r = await fetch("/api/gacha", { method: "POST" });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.code === "insufficient" ? `보석이 부족해요 (💎${cost} 필요)` : "뽑기에 실패했어요. 잠시 뒤 다시 해 주세요.");
+      const item = items.find((i) => i.code === j.itemCode);
+      if (state) publishAvatar({ ...state, coins: j.activityCoins, items: items.map((i) => (i.code === j.itemCode ? { ...i, owned: true } : i)) });
+      if (item) {
+        setGot({ item: { ...item, owned: true }, dup: j.isDuplicate });
+        setTab(item.slot);
+        setPreview({ ...looks, [item.slot]: item.code });
+      } else void reload();
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const put = async (slot: AvatarSlot, code: string | null) => {
+    setPreview(null);
+    const ok = await wear(slot, code);
+    if (!ok) setErr("옷을 바꾸지 못했어요. 다시 해 주세요.");
+  };
+
+  if (!state) return <p className="rounded-xl2 bg-surface p-6 text-center text-sm text-muted">아바타를 불러오는 중…</p>;
+
+  const list = items.filter((i) => i.slot === tab);
+
+  return (
+    <div className="space-y-4">
+      <section className="hsk-card accent flex flex-col items-center gap-3 p-4 sm:flex-row sm:items-start">
+        <div className="rounded-[26px] border border-hairline bg-surface p-1.5">
+          <ChineseAvatar looks={shown} size={170} />
+        </div>
+        <div className="w-full min-w-0 flex-1 space-y-2">
+          <p className="text-[13px] text-bodytx">
+            내 보석 <b className="text-[18px] text-ink">💎 {state.coins}</b>
+            <span className="ml-2 text-muted">
+              의상 {ownedCount}/{items.length}
+            </span>
+          </p>
+          <button type="button" onClick={pull} disabled={busy || state.coins < cost} className="hsk-btn w-full disabled:opacity-50 sm:w-auto">
+            <Sparkles size={15} aria-hidden className="mr-1 inline" />
+            {busy ? "뽑는 중…" : `의상 뽑기 💎${cost}`}
+          </button>
+          <p className="text-[12px] text-muted">일반 70% · 희귀 25% · 전설 5%. 이미 가진 의상이 나오면 보석 절반을 돌려드려요.</p>
+          {err && <p className="text-[12.5px] font-semibold text-seal">{err}</p>}
+          {got && (
+            <div className="rounded-lg border border-seal/30 bg-surface p-3" aria-live="polite">
+              <p className="text-[12px] font-bold text-muted">
+                {got.dup ? "이미 가진 의상이에요 (보석 절반 환급)" : "✨ 새 의상!"} · <span className={`rounded px-1.5 ${RARITY[got.item.rarity].cls}`}>{RARITY[got.item.rarity].label}</span>
+              </p>
+              <p className="mt-1 text-[15px] font-bold text-ink">
+                {got.item.icon} {got.item.name_ko} <span lang="zh" className="font-cn text-[13px] text-bodytx">{got.item.name_zh}</span>
+              </p>
+              <p className="mt-0.5 text-[12.5px] text-bodytx">{COSTUME_NOTE[got.item.code]}</p>
+              <div className="mt-2 flex gap-2">
+                <button type="button" onClick={() => void put(got.item.slot, got.item.code)} className="hsk-btn">
+                  바로 입기
+                </button>
+                <button type="button" onClick={() => setPreview(null)} className="rounded-lg border border-line2 px-3 text-[13px] text-bodytx">
+                  그대로 두기
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <div className="flex gap-1.5" role="tablist" aria-label="꾸미기 자리">
+        {SLOT_TABS.map((t) => (
+          <button key={t.slot} type="button" role="tab" aria-selected={tab === t.slot} aria-pressed={tab === t.slot} onClick={() => setTab(t.slot)} className="hsk-chip">
+            {t.label} {items.filter((i) => i.slot === t.slot && i.owned).length}/{items.filter((i) => i.slot === t.slot).length}
+          </button>
+        ))}
+      </div>
+
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {looks[tab] && (
+          <li>
+            <button type="button" onClick={() => void put(tab, null)} className="flex h-full w-full flex-col items-center justify-center rounded-xl2 border border-dashed border-line2 bg-surface p-3 text-[13px] text-bodytx hover:border-seal">
+              벗기 / 기본으로
+            </button>
+          </li>
+        )}
+        {list.map((it) => {
+          const on = looks[tab] === it.code;
+          return (
+            <li key={it.code}>
+              <button
+                type="button"
+                disabled={!it.owned}
+                onClick={() => void put(tab, on ? null : it.code)}
+                onMouseEnter={() => it.owned && setPreview({ ...looks, [tab]: it.code })}
+                onMouseLeave={() => setPreview(null)}
+                title={COSTUME_NOTE[it.code]}
+                className={`flex h-full w-full flex-col items-center gap-1 rounded-xl2 border p-2.5 text-center transition-transform active:scale-95 ${
+                  on ? "border-seal bg-surface-2" : it.owned ? "border-hairline bg-surface hover:border-seal" : "border-dashed border-line2 bg-surface-2/60"
+                }`}
+              >
+                <span className={it.owned ? "" : "opacity-35 grayscale"}>
+                  <ChineseAvatar looks={{ [tab]: it.code }} size={64} animated={false} title={it.name_ko} />
+                </span>
+                <span className="text-[12.5px] font-semibold text-ink">
+                  {!it.owned && <Lock size={11} className="mr-0.5 inline" aria-hidden />}
+                  {it.name_ko}
+                </span>
+                <span lang="zh" className="font-cn text-[11px] text-muted">
+                  {it.name_zh}
+                </span>
+                <span className={`rounded px-1.5 text-[10.5px] font-bold ${RARITY[it.rarity].cls}`}>{on ? "입는 중" : RARITY[it.rarity].label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-[11.5px] text-muted">컴퓨터에서는 카드에 마우스를 올리면 미리 입어 보고 의상 설명도 볼 수 있어요. 가진 의상을 누르면 입고, 한 번 더 누르면 벗어요.</p>
+    </div>
+  );
+}

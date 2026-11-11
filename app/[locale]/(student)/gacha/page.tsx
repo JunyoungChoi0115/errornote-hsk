@@ -1,51 +1,17 @@
-import { getTranslations } from "next-intl/server";
-import { getCurrentUser } from "@/lib/auth";
-import { getRewardInventory, GACHA_COST, type RewardCell } from "@/lib/gacha";
-import { getSnapshot } from "@/lib/gamification";
-import GachaRoom from "./GachaRoom";
+import { GACHA_COST } from "@/lib/gacha";
+import AvatarStudio from "@/components/avatar/AvatarStudio";
 
-interface GachaData {
-  inventory: RewardCell[];
-  coins: number;
-}
-
-async function loadGacha(): Promise<GachaData | null> {
-  const user = await getCurrentUser();
-  if (!user) return null;
-  try {
-    const [inventory, snapshot] = await Promise.all([
-      getRewardInventory(user.id),
-      getSnapshot(user.id),
-    ]);
-    return { inventory, coins: snapshot.activity_coins };
-  } catch {
-    return null;
-  }
-}
-
-export default async function GachaPage() {
-  const [t, data] = await Promise.all([
-    getTranslations("pages.student.gacha"),
-    loadGacha(),
-  ]);
-
+// 뽑기 → 중국풍 아바타 꾸미기. 보석(도장)으로 지역·민족 의상을 뽑아 입힌다.
+export default function GachaPage() {
   return (
     <section className="space-y-4">
       <div>
-        <h1 className="text-lg font-bold text-ink">{t("title")}</h1>
-        <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
-      </div>
-      {data ? (
-        <GachaRoom
-          initialInventory={data.inventory}
-          initialCoins={data.coins}
-          cost={GACHA_COST}
-        />
-      ) : (
-        <p className="rounded-xl2 bg-surface p-6 text-center text-sm text-muted shadow-sm">
-          {t("empty")}
+        <h1 className="font-serif text-xl text-ink">아바타 꾸미기 · 衣橱</h1>
+        <p className="mt-1 text-sm text-muted">
+          모은 보석으로 상하이 치파오, 광둥 샹윈사, 묘족 은관, 경극 의상 같은 중국 각 지역·민족의 옷을 뽑아 내 아바타에 입혀요.
         </p>
-      )}
+      </div>
+      <AvatarStudio cost={GACHA_COST} />
     </section>
   );
 }
