@@ -254,7 +254,7 @@ function Face({ mood = "happy" }: { mood?: string }) {
   }
 }
 
-const ARMS: Record<string, [string, string]> = {
+export const ARMS: Record<string, [string, string]> = {
   stand: ["M-7 -31 L-11 -19", "M7 -31 L11 -19"],
   armsUp: ["M-7 -31 L-13 -47", "M7 -31 L13 -47"],
   cheer: ["M-7 -31 L-11 -19", "M7 -31 L13 -47"],
@@ -271,6 +271,13 @@ const ARMS: Record<string, [string, string]> = {
   pull: ["M-7 -31 L-6 -14", "M7 -31 L6 -14"],
   slump: ["M-7 -31 L-9 -16", "M7 -31 L9 -16"],
 };
+
+/** 오른손(그림 기준 오른쪽 팔 끝) 위치 — 손에 소품을 쥐여 줄 때 */
+export function handPos(pose = "stand"): [number, number] {
+  const d = pose === "sit" ? "M7 -31 L10 -22 L14 -22" : pose === "meditate" ? "M7 -31 L12 -20 L8 -12" : (ARMS[pose] ?? ARMS.stand)[1];
+  const n = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
+  return [n[n.length - 2], n[n.length - 1]];
+}
 
 export function Person({ mood = "happy", pose = "stand", c = C.blue, hair = C.hair, t }: Opt) {
   const arms = ARMS[pose] ?? ARMS.stand;
