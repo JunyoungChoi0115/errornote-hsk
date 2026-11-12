@@ -12,6 +12,7 @@ import LearnEmptyState from "./_components/LearnEmptyState";
 import MiniGrid from "./_components/MiniGrid";
 import DueAssignmentsCard from "./_components/DueAssignmentsCard";
 import StudyShowcase from "./_components/StudyShowcase";
+import { getFeatureAccess, visibleLinks } from "@/lib/feature-access";
 import DailyWritingCard from "@/components/hsk-practice/DailyWritingCard";
 
 // 학습(홈) — 오늘 할 일 허브. 스펙 §3/§5.
@@ -43,8 +44,9 @@ export default async function LearnHomePage() {
   // 今日热词는 조사해 둔 신조어 데이터(trend.json)를 화면에서 바로 읽는다 — 서버 조회 불필요
   const data = await loadLearnData();
   const tx = txFor(await getLocale());
-  const STUDY_LINKS = studyLinks(tx);
-  const RECORD_LINKS = recordLinks(tx);
+  const fa = await getFeatureAccess();
+  const STUDY_LINKS = visibleLinks(studyLinks(tx), fa.hiddenRoutes);
+  const RECORD_LINKS = visibleLinks(recordLinks(tx), fa.hiddenRoutes);
   const studentName = data?.studentName ?? tx("학생", "student", "同学");
   const active = data?.hasActiveClass ?? false;
 
@@ -87,7 +89,7 @@ export default async function LearnHomePage() {
             <HubGrid title={tx("더 공부하기", "More practice", "更多练习")} links={STUDY_LINKS} />
             <HubGrid title={tx("내 기록·자료", "My records", "我的记录")} links={RECORD_LINKS} />
 
-            {data.cardNews.length > 0 && <CardNewsRail items={data.cardNews} />}
+            {!fa.hiddenKeys.includes("cardnews") && data.cardNews.length > 0 && <CardNewsRail items={data.cardNews} />}
           </div>
         </div>
       ) : (

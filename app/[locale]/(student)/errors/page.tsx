@@ -4,6 +4,7 @@ import { loadErrorsData } from "@/lib/student-dashboard";
 import WeeklySummary from "./_components/WeeklySummary";
 import ErrorReviewCard from "./_components/ErrorReviewCard";
 import HskWrongHub from "@/components/hsk-practice/HskWrongHub";
+import { getFeatureAccess, visibleLinks } from "@/lib/feature-access";
 
 const ERROR_LINKS: HubLink[] = [
   { href: "/quiz-mistakes", icon: NotebookPen, title: "오답 노트", desc: "틀린 퀴즈 모아보기", tone: "terra" },
@@ -15,13 +16,16 @@ const ERROR_LINKS: HubLink[] = [
 // 오류 기록 — 주간 요약(수정 개수·정확도) + 오류 카드 목록(스펙 §5).
 // 데이터: error_cards(student_id 본인). 셸은 (student)/layout.tsx 제공.
 export default async function ErrorsPage() {
-  const data = await loadErrorsData();
+  const [data, fa] = await Promise.all([loadErrorsData(), getFeatureAccess()]);
+  const links = visibleLinks(ERROR_LINKS, fa.hiddenRoutes);
+  const aiErrorsOn = !fa.hiddenKeys.includes("error-check");
 
   if (!data || data.items.length === 0) {
     return (
       <section className="space-y-4">
         <h1 className="text-lg font-extrabold text-ink">오류 기록</h1>
         <HskWrongHub />
+        {aiErrorsOn && (
         <div className="flex flex-col items-center gap-3 rounded-xl3 border border-dashed border-hairline bg-surface px-6 py-12 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-soft text-blue-dark">
             <AlertCircle size={22} aria-hidden />
@@ -32,8 +36,9 @@ export default async function ErrorsPage() {
           </p>
           <LipButton href="/learn">학습 시작하기</LipButton>
         </div>
+        )}
 
-        <HubGrid title="오류 도구" links={ERROR_LINKS} />
+        {links.length > 0 && <HubGrid title="오류 도구" links={links} />}
       </section>
     );
   }
@@ -55,7 +60,7 @@ export default async function ErrorsPage() {
         ))}
       </div>
 
-      <HubGrid title="오류 도구" links={ERROR_LINKS} />
+      {links.length > 0 && <HubGrid title="오류 도구" links={links} />}
     </section>
   );
 }

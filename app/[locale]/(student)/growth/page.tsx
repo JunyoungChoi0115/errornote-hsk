@@ -4,6 +4,7 @@ import { getAuthContext } from "@/lib/auth";
 import { GACHA_COST } from "@/lib/gacha";
 import { loadGrowthData } from "@/lib/student-dashboard";
 import { HubGrid, type HubLink } from "@/components/student-ui";
+import { getFeatureAccess, visibleLinks } from "@/lib/feature-access";
 import LevelCard from "./_components/LevelCard";
 import LeagueCard from "./_components/LeagueCard";
 import BadgeGrid from "./_components/BadgeGrid";
@@ -26,7 +27,9 @@ export const metadata: Metadata = {
 // 셸(max 420px 중앙·헤더·하단 4탭)은 (student)/layout.tsx 가 제공.
 // 데이터: gamification_stats(레벨·XP·보석=activity_coins) + badges + 익명 리그(league.ts).
 export default async function GrowthPage() {
-  const [ctx, data] = await Promise.all([getAuthContext(), loadGrowthData()]);
+  const [ctx, data, fa] = await Promise.all([getAuthContext(), loadGrowthData(), getFeatureAccess()]);
+  const links = visibleLinks(GROWTH_LINKS, fa.hiddenRoutes);
+  const show = (k: string) => !fa.hiddenKeys.includes(k);
   const name = ctx?.email?.split("@")[0] ?? "";
 
   if (!data) {
@@ -34,7 +37,7 @@ export default async function GrowthPage() {
       <div className="space-y-4">
         <h1 className="text-xl font-extrabold text-ink">성장</h1>
         <p className="text-sm text-muted">로그인 후 성장 기록을 확인할 수 있어요.</p>
-        <HubGrid title="더보기" links={GROWTH_LINKS} />
+        <HubGrid title="더보기" links={links} />
       </div>
     );
   }
@@ -49,11 +52,11 @@ export default async function GrowthPage() {
       </div>
 
       <LevelCard level={data.level} xp={data.xp} nextLevelXp={data.nextLevelXp} />
-      {data.leagueRows.length > 0 && <LeagueCard rows={data.leagueRows} />}
-      <BadgeGrid badges={data.badges} />
+      {show("league") && data.leagueRows.length > 0 && <LeagueCard rows={data.leagueRows} />}
+      {show("badges") && <BadgeGrid badges={data.badges} />}
       <RewardCard gemBalance={data.gemBalance} cost={GACHA_COST} />
 
-      <HubGrid title="더보기" links={GROWTH_LINKS} />
+      <HubGrid title="더보기" links={links} />
     </div>
   );
 }

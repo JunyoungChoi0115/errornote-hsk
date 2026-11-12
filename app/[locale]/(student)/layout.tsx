@@ -13,6 +13,8 @@ import HeaderAvatar from "@/components/avatar/HeaderAvatar";
 import CompanionGlyph from "@/components/gamification/CompanionGlyph";
 import { companionStage, companionEmoji } from "@/lib/companion";
 import { BottomNav, StatChip } from "@/components/student-ui";
+import FeatureGate from "@/components/admin/FeatureGate";
+import { getFeatureAccess } from "@/lib/feature-access";
 
 interface GameStats {
   level: 1 | 2 | 3 | 4;
@@ -56,10 +58,11 @@ export default async function StudentLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [stats, earnedBadgeIds, t] = await Promise.all([
+  const [stats, earnedBadgeIds, t, fa] = await Promise.all([
     loadStats(),
     loadEarnedBadgeIds(),
     getTranslations("pages.components.companion"),
+    getFeatureAccess(),
   ]);
 
   const streakDays = stats?.streak_days ?? 0;
@@ -104,7 +107,11 @@ export default async function StudentLayout({
             </div>
           </header>
 
-          <main className="flex-1 px-4 pb-[90px] pt-4">{children}</main>
+          <main className="flex-1 px-4 pb-[90px] pt-4">
+            <FeatureGate hiddenRoutes={fa.hiddenRoutes} adminOnlyRoutes={fa.adminOnlyRoutes} isAdmin={fa.isAdmin}>
+              {children}
+            </FeatureGate>
+          </main>
 
           <BottomNav />
           {/* 어디서든 중국어를 드래그하면 뜻·병음 팝업 + 내 단어장에 담기 */}

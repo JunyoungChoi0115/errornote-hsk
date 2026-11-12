@@ -2,6 +2,7 @@ import { ScanText, Sparkles, Mic, Link2, Languages, FolderOpen, Download, Radio,
 import { getCurrentUser } from "@/lib/auth";
 import { createServerClient } from "@/lib/supabase";
 import { HubGrid, type HubLink } from "@/components/student-ui";
+import { getFeatureAccess, visibleLinks } from "@/lib/feature-access";
 import ToolCard, { type Tool } from "./_components/ToolCard";
 import { getLocale } from "next-intl/server";
 import { txFor, type Tx } from "@/lib/ui-i18n";
@@ -52,9 +53,9 @@ async function loadToolUsage(): Promise<{
 }
 
 export default async function ToolsPage() {
-  const usage = await loadToolUsage();
+  const [usage, fa] = await Promise.all([loadToolUsage(), getFeatureAccess()]);
   const tx = txFor(await getLocale());
-  const MORE_TOOLS = moreTools(tx);
+  const MORE_TOOLS = visibleLinks(moreTools(tx), fa.hiddenRoutes);
 
   const tools: Tool[] = [
     {
@@ -97,11 +98,13 @@ export default async function ToolsPage() {
         <p className="mt-0.5 text-xs text-muted">{tx("학습에 필요한 유틸리티 모음", "Utilities for your study", "学习所需的实用工具")}</p>
       </div>
 
-      {tools.map((tool) => (
+      {tools
+        .filter((tool) => (tool.href === "/learn" ? !fa.hiddenKeys.includes("error-check") : visibleLinks([tool], fa.hiddenRoutes).length > 0))
+        .map((tool) => (
         <ToolCard key={tool.href} tool={tool} />
       ))}
 
-      <HubGrid title={tx("더 많은 도구", "More tools", "更多工具")} links={MORE_TOOLS} />
+      {MORE_TOOLS.length > 0 && <HubGrid title={tx("더 많은 도구", "More tools", "更多工具")} links={MORE_TOOLS} />}
     </section>
   );
 }
