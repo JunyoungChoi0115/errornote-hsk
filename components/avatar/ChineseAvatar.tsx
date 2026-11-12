@@ -983,6 +983,15 @@ const DEFAULT_HAIR: Record<AvatarGender, string> = { male: "h04", female: "h12" 
 const HEAD_FIT = "translate(60 10) scale(1.42) translate(-60 -30)";
 const ACC_FIT = "translate(60 16) scale(1.28) translate(-60 -30)";
 
+// 남자 머리 개별 보정(머리 중심 60,40 기준) — 너무 크거나 낮게 앉은 머리
+const HAIR_TWEAK: Record<string, string> = {
+  h01: "translate(60 44) scale(0.93) translate(-60 -44)",
+  h04: "translate(60 44) scale(1.07) translate(-60 -44) translate(0 -3.5)",
+  h08: "translate(60 44) scale(1.03 1) translate(-60 -44)",
+};
+// 상의 위치 보정 — 깃을 7만큼 내려 턱 아래 목이 보이게(2026-11-12)
+const TOP_FIT = { dy: { m: 7, f: 7 }, sx: 1, sy: 1 };
+
 export default function ChineseAvatar({
   looks,
   size = 120,
@@ -1025,6 +1034,10 @@ export default function ChineseAvatar({
             <image href="/avatar/face_f.webp" x="0" y="0" width="120" height="140" preserveAspectRatio="none" />
           </mask>
         )}
+        {/* 남자 머리: 머리 아래로 옅은 그림자를 드리워 이마·관자놀이 경계를 자연스럽게 */}
+        <filter id={`hs-${uid}`} x="-10%" y="-10%" width="120%" height="130%" colorInterpolationFilters="sRGB">
+          <feDropShadow dx="0" dy="1.3" stdDeviation="1.1" floodColor="#6b3f2a" floodOpacity="0.32" />
+        </filter>
         {color.matrix && (
           <filter id={`hc-${uid}`} colorInterpolationFilters="sRGB">
             <feColorMatrix type="matrix" values={color.matrix} />
@@ -1036,11 +1049,22 @@ export default function ChineseAvatar({
         {/* 머리 꼭대기·모자까지 액자 안에 들어오도록 몸 전체를 살짝 줄여 아래쪽에 맞춤 */}
         <g transform="translate(60 140) scale(0.84) translate(-60 -140)">
         <g className="cav-body">
-          <image href={`/avatar/base_${g}.webp`} x={base.place[0]} y={base.place[1]} width={base.place[2]} height={base.place[3]} />
+          {/* 상의를 입으면 기본 파란 티셔츠를 뺀 몸(목·가슴만)을 깔아 깃 위로 목이 보이게 한다 */}
+          <image href={`/avatar/base_${g}${top && !costume ? "_bare" : ""}.webp`} x={base.place[0]} y={base.place[1]} width={base.place[2]} height={base.place[3]} />
           {costume ? (
             costume(g)
           ) : (
-            top && <image href={`/avatar/${top.id}.webp`} x={top.place![g][0]} y={top.place![g][1]} width={top.place![g][2]} height={top.place![g][3]} />
+            top && (
+              // 옷 그림의 깃이 턱 바로 밑까지 올라와 목을 가려서, 조금 내리고 살짝 넓혀 목이 보이게 한다
+              <image
+                href={`/avatar/${top.id}.webp`}
+                x={top.place![g][0] - (top.place![g][2] * (TOP_FIT.sx - 1)) / 2}
+                y={top.place![g][1] + TOP_FIT.dy[g]}
+                width={top.place![g][2] * TOP_FIT.sx}
+                height={top.place![g][3] * TOP_FIT.sy}
+                preserveAspectRatio="none"
+              />
+            )
           )}
           {/* 눈 깜빡임 — 눈 위에 잠깐 살색 눈꺼풀 */}
           <g className="cav-blink">
@@ -1052,8 +1076,10 @@ export default function ChineseAvatar({
             ))}
           </g>
           {/* 머리 — 원본 그림의 얼굴 구멍을 얼굴에 맞춰 통째로 앞에 */}
-          <g mask={g === "f" ? `url(#face-${uid})` : undefined}>
-            <image href={`/avatar/${hair.id}.webp`} x={hb[0]} y={hb[1]} width={hb[2]} height={hb[3]} preserveAspectRatio="none" filter={hairFilter} />
+          <g mask={g === "f" ? `url(#face-${uid})` : undefined} filter={g === "m" ? `url(#hs-${uid})` : undefined}>
+            <g transform={HAIR_TWEAK[hair.id] ?? undefined}>
+              <image href={`/avatar/${hair.id}.webp`} x={hb[0]} y={hb[1]} width={hb[2]} height={hb[3]} preserveAspectRatio="none" filter={hairFilter} />
+            </g>
           </g>
           {/* 귀를 드러내는 머리(생머리·단발·허쉬컷)는 머리 위로 귀를 다시 그린다 */}
           {g === "f" && EARS_SHOWN.has(hair.id) && (
