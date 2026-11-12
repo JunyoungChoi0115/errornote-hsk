@@ -71,14 +71,31 @@ export default async function ProfessorLayout({ children }: { children: React.Re
             className="rounded-lg border border-hairline px-2 py-1 text-xs font-semibold text-bodytx hover:bg-ivory hover:text-ink"
             title="학생에게 보이는 화면을 그대로 열어 봐요"
           >
-            👀 학생 화면 보기
+            👀 <span className="hidden sm:inline">학생 화면 보기</span><span className="sm:hidden">학생 화면</span>
           </Link>
-          <a href="/change-password" className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-ivory hover:text-ink">
-            비밀번호 변경
+          <a href="/change-password" className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-ivory hover:text-ink" title="비밀번호 변경">
+            <span className="hidden sm:inline">비밀번호 변경</span>
+            <span className="sm:hidden" aria-label="비밀번호 변경">🔒</span>
           </a>
           <LogoutButton compact />
         </div>
       </header>
+      {/* 휴대폰: 상단 메뉴가 숨으므로 가로로 밀어 보는 메뉴 줄을 따로 둔다 */}
+      <nav
+        className="flex gap-1 overflow-x-auto border-b border-hairline bg-surface px-3 py-1.5 sm:hidden"
+        style={{ scrollbarWidth: 'none' }}
+        aria-label="교수자 메뉴"
+      >
+        {nav.map((n) => (
+          <Link
+            key={n.href}
+            href={n.href}
+            className="shrink-0 rounded-full border border-hairline px-3 py-1 text-xs font-semibold text-bodytx hover:bg-ivory hover:text-ink"
+          >
+            {safeT(t, n.key, n.fallback)}
+          </Link>
+        ))}
+      </nav>
       <main className="flex min-h-0 flex-1 flex-col">
         <FeatureGate
           hiddenRoutes={fa.hiddenRoutes}

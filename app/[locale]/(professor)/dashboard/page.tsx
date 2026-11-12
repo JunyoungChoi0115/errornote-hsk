@@ -6,8 +6,9 @@ import { getTranslations } from 'next-intl/server'
 import { createServerClient } from '@/lib/supabase'
 import Card from '@/components/ui/Card'
 import DeleteClassButton from '@/components/professor/DeleteClassButton'
-import { FOSSILIZATION_THRESHOLD } from '@/lib/fossilization'
+import { loadClassHskSummaries } from '@/lib/class-hsk-stats'
 import type { FossilizationAlert, ReportMetrics } from '@/types/professor-reports'
+// 2026-11-12: AI 오류 카드 기반 지표(세션·오류·화석화)는 무료 모드에서 늘 0이라 HSK 학습 지표로 바꿨다.
 
 // 교수자 홈 — 수업 요약 + 최근 주간 리포트 + 화석화 경고.
 // 이 파일은 feat/phase2-marketplace-dashboard 창 전용으로 대폭 확장되어 있다.
@@ -29,20 +30,6 @@ interface LatestReportRow {
   next_class_suggestion: string | null
   metrics: Partial<ReportMetrics> | null
   fossilization_alerts: FossilizationAlert[] | null
-}
-
-interface ErrorCardRow {
-  id: string
-  session_id: string
-  student_id: string
-  error_subtype: string | null
-  fossilization_count: number
-  created_at: string
-}
-
-interface SessionClassRow {
-  id: string
-  class_id: string
 }
 
 async function loadClasses(userId: string): Promise<ClassRow[]> {
@@ -72,87 +59,6 @@ async function loadLatestReports(userId: string): Promise<Map<string, LatestRepo
   return out
 }
 
-async function loadActiveFossilizations(
-  classIds: string[]
-): Promise<Map<string, FossilizationAlert[]>> {
-  if (classIds.length === 0) return new Map()
-  const supabase = createServerClient()
-
-  const since = new Date()
-  since.setUTCDate(since.getUTCDate() - 30)
-  const sinceIso = since.toISOString()
-
-  const { data: sessions } = await supabase
-    .from('sessions')
-    .select('id, class_id')
-    .in('class_id', classIds)
-    .gte('created_at', sinceIso)
-  const sessionRows = (sessions ?? []) as SessionClassRow[]
-  if (sessionRows.length === 0) return new Map()
-
-  const sessionToClass = new Map(sessionRows.map(s => [s.id, s.class_id]))
-  const sessionIds = Array.from(sessionToClass.keys())
-
-  const { data: errors } = await supabase
-    .from('error_cards')
-    .select('id, session_id, student_id, error_subtype, fossilization_count, created_at')
-    .in('session_id', sessionIds)
-    .gte('fossilization_count', FOSSILIZATION_THRESHOLD)
-  const rows = (errors ?? []) as ErrorCardRow[]
-
-  const seen = new Set<string>()
-  const studentIds = new Set<string>()
-
-  interface Draft {
-    classId: string
-    student_id: string
-    error_subtype: string
-    count: number
-  }
-  const drafts: Draft[] = []
-
-  for (const row of rows) {
-    const st = (row.error_subtype ?? '').trim()
-    if (!st) continue
-    const classId = sessionToClass.get(row.session_id)
-    if (!classId) continue
-    const key = `${classId}::${row.student_id}::${st}`
-    if (seen.has(key)) continue
-    seen.add(key)
-    drafts.push({
-      classId,
-      student_id: row.student_id,
-      error_subtype: st,
-      count: row.fossilization_count
-    })
-    studentIds.add(row.student_id)
-  }
-
-  const names = new Map<string, string>()
-  if (studentIds.size > 0) {
-    const { data: profiles } = await supabase
-      .from('profiles')
-      .select('id, name')
-      .in('id', Array.from(studentIds))
-    for (const p of (profiles ?? []) as Array<{ id: string; name: string | null }>) {
-      names.set(p.id, p.name ?? '익명')
-    }
-  }
-
-  const byClass = new Map<string, FossilizationAlert[]>()
-  for (const d of drafts) {
-    const arr = byClass.get(d.classId) ?? []
-    arr.push({
-      student_id: d.student_id,
-      name: names.get(d.student_id) ?? '익명',
-      error_subtype: d.error_subtype,
-      count: d.count
-    })
-    byClass.set(d.classId, arr)
-  }
-  return byClass
-}
-
 function formatDate(iso: string): string {
   const d = new Date(iso)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -172,10 +78,15 @@ export default async function DashboardPage() {
   ])
   const shown = (href: string) => !routeHidden(href, fa.hiddenRoutes)
   const classIds = classes.map(c => c.id)
-  const fossilByClass = await loadActiveFossilizations(classIds)
+  // loadClasses 가 professor_id 로 걸렀으므로 본인 반만 들어온다
+  const hsk = await loadClassHskSummaries(classIds)
+  const pct = (v: number | null) => (v == null ? '—' : `${Math.round(v * 100)}%`)
 
   const totalStudents = classes.reduce((sum, c) => sum + (c.enrollments[0]?.count ?? 0), 0)
-  const totalFossils = Array.from(fossilByClass.values()).reduce((s, arr) => s + arr.length, 0)
+  const allHsk = [...hsk.values()]
+  const activeWeek = allHsk.reduce((a, h) => a + h.activeThisWeek, 0)
+  const weekQuiz = allHsk.reduce((a, h) => a + h.weekQuiz, 0)
+  const weekCorrect = allHsk.reduce((a, h) => a + h.students.reduce((x, st) => x + st.weekCorrect, 0), 0)
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-5 p-4">
@@ -204,14 +115,11 @@ export default async function DashboardPage() {
             {t('statPeopleUnit', { count: totalStudents })}
           </p>
         </Card>
-        <Card
-          className={`p-4 ${totalFossils > 0 ? 'border-gold bg-gold-soft' : ''}`}
-        >
-          <p className="text-xs text-muted">{t('statFossilRecent30')}</p>
-          <p
-            className={`mt-1 text-xl font-bold ${totalFossils > 0 ? 'text-gold-dark' : 'text-ink'}`}
-          >
-            {t('statFossilUnit', { count: totalFossils })}
+        <Card className="p-4">
+          <p className="text-xs text-muted">이번 주 학습</p>
+          <p className="mt-1 text-xl font-bold text-ink">{activeWeek}명</p>
+          <p className="text-xs text-muted">
+            문제 {weekQuiz}문항 · 정답률 {pct(weekQuiz > 0 ? weekCorrect / weekQuiz : null)}
           </p>
         </Card>
       </section>
@@ -234,7 +142,7 @@ export default async function DashboardPage() {
           <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
             {classes.map(c => {
               const latest = latestReports.get(c.id)
-              const fossils = fossilByClass.get(c.id) ?? []
+              const h = hsk.get(c.id)
               const studentCount = c.enrollments[0]?.count ?? 0
               return (
                 <Card key={c.id} className="card-pop p-4">
@@ -263,15 +171,14 @@ export default async function DashboardPage() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-muted">{t('colWeekSessions')}</dt>
-                      <dd className="font-semibold text-ink">
-                        {latest?.metrics?.total_sessions ?? 0}
-                      </dd>
+                      <dt className="text-muted">이번 주 학습</dt>
+                      <dd className="font-semibold text-ink">{h?.activeThisWeek ?? 0}명</dd>
                     </div>
                     <div>
-                      <dt className="text-muted">{t('colErrors')}</dt>
+                      <dt className="text-muted">이번 주 문제</dt>
                       <dd className="font-semibold text-ink">
-                        {latest?.metrics?.total_errors ?? 0}
+                        {h?.weekQuiz ?? 0}
+                        <span className="ml-1 font-normal text-muted">({pct(h?.weekAccuracy ?? null)})</span>
                       </dd>
                     </div>
                   </dl>
@@ -282,13 +189,13 @@ export default async function DashboardPage() {
                     </p>
                   )}
 
-                  {fossils.length > 0 && (
+                  {h && h.weakModes[0] && (
                     <p className="mt-2 rounded-lg bg-gold-soft px-2 py-1 text-xs text-gold-dark">
-                      {t('fossilWarning', { count: fossils.length })}
+                      약한 유형: {h.weakModes.map((m) => `${m.label} ${pct(m.rate)}`).join(' · ')}
                     </p>
                   )}
 
-                  {latest && (
+                  {latest && shown('/reports') && (
                     <div className="mt-3 rounded-xl2 border border-hairline bg-ivory p-2">
                       <p className="text-[10px] font-semibold uppercase text-muted">
                         {t('recentReport', { date: formatDate(latest.week_start) })}

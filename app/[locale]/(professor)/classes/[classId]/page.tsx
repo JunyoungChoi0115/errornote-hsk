@@ -6,9 +6,10 @@ import { getTranslations } from 'next-intl/server'
 import { createServerClient } from '@/lib/supabase'
 import Card from '@/components/ui/Card'
 import DeleteClassButton from '@/components/professor/DeleteClassButton'
-import { FOSSILIZATION_THRESHOLD } from '@/lib/fossilization'
+import { loadClassHskSummaries } from '@/lib/class-hsk-stats'
 
-// 교수자 수업 상세 — 수강생 현황 대시보드.
+// 교수자 수업 상세 — 수강생 HSK 학습 현황(무료 모드 기준: 단어 카드·문제·HSK 과제).
+// 예전 AI 오류 카드 기반 표(세션·오류·화석화)는 무료 모드에서 늘 0이라 HSK 학습 지표로 바꿨다(2026-11-12).
 // /classes/[classId] 자체는 이 창 신규 생성. assignments/ live/ 하위 경로는 타 창 소유.
 
 interface ClassInfo {
@@ -20,39 +21,6 @@ interface ClassInfo {
   invite_code: string
 }
 
-interface EnrollRow {
-  student_id: string
-  enrolled_at: string
-  profiles: { id: string; name: string | null } | { id: string; name: string | null }[] | null
-}
-
-interface SessionRow {
-  id: string
-  student_id: string
-  created_at: string
-  draft_error_count: number | null
-  revision_error_count: number | null
-}
-
-interface ErrorRow {
-  student_id: string
-  error_subtype: string | null
-  fossilization_count: number
-  created_at: string
-}
-
-interface StudentCell {
-  id: string
-  name: string
-  enrolled_at: string
-  session_count: number
-  error_count: number
-  last_active: string | null
-  fossilization_count: number
-  top_subtype: string | null
-  improvement_rate: number | null
-}
-
 async function loadClassInfo(classId: string, userId: string): Promise<ClassInfo | null> {
   const supabase = createServerClient()
   const { data } = await supabase
@@ -62,123 +30,6 @@ async function loadClassInfo(classId: string, userId: string): Promise<ClassInfo
     .eq('professor_id', userId)
     .maybeSingle()
   return (data as ClassInfo | null) ?? null
-}
-
-async function loadStudents(classId: string, anonymousLabel: string): Promise<StudentCell[]> {
-  const supabase = createServerClient()
-
-  const { data: enrollments } = await supabase
-    .from('enrollments')
-    .select('student_id, enrolled_at, profiles:student_id(id, name)')
-    .eq('class_id', classId)
-  const enrollRows = (enrollments ?? []) as EnrollRow[]
-
-  const students: StudentCell[] = enrollRows.map(e => {
-    const p = Array.isArray(e.profiles) ? e.profiles[0] : e.profiles
-    return {
-      id: e.student_id,
-      name: p?.name ?? anonymousLabel,
-      enrolled_at: e.enrolled_at,
-      session_count: 0,
-      error_count: 0,
-      last_active: null,
-      fossilization_count: 0,
-      top_subtype: null,
-      improvement_rate: null
-    }
-  })
-  if (students.length === 0) return []
-  const byId = new Map(students.map(s => [s.id, s]))
-
-  // 해당 수업의 모든 세션 (학기 단위이므로 상한이 크지 않음).
-  const { data: sessions } = await supabase
-    .from('sessions')
-    .select('id, student_id, created_at, draft_error_count, revision_error_count')
-    .eq('class_id', classId)
-    .order('created_at', { ascending: false })
-  const sessionRows = (sessions ?? []) as SessionRow[]
-
-  interface Agg {
-    draft_sum: number
-    rev_sum: number
-    rev_pairs: number
-  }
-  const agg = new Map<string, Agg>()
-  for (const s of sessionRows) {
-    const cell = byId.get(s.student_id)
-    if (!cell) continue
-    cell.session_count += 1
-    if (!cell.last_active || s.created_at > cell.last_active) {
-      cell.last_active = s.created_at
-    }
-    let a = agg.get(s.student_id)
-    if (!a) {
-      a = { draft_sum: 0, rev_sum: 0, rev_pairs: 0 }
-      agg.set(s.student_id, a)
-    }
-    if (
-      typeof s.draft_error_count === 'number' &&
-      typeof s.revision_error_count === 'number'
-    ) {
-      a.draft_sum += s.draft_error_count
-      a.rev_sum += s.revision_error_count
-      a.rev_pairs += 1
-    }
-  }
-  for (const [sid, a] of agg) {
-    const cell = byId.get(sid)
-    if (!cell) continue
-    cell.improvement_rate =
-      a.rev_pairs > 0 && a.draft_sum > 0
-        ? Number((1 - a.rev_sum / a.draft_sum).toFixed(2))
-        : null
-  }
-
-  const sessionIds = sessionRows.map(s => s.id)
-  if (sessionIds.length > 0) {
-    const { data: errors } = await supabase
-      .from('error_cards')
-      .select('student_id, error_subtype, fossilization_count, created_at')
-      .in('session_id', sessionIds)
-    const errorRows = (errors ?? []) as ErrorRow[]
-
-    const subtypeTally = new Map<string, Map<string, number>>()
-    for (const e of errorRows) {
-      const cell = byId.get(e.student_id)
-      if (!cell) continue
-      cell.error_count += 1
-      if (e.fossilization_count >= FOSSILIZATION_THRESHOLD) {
-        cell.fossilization_count = Math.max(cell.fossilization_count, e.fossilization_count)
-      }
-      const st = (e.error_subtype ?? '').trim()
-      if (!st) continue
-      let m = subtypeTally.get(e.student_id)
-      if (!m) {
-        m = new Map()
-        subtypeTally.set(e.student_id, m)
-      }
-      m.set(st, (m.get(st) ?? 0) + 1)
-    }
-    for (const [sid, m] of subtypeTally) {
-      const cell = byId.get(sid)
-      if (!cell) continue
-      const top = Array.from(m.entries()).sort((a, b) => b[1] - a[1])[0]
-      cell.top_subtype = top?.[0] ?? null
-    }
-  }
-
-  // 세션 많은 순으로 정렬, 같으면 오류 많은 순.
-  students.sort((a, b) => {
-    if (b.session_count !== a.session_count) return b.session_count - a.session_count
-    return b.error_count - a.error_count
-  })
-  return students
-}
-
-function formatDate(iso: string | null): string {
-  if (!iso) return '—'
-  const d = new Date(iso)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 export default async function ClassDetailPage(
@@ -193,18 +44,15 @@ export default async function ClassDetailPage(
 
   // 반 정보와 학생 목록은 서로 독립이므로 병렬 조회로 순차 왕복을 제거한다.
   // (반이 없거나 소유자가 아니면 notFound — 이 드문 경우엔 students 결과만 버려진다.)
-  const [info, students, fa] = await Promise.all([
+  const [info, fa] = await Promise.all([
     loadClassInfo(params.classId, user.id),
-    loadStudents(params.classId, t('nameAnonymous')),
     getFeatureAccess(),
   ])
   if (!info) notFound()
-
-  const activeStudents = students.filter(s => s.session_count > 0).length
-  const inactiveStudents = students.length - activeStudents
-  const totalSessions = students.reduce((sum, s) => sum + s.session_count, 0)
-  const totalErrors = students.reduce((sum, s) => sum + s.error_count, 0)
-  const fossilStudents = students.filter(s => s.fossilization_count > 0).length
+  // 소유 확인 뒤에만 학생 학습 데이터를 읽는다
+  const sum = (await loadClassHskSummaries([info.id], t('nameAnonymous'))).get(info.id)!
+  const students = sum.students
+  const pct = (v: number | null) => (v == null ? '—' : `${Math.round(v * 100)}%`)
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-5 p-4">
@@ -252,33 +100,44 @@ export default async function ClassDetailPage(
         </div>
       </header>
 
-      <section className="grid gap-3 sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Card className="card-pop p-3">
-          <p className="text-xs text-muted">{t('statStudents')}</p>
-          <p className="mt-1 text-lg font-bold text-ink">{students.length}</p>
-          <p className="text-[11px] text-muted">
-            {t('statStudentsSub', { active: activeStudents, inactive: inactiveStudents })}
-          </p>
+          <p className="text-xs text-muted">수강생</p>
+          <p className="mt-1 text-lg font-bold text-ink">{students.length}명</p>
+          <p className="text-[11px] text-muted">이번 주 학습 {sum.activeThisWeek}명</p>
         </Card>
         <Card className="card-pop p-3">
-          <p className="text-xs text-muted">{t('statTotalSessions')}</p>
-          <p className="mt-1 text-lg font-bold text-ink">{totalSessions}</p>
+          <p className="text-xs text-muted">이번 주 푼 문제</p>
+          <p className="mt-1 text-lg font-bold text-ink">{sum.weekQuiz}문항</p>
+          <p className="text-[11px] text-muted">정답률 {pct(sum.weekAccuracy)}</p>
         </Card>
         <Card className="card-pop p-3">
-          <p className="text-xs text-muted">{t('statTotalErrors')}</p>
-          <p className="mt-1 text-lg font-bold text-ink">{totalErrors}</p>
+          <p className="text-xs text-muted">이번 주 단어 학습</p>
+          <p className="mt-1 text-lg font-bold text-ink">{students.reduce((a, s) => a + s.weekLearn, 0)}장</p>
+          <p className="text-[11px] text-muted">새 단어 + 복습</p>
         </Card>
-        <Card className={`card-pop p-3 ${fossilStudents > 0 ? 'border-gold bg-gold-soft' : ''}`}>
-          <p className="text-xs text-muted">{t('statFossilStudents')}</p>
-          <p
-            className={`mt-1 text-lg font-bold ${
-              fossilStudents > 0 ? 'text-gold-dark' : 'text-ink'
-            }`}
-          >
-            {t('statPeopleUnit', { count: fossilStudents })}
-          </p>
+        <Card className="card-pop p-3">
+          <p className="text-xs text-muted">HSK 과제</p>
+          <p className="mt-1 text-lg font-bold text-ink">{sum.assignmentCount}개</p>
+          <Link href="/hsk-assign" className="text-[11px] text-blue hover:underline">
+            문제 배포하기 →
+          </Link>
         </Card>
       </section>
+
+      {sum.weakModes.length > 0 && (
+        <Card className="p-3">
+          <p className="text-xs font-semibold text-bodytx">반 전체가 약한 유형</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {sum.weakModes.map((m) => (
+              <span key={m.mode} className="rounded-full bg-gold-soft px-2.5 py-1 text-xs text-gold-dark">
+                {m.label} · 정답률 {pct(m.rate)} <span className="text-muted">({m.seen}문항)</span>
+              </span>
+            ))}
+          </div>
+          <p className="mt-1.5 text-[11px] text-muted">이 유형으로 HSK 과제를 내면 복습에 좋아요.</p>
+        </Card>
+      )}
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-bodytx">{t('sectionStudents')}</h2>
@@ -288,48 +147,63 @@ export default async function ClassDetailPage(
           </p>
         ) : (
           <Card className="overflow-x-auto">
-            <table className="min-w-full text-xs">
+            <table className="min-w-full whitespace-nowrap text-xs">
               <thead className="bg-ivory text-muted">
                 <tr>
-                  <th className="px-3 py-2 text-left font-medium">{t('thStudent')}</th>
-                  <th className="px-3 py-2 text-right font-medium">{t('thSessions')}</th>
-                  <th className="px-3 py-2 text-right font-medium">{t('thErrors')}</th>
-                  <th className="px-3 py-2 text-left font-medium">{t('thTopSubtype')}</th>
-                  <th className="px-3 py-2 text-right font-medium">
-                    {t('thImprovementRate')}
-                  </th>
-                  <th className="px-3 py-2 text-left font-medium">{t('thFossilization')}</th>
-                  <th className="px-3 py-2 text-left font-medium">{t('thLastActive')}</th>
+                  <th className="px-3 py-2 text-left font-medium">학생</th>
+                  <th className="px-3 py-2 text-right font-medium">이번 주 단어</th>
+                  <th className="px-3 py-2 text-right font-medium">이번 주 문제</th>
+                  <th className="px-3 py-2 text-right font-medium">전체 정답률</th>
+                  <th className="px-3 py-2 text-left font-medium">약한 유형</th>
+                  <th className="px-3 py-2 text-right font-medium">익힌 단어</th>
+                  <th className="px-3 py-2 text-right font-medium">오답</th>
+                  <th className="px-3 py-2 text-right font-medium">연속</th>
+                  <th className="px-3 py-2 text-right font-medium">과제 제출</th>
+                  <th className="px-3 py-2 text-left font-medium">마지막 학습</th>
                 </tr>
               </thead>
               <tbody>
-                {students.map(s => (
-                  <tr key={s.id} className="border-t border-hairline">
-                    <td className="px-3 py-2 font-medium text-ink">{s.name}</td>
-                    <td className="px-3 py-2 text-right text-bodytx">{s.session_count}</td>
-                    <td className="px-3 py-2 text-right text-bodytx">{s.error_count}</td>
-                    <td className="px-3 py-2 text-bodytx">{s.top_subtype ?? '—'}</td>
-                    <td className="px-3 py-2 text-right text-bodytx">
-                      {s.improvement_rate == null
-                        ? '—'
-                        : `${(s.improvement_rate * 100).toFixed(0)}%`}
-                    </td>
-                    <td className="px-3 py-2">
-                      {s.fossilization_count > 0 ? (
-                        <span className="rounded bg-gold-soft px-1.5 py-0.5 text-gold-dark">
-                          {t('fossilCountSuffix', { count: s.fossilization_count })}
-                        </span>
-                      ) : (
-                        <span className="text-muted">—</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2 text-muted">{formatDate(s.last_active)}</td>
-                  </tr>
-                ))}
+                {students.map((s) => {
+                  const idle = !s.lastActive
+                  return (
+                    <tr key={s.id} className={`border-t border-hairline ${idle ? 'text-muted' : ''}`}>
+                      <td className="px-3 py-2 font-medium text-ink">{s.name}</td>
+                      <td className="px-3 py-2 text-right text-bodytx">{s.weekLearn}</td>
+                      <td className="px-3 py-2 text-right text-bodytx">
+                        {s.weekQuiz}
+                        {s.weekQuiz > 0 && <span className="ml-1 text-muted">({pct(s.weekCorrect / s.weekQuiz)})</span>}
+                      </td>
+                      <td className="px-3 py-2 text-right text-bodytx">{pct(s.accuracy)}</td>
+                      <td className="px-3 py-2">
+                        {s.weakest ? (
+                          <span className="rounded bg-gold-soft px-1.5 py-0.5 text-gold-dark">
+                            {s.weakest.label} {pct(s.weakest.rate)}
+                          </span>
+                        ) : (
+                          <span className="text-muted">—</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2 text-right text-bodytx">
+                        {s.words}
+                        {s.matureWords > 0 && <span className="ml-1 text-muted">(완숙 {s.matureWords})</span>}
+                      </td>
+                      <td className="px-3 py-2 text-right text-bodytx">{s.wrongCount}</td>
+                      <td className="px-3 py-2 text-right text-bodytx">{s.streak > 0 ? `${s.streak}일` : '—'}</td>
+                      <td className="px-3 py-2 text-right text-bodytx">
+                        {sum.assignmentCount > 0 ? `${s.submitted}/${sum.assignmentCount}` : '—'}
+                        {s.avgScore != null && <span className="ml-1 text-muted">({pct(s.avgScore)})</span>}
+                      </td>
+                      <td className="px-3 py-2">{s.lastActive ?? '아직 없음'}</td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </Card>
         )}
+        <p className="text-[11px] text-muted">
+          단어 카드·HSK 문제·HSK 과제 기록으로 계산해요. 이번 주 = 오늘 포함 최근 7일.
+        </p>
       </section>
     </main>
   )
