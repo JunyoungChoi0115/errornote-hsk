@@ -12,7 +12,7 @@ export type SessionArea = 'listening' | 'reading' | 'writing'
 export const AREA_MODES: Record<SessionArea, QuizMode[]> = {
   listening: ['listen'],
   reading: ['read', 'qpass', 'fill', 'cloze', 'bing', 'order'],
-  writing: ['build', 'ba', 'bei', 'buyu', 'qtrans'],
+  writing: ['build', 'ba', 'bei', 'buyu', 'qtrans', 'jieguo', 'quxiang', 'keneng', 'chengdu', 'qingtai'],
 }
 
 const stripTags = (h: string) => h.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim()

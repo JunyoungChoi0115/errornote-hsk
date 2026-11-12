@@ -121,29 +121,43 @@ export const MODE_GROUPS: { label: string; desc?: string; modes: ModeInfo[] }[] 
       { mode: 'ba', k: '把', zh: '把字句', ko: '把자문 (처치문)' },
     ],
   },
+  {
+    label: '补语 · 여섯 가지 보어 특화',
+    desc: '결과·방향·가능·정도·상태·수량보어를 HSK 4·5·6급 각 25문항(보어별 고르게)으로 연습해요. 了 위치·没 부정·得 중복·把/被+가능보어·比자문 정도 표현 같은 단골 오답을 담았어요.',
+    modes: [
+      { mode: 'jieguo', k: '结', zh: '结果补语', ko: '결과보어 (完·好·到·懂·成·在)' },
+      { mode: 'quxiang', k: '趋', zh: '趋向补语', ko: '방향보어 (来·去·起来·下去)' },
+      { mode: 'keneng', k: '能', zh: '可能补语', ko: '가능보어 (得/不·不了·买不起)' },
+      { mode: 'chengdu', k: '程', zh: '程度补语', ko: '정도보어 (极了·死了·得多)' },
+      { mode: 'qingtai', k: '得', zh: '情态补语', ko: '상태보어 (V得+묘사)' },
+      { mode: 'buyu', k: '量', zh: '数量补语', ko: '수량보어 (동량·시량)' },
+    ],
+  },
 ]
 
 /** 실전 모의고사에 섞는 유형 */
 export const MOCK_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'order', 'build']
 
 /** 정답률 통계에 보여줄 유형 */
-export const STAT_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'liang', 'qpass', 'gaishu', 'buyu', 'qtrans', 'pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba']
+export const STAT_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'liang', 'qpass', 'gaishu', 'buyu', 'qtrans', 'pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'jieguo', 'quxiang', 'keneng', 'chengdu', 'qingtai']
 
 export const QLABEL: Record<string, string> = {
   fill: '词语选择', cloze: '选词填空', bing: '病句判断', read: '阅读理解', listen: '听力理解', order: '排序题', build: '完成句子',
-  liang: '양사 호응', qpass: '지문 빈칸(수량)', gaishu: '어림수·숫자 읽기', buyu: '동량·시량보어 어순', qtrans: '수량 표현 번역',
+  liang: '양사 호응', qpass: '지문 빈칸(수량)', gaishu: '어림수·숫자 읽기', buyu: '수량보어(동량·시량)', qtrans: '수량 표현 번역',
   pandan: '판단문', cunxian: '존현문', yiwen: '의문문', xingrong: '형용사 술어문', chongdie: '중첩', lihe: '이합동사', bei: '被자문', ba: '把자문',
+  jieguo: '결과보어', quxiang: '방향보어', keneng: '가능보어', chengdu: '정도보어', qingtai: '상태보어',
   wbmean: '단어장 · 뜻 맞추기', wbword: '단어장 · 단어 맞추기', wbfill: '단어장 · 빈칸/회화',
 }
 
 export const QLABEL_KO: Record<string, string> = {
   listen: '듣기 이해', read: '독해 이해', fill: '어휘 선택', cloze: '빈칸 채우기', bing: '오류 문장 판별', order: '문장 순서 배열', build: '어순 배열',
-  liang: '양사 호응', qpass: '지문 빈칸(수량)', gaishu: '어림수·숫자 읽기', buyu: '동량·시량보어 어순', qtrans: '수량 표현 번역',
+  liang: '양사 호응', qpass: '지문 빈칸(수량)', gaishu: '어림수·숫자 읽기', buyu: '수량보어(동량·시량)', qtrans: '수량 표현 번역',
   pandan: '판단문', cunxian: '존현문', yiwen: '의문문', xingrong: '형용사 술어문', chongdie: '중첩', lihe: '이합동사', bei: '被자문', ba: '把자문',
+  jieguo: '결과보어', quxiang: '방향보어', keneng: '가능보어', chengdu: '정도보어', qingtai: '상태보어',
 }
 
 /** 급수별 배지를 보여주는 문법 특화 유형 */
-export const LEVEL_BADGE_MODES: QuizMode[] = ['pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba']
+export const LEVEL_BADGE_MODES: QuizMode[] = ['pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'jieguo', 'quxiang', 'keneng', 'chengdu', 'qingtai', 'buyu']
 
 /** 하루 학습량 선택지 */
 export const NPD_OPTS = [15, 30, 45, 60] as const

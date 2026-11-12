@@ -184,7 +184,8 @@ export default function QuizRunner({ items, title, progress, update, words, word
   };
 
   const n = items.length;
-  const sent = SENTENCE_MODES.has(item.mode);
+  // 보어 유형처럼 단어·문장 보기가 섞인 유형은 보기 길이로 판단
+  const sent = SENTENCE_MODES.has(item.mode) || item.o.some((o) => o.replace(/<[^>]+>/g, "").length > 8);
   const answered = picked !== null;
 
   return (

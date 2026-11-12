@@ -56,6 +56,17 @@ export const CONCEPT_UNITS: Record<string, ConceptUnit> = {
     articles: [6],
     modes: ['buyu'],
   },
+  complements: {
+    id: 'complements',
+    title: '여섯 가지 보어 (결과·방향·가능·정도·상태·수량)',
+    html:
+      '<p>보어는 서술어 <b>뒤</b>에서 결과·방향·가능·정도·상태·수량을 보충해요. 결과보어 부정은 <b>没</b>(没听懂), 가능보어는 <b>得/不</b>를 동사와 보어 사이에(听不懂, ×听得不懂), 정도보어는 很과 함께 쓰지 않고(×很好极了), 상태보어는 목적어가 있으면 동사를 한 번 더(说汉语说得很流利).</p>' +
+      ex('我<b>听懂</b>了。 / 他走<b>进</b>教室<b>来</b>了。', '알아들었다(결과) / 교실로 걸어 들어왔다(방향)') +
+      ex('我<b>看不清楚</b>。 / 今天热<b>死了</b>。', '잘 안 보인다(가능) / 오늘 더워 죽겠다(정도)') +
+      ex('他跑<b>得很快</b>。 / 我去过<b>两次</b>。', '그는 빨리 달린다(상태) / 두 번 가 봤다(수량)'),
+    articles: [6],
+    modes: ['jieguo', 'quxiang', 'keneng', 'chengdu', 'qingtai', 'buyu'],
+  },
   liang: {
     id: 'liang',
     title: '양사와 수량 표현',
@@ -148,7 +159,7 @@ export const CONCEPT_UNITS: Record<string, ConceptUnit> = {
 export const AREA_UNITS: Record<ConceptArea, string[]> = {
   listening: ['listen'],
   reading: ['readstrat', 'vocab', 'bing', 'components', 'liang', 'pandan', 'cunxian', 'yiwen'],
-  writing: ['components', 'ba', 'bei', 'buyu', 'lihe', 'chongdie', 'xingrong', 'liang'],
+  writing: ['components', 'complements', 'ba', 'bei', 'buyu', 'lihe', 'chongdie', 'xingrong', 'liang'],
 }
 
 function shuffle<T>(a: T[]): T[] {

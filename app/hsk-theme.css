@@ -422,6 +422,29 @@ html[data-season="winter"] {
   border-left: 3px solid var(--line-2);
   padding-left: 10px;
 }
+/* 문법 노트 표(여섯 가지 보어 등) — 좁은 화면에선 가로로 밀어 보기 */
+.hsk-article .fa-table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.hsk-article .fa-table th,
+.hsk-article .fa-table td {
+  border: 1px solid var(--line-2);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  min-width: 90px;
+}
+.hsk-article .fa-table th {
+  background: var(--surface-2, #f3efe6);
+  font-weight: 700;
+}
+.hsk-article .fa-table td b {
+  color: var(--seal);
+}
 /* 가로로 넘기는 카드(성어) / 세로 카드(신조어) 스냅 */
 .hsk-hsnap {
   display: flex;
