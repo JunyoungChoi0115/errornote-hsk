@@ -989,8 +989,26 @@ const HAIR_TWEAK: Record<string, string> = {
   h04: "translate(60 44) scale(1.07) translate(-60 -44) translate(0 -3.5)",
   h08: "translate(60 44) scale(1.03 1) translate(-60 -44)",
 };
-// 상의 위치 보정 — 깃을 7만큼 내려 턱 아래 목이 보이게(2026-11-12)
-const TOP_FIT = { dy: { m: 7, f: 7 }, sx: 1, sy: 1 };
+// 상의 위치 보정 — 원래 자리에서 살짝만 내린다
+const TOP_FIT = { dy: { m: 2.5, f: 2.5 }, sx: 1, sy: 1 };
+// 옷 그림은 '옷만 놓고 그린' 그림이라 깃 안쪽(뒷깃 안감)이 목 자리를 덮는다.
+// 실제로 입은 것처럼 깃 안쪽을 목 모양으로 비워, 목이 깃 속으로 들어가고 앞깃·옆깃이 목을 살짝 덮게 한다.
+// [목 자리 반너비, 옷 윗선에서 앞깃까지 깊이, 모양 u=둥근 깃·v=V넥]
+const NECK_CUT: Record<string, [number, number, "u" | "v"]> = {
+  t01: [10, 21, "v"], t02: [10.5, 16, "u"], t03: [10.5, 18, "u"], t04: [10, 16, "v"], t05: [10, 14, "u"],
+  t06: [10.5, 7, "u"], t07: [10, 11, "u"], t08: [10, 19, "v"], t09: [10.5, 9, "u"], t10: [10.5, 7, "u"],
+  t11: [10, 22, "v"], t12: [10.5, 6, "u"], t13: [10, 15, "v"], t14: [10.5, 16, "u"], t15: [10, 8, "u"],
+};
+const NECK_CX = { m: 59.3, f: 59.0 };
+function neckCutPath(id: string, top: number, cx: number): string | null {
+  const c = NECK_CUT[id];
+  if (!c) return null;
+  const [hw, d, k] = c;
+  const y0 = top - 8;
+  return k === "v"
+    ? `M${cx - hw} ${y0} H${cx + hw} V${top + d * 0.25} L${cx + 2} ${top + d} Q${cx} ${top + d + 1.2} ${cx - 2} ${top + d} L${cx - hw} ${top + d * 0.25} Z`
+    : `M${cx - hw} ${y0} H${cx + hw} V${top + d * 0.3} Q${cx + hw} ${top + d} ${cx} ${top + d} Q${cx - hw} ${top + d} ${cx - hw} ${top + d * 0.3} Z`;
+}
 
 export default function ChineseAvatar({
   looks,
@@ -1034,6 +1052,12 @@ export default function ChineseAvatar({
             <image href="/avatar/face_f.webp" x="0" y="0" width="120" height="140" preserveAspectRatio="none" />
           </mask>
         )}
+        {top && !costume && NECK_CUT[top.id] && (
+          <mask id={`neck-${uid}`} maskUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="260">
+            <rect x="-40" y="-40" width="200" height="260" fill="#fff" />
+            <path d={neckCutPath(top.id, top.place![g][1] + TOP_FIT.dy[g], NECK_CX[g])!} fill="#000" />
+          </mask>
+        )}
         {/* 남자 머리: 머리 아래로 옅은 그림자를 드리워 이마·관자놀이 경계를 자연스럽게 */}
         <filter id={`hs-${uid}`} x="-10%" y="-10%" width="120%" height="130%" colorInterpolationFilters="sRGB">
           <feDropShadow dx="0" dy="1.3" stdDeviation="1.1" floodColor="#6b3f2a" floodOpacity="0.32" />
@@ -1055,7 +1079,7 @@ export default function ChineseAvatar({
             costume(g)
           ) : (
             top && (
-              // 옷 그림의 깃이 턱 바로 밑까지 올라와 목을 가려서, 조금 내리고 살짝 넓혀 목이 보이게 한다
+              <g mask={NECK_CUT[top.id] ? `url(#neck-${uid})` : undefined}>
               <image
                 href={`/avatar/${top.id}.webp`}
                 x={top.place![g][0] - (top.place![g][2] * (TOP_FIT.sx - 1)) / 2}
@@ -1064,6 +1088,7 @@ export default function ChineseAvatar({
                 height={top.place![g][3] * TOP_FIT.sy}
                 preserveAspectRatio="none"
               />
+              </g>
             )
           )}
           {/* 눈 깜빡임 — 눈 위에 잠깐 살색 눈꺼풀 */}
