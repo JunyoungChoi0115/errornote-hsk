@@ -2543,6 +2543,26 @@ export type Database = {
         Update: { sentence?: string }
         Relationships: []
       }
+      feature_flags: {
+        Row: {
+          key: string
+          visibility: string
+          updated_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          key: string
+          visibility: string
+          updated_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          visibility?: string
+          updated_by?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       costume_region_claims: {
         Row: {
           student_id: string
