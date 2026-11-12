@@ -4,7 +4,7 @@ import { assembleStudentExport, buildDownloadResponse } from '@/lib/export'
 
 export async function GET() {
   try {
-    const auth = await requireAuth('student')
+    const auth = await requireAuth() // 교수자 학생 화면 미리보기도 허용(본인 데이터만)
 
     const payload = await assembleStudentExport(auth.userId)
 

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { getFeatureAccess, visibleLinks } from '@/lib/feature-access'
 import { getCurrentUser } from '@/lib/auth';
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
@@ -192,9 +193,10 @@ export default async function ClassDetailPage(
 
   // 반 정보와 학생 목록은 서로 독립이므로 병렬 조회로 순차 왕복을 제거한다.
   // (반이 없거나 소유자가 아니면 notFound — 이 드문 경우엔 students 결과만 버려진다.)
-  const [info, students] = await Promise.all([
+  const [info, students, fa] = await Promise.all([
     loadClassInfo(params.classId, user.id),
-    loadStudents(params.classId, t('nameAnonymous'))
+    loadStudents(params.classId, t('nameAnonymous')),
+    getFeatureAccess(),
   ])
   if (!info) notFound()
 
@@ -229,24 +231,21 @@ export default async function ClassDetailPage(
           <span className="font-mono text-muted">
             {t('inviteCode', { code: info.invite_code })}
           </span>
-          <Link href={`/classes/${info.id}/assignments`} className="text-blue hover:underline">
-            과제
-          </Link>
-          <Link href={`/classes/${info.id}/rubrics`} className="text-blue hover:underline">
-            루브릭
-          </Link>
-          <Link href={`/classes/${info.id}/live`} className="text-blue hover:underline">
-            실시간
-          </Link>
-          <Link href={`/classes/${info.id}/corpus`} className="text-blue hover:underline">
-            {t('corpusLink')}
-          </Link>
-          <Link href={`/reports?classId=${info.id}`} className="text-blue hover:underline">
-            {t('reportsLink')}
-          </Link>
-          <Link href={`/classes/${info.id}/goals`} className="text-blue hover:underline">
-            {t('goalsLink')}
-          </Link>
+          {visibleLinks(
+            [
+              { href: `/classes/${info.id}/assignments`, label: '과제' },
+              { href: `/classes/${info.id}/rubrics`, label: '루브릭' },
+              { href: `/classes/${info.id}/live`, label: '실시간' },
+              { href: `/classes/${info.id}/corpus`, label: t('corpusLink') },
+              { href: `/reports?classId=${info.id}`, label: t('reportsLink') },
+              { href: `/classes/${info.id}/goals`, label: t('goalsLink') },
+            ],
+            fa.hiddenRoutes,
+          ).map((l) => (
+            <Link key={l.href} href={l.href} className="text-blue hover:underline">
+              {l.label}
+            </Link>
+          ))}
           {!info.invite_code.startsWith('SELF-') && (
             <DeleteClassButton classId={info.id} name={info.name} studentCount={students.length} redirectTo="/classes" />
           )}

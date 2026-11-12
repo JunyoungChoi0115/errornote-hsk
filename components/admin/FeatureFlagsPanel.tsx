@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 // 운영자 화면 — 기능마다 '모두에게 공개 / 운영자만'을 정한다. 숨긴 기능은 메뉴에서 빠지고 주소로 들어오면 '준비 중'이 뜬다.
-type Row = { key: string; label: string; routes: string[]; state: "ready" | "wip"; note: string | null; visibility: "on" | "admin"; custom: boolean };
+type Row = { audience: "student" | "professor"; key: string; label: string; routes: string[]; state: "ready" | "wip"; note: string | null; visibility: "on" | "admin"; custom: boolean };
 
 export default function FeatureFlagsPanel() {
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -34,8 +34,9 @@ export default function FeatureFlagsPanel() {
     }
   };
 
-  const group = (state: Row["state"], title: string, desc: string) => {
-    const list = rows.filter((r) => r.state === state);
+  const group = (aud: Row["audience"], state: Row["state"], title: string, desc: string) => {
+    const list = rows.filter((r) => r.audience === aud && r.state === state);
+    if (!list.length) return null;
     return (
       <div className="space-y-2">
         <div>
@@ -90,8 +91,12 @@ export default function FeatureFlagsPanel() {
           &apos;운영자만&apos;으로 두면 학생 메뉴에서 빠지고, 주소로 들어와도 &apos;준비 중&apos; 화면이 떠요. 운영자는 계속 볼 수 있어서 고치면서 확인할 수 있어요.
         </p>
       </div>
-      {group("ready", "✅ 완전히 동작", "지금 무료로 문제없이 쓸 수 있는 기능")}
-      {group("wip", "🛠️ 미비·보수 필요", "AI 키가 필요하거나, 데이터가 쌓이지 않거나, 다른 기능과 겹치는 기능 — 기본은 숨김")}
+      <h3 className="border-t border-hairline pt-3 text-[13px] font-extrabold uppercase tracking-wide text-seal">🎓 학생 화면</h3>
+      {group("student", "ready", "✅ 완전히 동작", "지금 무료로 문제없이 쓸 수 있는 기능")}
+      {group("student", "wip", "🛠️ 미비·보수 필요", "AI 키가 필요하거나, 데이터가 쌓이지 않거나, 다른 기능과 겹치는 기능 — 기본은 숨김")}
+      <h3 className="border-t border-hairline pt-3 text-[13px] font-extrabold uppercase tracking-wide text-seal">👩‍🏫 교수자 화면</h3>
+      {group("professor", "ready", "✅ 완전히 동작", "지금 문제없이 쓸 수 있는 기능")}
+      {group("professor", "wip", "🛠️ 미비·보수 필요", "기본은 숨김 — 운영자 보기 코드를 넣은 브라우저에서만 보여요")}
     </section>
   );
 }

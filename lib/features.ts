@@ -14,6 +14,8 @@ export interface FeatureDef {
   state: FeatureState
   /** 미비한 이유 / 보수할 점 */
   note?: string
+  /** 누구 화면의 기능인지 (기본 학생) */
+  audience?: 'student' | 'professor'
 }
 
 export const FEATURES: FeatureDef[] = [
@@ -58,13 +60,36 @@ export const FEATURES: FeatureDef[] = [
   { key: 'quests', label: '퀘스트(반 협동 목표)', routes: ['/quests'], state: 'wip', note: '교수님이 반 목표를 만들어야 보여요.' },
   { key: 'live', label: '실시간 수업', routes: ['/live'], state: 'wip', note: '교수님이 수업을 열 때만 쓸 수 있어요.' },
   { key: 'bookmarks', label: '북마크', routes: ['/bookmarks'], state: 'wip', note: 'AI 오류 카드에서만 북마크할 수 있어요.' },
+
+  // ═════ 교수자 화면 ═════ ('*' 는 경로 한 마디 — 예: /classes/*/assignments)
+  // ── 완전히 동작 ──
+  { audience: 'professor', key: 'p-classes', label: '수업 관리 (반 만들기·초대 코드·학생 명단)', routes: ['/classes'], state: 'ready' },
+  { audience: 'professor', key: 'p-hsk-assign', label: 'HSK 문제 배포·제출 확인', routes: ['/hsk-assign'], state: 'ready' },
+  { audience: 'professor', key: 'p-inbox', label: '알림함', routes: ['/inbox'], state: 'ready' },
+  // ── 미비·보수 필요 ──
+  { audience: 'professor', key: 'p-assignments', label: '작문 과제', routes: ['/classes/*/assignments'], state: 'wip', note: '학생 제출을 AI가 채점하는 구조라 무료 모드에선 채점이 안 돼요. HSK 문제 배포로 대신 쓰는 중.' },
+  { audience: 'professor', key: 'p-rubrics', label: '루브릭', routes: ['/classes/*/rubrics'], state: 'wip', note: '루브릭 평가가 AI에 의존해요.' },
+  { audience: 'professor', key: 'p-corpus', label: '수업 자료(RAG 코퍼스) 올리기', routes: ['/classes/*/corpus'], state: 'wip', note: 'AI 교정이 참고하는 자료라 AI 없이는 쓰임이 없어요.' },
+  { audience: 'professor', key: 'p-goals', label: '반 협동 목표', routes: ['/classes/*/goals'], state: 'wip', note: 'AI 오류 카드로 진행도를 세서 지금은 안 움직여요(학생 퀘스트도 숨김).' },
+  { audience: 'professor', key: 'p-live', label: '실시간 수업', routes: ['/live-class', '/classes/*/live'], state: 'wip', note: '학생 작문의 AI 오류를 실시간으로 모으는 기능이라 무료 모드에선 비어요.' },
+  { audience: 'professor', key: 'p-reports', label: '주간 리포트', routes: ['/reports'], state: 'wip', note: 'AI가 매주 만드는 보고서라 생성되지 않아요(내보내기 포함).' },
+  { audience: 'professor', key: 'p-marketplace', label: '자료 마켓플레이스', routes: ['/marketplace'], state: 'wip', note: '코퍼스 공유 기능 — 코퍼스가 쓰이지 않아 비어 있어요.' },
+  { audience: 'professor', key: 'p-lms', label: 'LMS API 키 · LTI 연동', routes: ['/settings/api-keys', '/settings/lti'], state: 'wip', note: '학교 LMS와 연동할 때만 필요 — 설정 안내가 필요해요.' },
 ]
 
 export function defaultVisibility(f: FeatureDef): FeatureVisibility {
   return f.state === 'ready' ? 'on' : 'admin'
 }
 
+/** 경로가 기능 경로(앞부분)와 맞는지 — '*' 는 한 마디, 쿼리(?)는 무시 */
+export function routeMatches(path: string, route: string): boolean {
+  const p = path.split(/[?#]/)[0].split('/').filter(Boolean)
+  const r = route.split('/').filter(Boolean)
+  if (p.length < r.length) return false
+  return r.every((seg, i) => seg === '*' || seg === p[i])
+}
+
 /** 경로가 숨긴 기능에 속하는지 — 로캘 접두사 없는 경로 기준 */
 export function routeHidden(path: string, hiddenRoutes: string[]): boolean {
-  return hiddenRoutes.some((r) => path === r || path.startsWith(r + '/'))
+  return hiddenRoutes.some((r) => routeMatches(path, r))
 }

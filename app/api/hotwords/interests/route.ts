@@ -8,7 +8,7 @@ export const runtime = 'nodejs'
 const VALID = Object.keys(HOTWORD_CATEGORY_LABEL) as HotwordCategory[]
 
 async function auth() {
-  return requireAuth('student')
+  return requireAuth() // 교수자 학생 화면 미리보기도 허용(본인 데이터만)
 }
 
 // 今日热词 관심분야 조회/저장 (docs/dashboard-features.md §2.1)

@@ -211,11 +211,7 @@ export async function proxy(request: NextRequest) {
   if (userId && (isStudentRoute || isProfessorRoute)) {
     // 반대 역할일 때만 리디렉트한다. role 미해결(프로필 없음/조회 실패) 시엔 어느 쪽으로도
     // 보내지 않는다 — 과거 무한 리디렉트(ERR_TOO_MANY_REDIRECTS) 방지.
-    if (isStudentRoute && role === 'professor') {
-      const url = request.nextUrl.clone()
-      url.pathname = localize(locale, '/dashboard')
-      return attachRole(NextResponse.redirect(url))
-    }
+    // 교수자는 학생 화면도 미리 볼 수 있다(2026-11-12) — 학생 → 교수 화면만 막는다.
     if (isProfessorRoute && role === 'student') {
       const url = request.nextUrl.clone()
       url.pathname = localize(locale, '/learn')

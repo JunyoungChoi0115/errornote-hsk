@@ -98,7 +98,7 @@ function parseBodyCast(body: unknown): { label: string; gender: 'male' | 'female
 // 대화 대본(男：/女：)은 화자별로 나눠 서로 다른 보이스로 합성 후 mp3 를 이어붙인다(멀티보이스).
 export async function POST(req: Request): Promise<Response> {
   try {
-    await requireAuth('student')
+    await requireAuth() // 교수자 학생 화면 미리보기도 허용(본인 데이터만)
   } catch (err) {
     if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status })
     return NextResponse.json({ error: '인증 확인 실패' }, { status: 500 })

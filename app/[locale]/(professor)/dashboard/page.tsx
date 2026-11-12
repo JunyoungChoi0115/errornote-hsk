@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { getFeatureAccess } from '@/lib/feature-access'
+import { routeHidden } from '@/lib/features'
 import { getCurrentUser } from '@/lib/auth';
 import { getTranslations } from 'next-intl/server'
 import { createServerClient } from '@/lib/supabase'
@@ -163,10 +165,12 @@ export default async function DashboardPage() {
 
   // classes 와 latestReports 는 서로 독립이므로 병렬로 먼저 조회한다(순차 왕복 제거).
   // fossilByClass 만 classes 로 얻은 classIds 에 의존하므로 그 뒤에 조회한다.
-  const [classes, latestReports] = await Promise.all([
+  const [classes, latestReports, fa] = await Promise.all([
     loadClasses(user.id),
-    loadLatestReports(user.id)
+    loadLatestReports(user.id),
+    getFeatureAccess(),
   ])
+  const shown = (href: string) => !routeHidden(href, fa.hiddenRoutes)
   const classIds = classes.map(c => c.id)
   const fossilByClass = await loadActiveFossilizations(classIds)
 
@@ -177,9 +181,11 @@ export default async function DashboardPage() {
     <main className="mx-auto w-full max-w-5xl space-y-5 p-4">
       <div className="flex items-baseline justify-between">
         <h1 className="text-lg font-bold text-ink">{t('title')}</h1>
-        <Link href="/marketplace" className="text-xs text-blue hover:underline">
-          {t('marketplace')}
-        </Link>
+        {shown('/marketplace') && (
+          <Link href="/marketplace" className="text-xs text-blue hover:underline">
+            {t('marketplace')}
+          </Link>
+        )}
       </div>
 
       <section className="grid gap-3 sm:grid-cols-3">
@@ -213,9 +219,11 @@ export default async function DashboardPage() {
       <section className="space-y-2">
         <div className="flex items-baseline justify-between">
           <h2 className="text-sm font-semibold text-bodytx">{t('sectionTitle')}</h2>
-          <Link href="/reports" className="text-xs text-blue hover:underline">
-            {t('reportsAll')}
-          </Link>
+          {shown('/reports') && (
+            <Link href="/reports" className="text-xs text-blue hover:underline">
+              {t('reportsAll')}
+            </Link>
+          )}
         </div>
 
         {classes.length === 0 ? (
@@ -304,12 +312,14 @@ export default async function DashboardPage() {
                     >
                       {t('studentsLink')}
                     </Link>
-                    <Link
-                      href={`/classes/${c.id}/corpus`}
-                      className="text-blue hover:underline"
-                    >
-                      {t('corpusLink')}
-                    </Link>
+                    {shown(`/classes/${c.id}/corpus`) && (
+                      <Link
+                        href={`/classes/${c.id}/corpus`}
+                        className="text-blue hover:underline"
+                      >
+                        {t('corpusLink')}
+                      </Link>
+                    )}
                     <span className="ml-auto font-mono text-[11px] text-muted">
                       {c.invite_code}
                     </span>

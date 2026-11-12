@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/routing'
 import LogoutButton from '@/components/auth/LogoutButton'
+import FeatureGate from '@/components/admin/FeatureGate'
+import { getFeatureAccess, visibleLinks } from '@/lib/feature-access'
 
 type NavKey =
   | 'dashboard'
@@ -39,10 +41,12 @@ function safeT(t: (k: string) => string, key: string, fallback: string): string 
 }
 
 export default async function ProfessorLayout({ children }: { children: React.ReactNode }) {
-  const [t, tMeta] = await Promise.all([
+  const [t, tMeta, fa] = await Promise.all([
     getTranslations('nav.professor'),
     getTranslations('meta'),
+    getFeatureAccess(),
   ])
+  const nav = visibleLinks(NAV, fa.hiddenRoutes)
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -51,7 +55,7 @@ export default async function ProfessorLayout({ children }: { children: React.Re
           {tMeta('appName')}
         </Link>
         <nav className="hidden gap-1 sm:flex" aria-label={tMeta('appName')}>
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
@@ -62,13 +66,30 @@ export default async function ProfessorLayout({ children }: { children: React.Re
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
+          <Link
+            href="/learn"
+            className="rounded-lg border border-hairline px-2 py-1 text-xs font-semibold text-bodytx hover:bg-ivory hover:text-ink"
+            title="학생에게 보이는 화면을 그대로 열어 봐요"
+          >
+            👀 학생 화면 보기
+          </Link>
           <a href="/change-password" className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-ivory hover:text-ink">
             비밀번호 변경
           </a>
           <LogoutButton compact />
         </div>
       </header>
-      <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+      <main className="flex min-h-0 flex-1 flex-col">
+        <FeatureGate
+          hiddenRoutes={fa.hiddenRoutes}
+          adminOnlyRoutes={fa.adminOnlyRoutes}
+          isAdmin={fa.unlocked}
+          canUnlock={fa.isAdmin && !fa.unlocked}
+          homeHref="/dashboard"
+        >
+          {children}
+        </FeatureGate>
+      </main>
     </div>
   )
 }

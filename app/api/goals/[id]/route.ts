@@ -46,7 +46,7 @@ export async function PATCH(req: Request, props: Ctx) {
 
   let auth
   try {
-    auth = await requireAuth('student')
+    auth = await requireAuth() // 교수자 학생 화면 미리보기도 허용(본인 데이터만)
   } catch (err) {
     if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status })
     return NextResponse.json({ error: '인증 확인 실패' }, { status: 500 })
@@ -120,7 +120,7 @@ export async function DELETE(_req: Request, props: Ctx) {
 
   let auth
   try {
-    auth = await requireAuth('student')
+    auth = await requireAuth() // 교수자 학생 화면 미리보기도 허용(본인 데이터만)
   } catch (err) {
     if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status })
     return NextResponse.json({ error: '인증 확인 실패' }, { status: 500 })

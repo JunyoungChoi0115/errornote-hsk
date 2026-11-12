@@ -30,6 +30,7 @@ export async function GET() {
       label: f.label,
       routes: f.routes,
       state: f.state,
+      audience: f.audience ?? 'student',
       note: f.note ?? null,
       visibility: rows.get(f.key)?.visibility ?? defaultVisibility(f),
       custom: rows.has(f.key),

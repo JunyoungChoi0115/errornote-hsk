@@ -10,6 +10,7 @@ export default function FeatureGate({
   adminOnlyRoutes,
   isAdmin,
   canUnlock = false,
+  homeHref = "/learn",
   children,
 }: {
   hiddenRoutes: string[];
@@ -17,6 +18,7 @@ export default function FeatureGate({
   isAdmin: boolean;
   /** 운영자인데 아직 코드를 안 넣은 경우 — 코드 입력 화면으로 안내 */
   canUnlock?: boolean;
+  homeHref?: string;
   children: ReactNode;
 }) {
   const path = usePathname() || "/";
@@ -28,7 +30,7 @@ export default function FeatureGate({
         </p>
         <h1 className="mt-2 text-[18px] font-extrabold text-ink">준비 중인 기능이에요</h1>
         <p className="mt-1.5 text-[13.5px] leading-relaxed text-bodytx">더 잘 쓸 수 있게 다듬고 있어요. 완성되면 다시 열어 둘게요.</p>
-        <Link href="/learn" className="hsk-btn mt-5 inline-block">
+        <Link href={homeHref} className="hsk-btn mt-5 inline-block">
           홈으로
         </Link>
         {canUnlock && (

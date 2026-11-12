@@ -17,7 +17,7 @@ function authErr(err: unknown) {
 export async function POST() {
   let a
   try {
-    a = await requireAuth('student')
+    a = await requireAuth() // 교수자 학생 화면 미리보기도 허용(본인 데이터만)
   } catch (err) {
     return authErr(err)
   }

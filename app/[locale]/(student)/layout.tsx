@@ -3,7 +3,7 @@ import { txFor } from "@/lib/ui-i18n";
 import { Link } from "@/i18n/routing";
 import { Bell } from "lucide-react";
 import { createServerClient } from "@/lib/supabase";
-import { getCurrentUser } from "@/lib/auth";
+import { getAuthContext, getCurrentUser } from "@/lib/auth";
 import StudentSoundShell from "@/components/gamification/StudentSoundShell";
 import StudentShellWidth from "@/components/student/StudentShellWidth";
 import ProfileMenu from "@/components/student-ui/ProfileMenu";
@@ -64,6 +64,8 @@ export default async function StudentLayout({
     getTranslations("pages.components.companion"),
     getFeatureAccess(),
   ]);
+  const ctx = await getAuthContext();
+  const professorPreview = ctx?.role === "professor";
 
   const streakDays = stats?.streak_days ?? 0;
   const stage = companionStage(stats?.mastery_points ?? 0);
@@ -107,6 +109,14 @@ export default async function StudentLayout({
             </div>
           </header>
 
+          {professorPreview && (
+            <div className="flex items-center gap-2 border-b border-gold/40 bg-gold/15 px-4 py-2 text-[12.5px] text-ink">
+              <span>👀 교수자 미리보기 — 학생에게 보이는 화면이에요.</span>
+              <a href="/dashboard" className="ml-auto shrink-0 font-bold underline">
+                교수 화면으로
+              </a>
+            </div>
+          )}
           <main className="flex-1 px-4 pb-[90px] pt-4">
             <FeatureGate hiddenRoutes={fa.hiddenRoutes} adminOnlyRoutes={fa.adminOnlyRoutes} isAdmin={fa.unlocked} canUnlock={fa.isAdmin && !fa.unlocked}>
               {children}

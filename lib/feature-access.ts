@@ -4,7 +4,7 @@ import { cache } from 'react'
 import { createServerClient } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth'
 import { adminViewUnlocked } from '@/lib/admin-view'
-import { FEATURES, defaultVisibility, type FeatureVisibility } from '@/lib/features'
+import { FEATURES, defaultVisibility, routeHidden, type FeatureVisibility } from '@/lib/features'
 
 export interface FeatureAccess {
   isAdmin: boolean
@@ -59,5 +59,5 @@ export const getFeatureAccess = cache(async (): Promise<FeatureAccess> => {
 
 /** 링크 목록에서 숨긴 기능 빼기 */
 export function visibleLinks<T extends { href: string }>(links: T[], hiddenRoutes: string[]): T[] {
-  return links.filter((l) => !hiddenRoutes.some((r) => l.href === r || l.href.startsWith(r + '/') || l.href.startsWith(r + '?')))
+  return links.filter((l) => !routeHidden(l.href, hiddenRoutes))
 }
