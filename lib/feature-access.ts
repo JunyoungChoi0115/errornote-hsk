@@ -3,10 +3,13 @@
 import { cache } from 'react'
 import { createServerClient } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth'
+import { adminViewUnlocked } from '@/lib/admin-view'
 import { FEATURES, defaultVisibility, type FeatureVisibility } from '@/lib/features'
 
 export interface FeatureAccess {
   isAdmin: boolean
+  /** 운영자이면서 이 브라우저에서 코드를 넣어 '운영자 보기'를 켰는지 — 이때만 숨긴 기능이 보인다 */
+  unlocked: boolean
   /** 이 사용자에게 숨겨야 할 경로 */
   hiddenRoutes: string[]
   /** 운영자만 보이는(일반 사용자에겐 숨겨진) 경로 — 운영자 화면에 '숨김' 표시용 */
@@ -42,13 +45,15 @@ export const getFeatureAccess = cache(async (): Promise<FeatureAccess> => {
           .then(({ data }) => !!data, () => false)
       : Promise.resolve(false),
   ])
+  const unlocked = isAdmin && user ? await adminViewUnlocked(user.id).catch(() => false) : false
   const adminOnly = FEATURES.filter((f) => vis[f.key] === 'admin')
   const adminOnlyRoutes = adminOnly.flatMap((f) => f.routes)
   return {
     isAdmin,
+    unlocked,
     adminOnlyRoutes,
-    hiddenRoutes: isAdmin ? [] : adminOnlyRoutes,
-    hiddenKeys: isAdmin ? [] : adminOnly.map((f) => f.key),
+    hiddenRoutes: unlocked ? [] : adminOnlyRoutes,
+    hiddenKeys: unlocked ? [] : adminOnly.map((f) => f.key),
   }
 })
 

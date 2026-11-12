@@ -108,7 +108,7 @@ export default async function StudentLayout({
           </header>
 
           <main className="flex-1 px-4 pb-[90px] pt-4">
-            <FeatureGate hiddenRoutes={fa.hiddenRoutes} adminOnlyRoutes={fa.adminOnlyRoutes} isAdmin={fa.isAdmin}>
+            <FeatureGate hiddenRoutes={fa.hiddenRoutes} adminOnlyRoutes={fa.adminOnlyRoutes} isAdmin={fa.unlocked} canUnlock={fa.isAdmin && !fa.unlocked}>
               {children}
             </FeatureGate>
           </main>

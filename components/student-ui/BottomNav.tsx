@@ -7,19 +7,17 @@ import {
   AlertCircle,
   Layers,
   PencilLine,
-  Wrench,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 
 // 하단 탭 (스펙 §3) — HSK 대비 사이트 통합(2026-11)으로 단어(플래시카드)·문제(HSK 유형별) 탭 추가.
-// 오답 노트는 도구 허브와 문제 화면의 "틀린 문제 복습"으로 옮겼다.
+// 오답 노트는 문제 화면의 "틀린 문제 복습"으로 옮겼다. 도구 탭은 2026-11-12 정리(사전→홈, 내보내기→설정).
 const ITEMS: { href: string; label: [string, string, string]; icon: LucideIcon }[] = [
   { href: "/learn", label: ["학습", "Learn", "学习"], icon: Home },
   { href: "/hsk-study", label: ["단어", "Words", "单词"], icon: Layers },
   { href: "/hsk-practice", label: ["문제", "Quiz", "练习题"], icon: PencilLine },
   { href: "/errors", label: ["오류", "Errors", "错误"], icon: AlertCircle },
-  { href: "/tools", label: ["도구", "Tools", "工具"], icon: Wrench },
   { href: "/growth", label: ["성장", "Growth", "成长"], icon: TrendingUp },
 ];
 

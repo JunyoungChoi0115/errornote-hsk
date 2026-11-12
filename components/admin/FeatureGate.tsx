@@ -9,11 +9,14 @@ export default function FeatureGate({
   hiddenRoutes,
   adminOnlyRoutes,
   isAdmin,
+  canUnlock = false,
   children,
 }: {
   hiddenRoutes: string[];
   adminOnlyRoutes: string[];
   isAdmin: boolean;
+  /** 운영자인데 아직 코드를 안 넣은 경우 — 코드 입력 화면으로 안내 */
+  canUnlock?: boolean;
   children: ReactNode;
 }) {
   const path = usePathname() || "/";
@@ -28,6 +31,14 @@ export default function FeatureGate({
         <Link href="/learn" className="hsk-btn mt-5 inline-block">
           홈으로
         </Link>
+        {canUnlock && (
+          <p className="mt-4 text-[12px] text-muted">
+            운영자이신가요?{" "}
+            <Link href="/hsk-admin" className="font-bold underline">
+              운영자 보기 코드 넣기
+            </Link>
+          </p>
+        )}
       </div>
     );
   }
@@ -36,7 +47,7 @@ export default function FeatureGate({
     <>
       {adminView && (
         <div className="mx-4 mt-3 flex flex-wrap items-center gap-2 rounded-xl2 border border-dashed border-gold bg-gold/10 px-3 py-2 text-[12.5px] text-ink">
-          <span>🔒 숨긴 기능 — 운영자에게만 보여요.</span>
+          <span>🔑 운영자 보기 — 학생에게는 숨겨진 기능이에요.</span>
           <Link href="/hsk-admin" className="ml-auto font-bold underline">
             공개 설정
           </Link>

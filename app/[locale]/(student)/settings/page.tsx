@@ -45,6 +45,15 @@ export default async function StudentSettingsPage() {
         </div>
       </Card>
 
+      {/* 내 데이터 — 도구 탭을 정리하며 여기로 옮김 */}
+      <Card className="p-4 text-left">
+        <h2 className="text-base font-extrabold text-ink">내 데이터</h2>
+        <p className="mt-1 text-sm leading-relaxed text-bodytx">학습 기록·단어장·오답을 파일로 내려받아 백업할 수 있어요.</p>
+        <a href="/data-export" className="hsk-btn ghost mt-3 block w-full text-center">
+          ⬇️ 데이터 내보내기
+        </a>
+      </Card>
+
       {/* 계정 보안 — 비밀번호가 유출됐을 때 바로 바꾸고 다른 기기 로그인을 끊을 수 있게 */}
       <Card className="p-4 text-left">
         <h2 className="text-base font-extrabold text-ink">계정 보안</h2>
