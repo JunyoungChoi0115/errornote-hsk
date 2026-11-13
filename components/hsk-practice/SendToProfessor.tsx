@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Send } from "lucide-react";
 
-// 문제 탭 풀이 결과를 교수님(등록된 반)께 보내기 — 반 고르기 → 서버가 다시 채점해 저장.
+// 문제 탭 풀이 결과(결과지)를 교수님께 보내기 — 받을 교수님(반) 고르기 → 서버가 다시 채점해 저장하고 교수님께 알림.
 
 export interface SendAnswer {
   id: string;
@@ -12,7 +12,7 @@ export interface SendAnswer {
 
 export default function SendToProfessor({ title, answers }: { title: string; answers: SendAnswer[] }) {
   const [open, setOpen] = useState(false);
-  const [classes, setClasses] = useState<{ id: string; name: string }[] | null>(null);
+  const [classes, setClasses] = useState<{ id: string; name: string; professor: string }[] | null>(null);
   const [classId, setClassId] = useState("");
   const [name, setName] = useState(title);
   const [busy, setBusy] = useState(false);
@@ -24,7 +24,7 @@ export default function SendToProfessor({ title, answers }: { title: string; ans
     void (async () => {
       const r = await fetch("/api/hsk-practice/reports", { cache: "no-store" });
       const j = await r.json().catch(() => ({}));
-      const list: { id: string; name: string }[] = r.ok && j.role === "student" ? j.classes ?? [] : [];
+      const list: { id: string; name: string; professor: string }[] = r.ok && j.role === "student" ? j.classes ?? [] : [];
       setClasses(list);
       if (list.length) setClassId(list[0].id);
     })();
@@ -42,7 +42,7 @@ export default function SendToProfessor({ title, answers }: { title: string; ans
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "보내지 못했어요.");
       setSent(true);
-      setMsg({ ok: true, text: `보냈어요 (${j.score}/${j.total}). 교수님이 고른 답까지 확인할 수 있어요.` });
+      setMsg({ ok: true, text: `보냈어요 (${j.score}/${j.total}). 교수님 알림함에 바로 도착했고, 교수님은 결과지(PDF)와 유형별 분석을 볼 수 있어요.` });
     } catch (e) {
       setMsg({ ok: false, text: (e as Error).message });
     } finally {
@@ -76,7 +76,7 @@ export default function SendToProfessor({ title, answers }: { title: string; ans
               교수님께 풀이 보내기
             </h2>
             <p className="mt-1 text-[12.5px] leading-relaxed text-bodytx">
-              {answers.length}문항의 고른 답과 정오가 반 교수님께 전달돼요. 교수님 화면의 &lsquo;유형별 분석&rsquo;에도 반영돼요.
+              {answers.length}문항 결과지(고른 답·정오·유형별 정답률)가 고른 교수님께 바로 전달돼요.
             </p>
 
             {!classes ? (
@@ -89,7 +89,7 @@ export default function SendToProfessor({ title, answers }: { title: string; ans
               <div className="mt-4 space-y-3">
                 <div>
                   <label htmlFor="sp-class" className="mb-1 block text-[12px] font-semibold text-muted">
-                    받을 반
+                    받을 교수님
                   </label>
                   <select
                     id="sp-class"
@@ -100,7 +100,7 @@ export default function SendToProfessor({ title, answers }: { title: string; ans
                   >
                     {classes.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.name}
+                        {c.professor} 교수님 · {c.name}
                       </option>
                     ))}
                   </select>

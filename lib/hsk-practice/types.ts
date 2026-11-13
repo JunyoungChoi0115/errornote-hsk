@@ -107,6 +107,8 @@ export interface Question {
   audio?: string
   /** 보기 순서를 매번 섞는 유형 */
   shuffle?: boolean
+  /** 종합 유형(보어 종합 등) 안의 세부 유형 — 결과지·분석에서 따로 집계 */
+  sub?: string
 }
 
 export type QuestionBank = Record<QuizMode, Question[]>
@@ -129,6 +131,8 @@ export interface QuizItem {
   review?: boolean
   /** 단어장 퀴즈 문항이면 해당 단어 */
   wordbookWord?: string
+  /** 종합 유형 안의 세부 유형 */
+  sub?: string
 }
 
 /* ── 사용자 진도(hsk_progress.data) ── */

@@ -92,7 +92,7 @@ export function resolveItems(bank: QuestionBank, ids: string[]): QuizItem[] {
     const hit = idx.get(id)
     if (!hit) return []
     const { q, mode } = hit
-    return [{ id: q.id, mode, q: q.q, o: q.o, a: q.a, e: q.e, lv: q.lv, src: q.src, orig: q.orig, passage: q.passage }]
+    return [{ id: q.id, mode, q: q.q, o: q.o, a: q.a, e: q.e, lv: q.lv, src: q.src, orig: q.orig, passage: q.passage, sub: q.sub }]
   })
 }
 

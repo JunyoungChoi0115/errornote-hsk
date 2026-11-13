@@ -188,6 +188,11 @@ export const QLABEL: Record<string, string> = {
   wbmean: '단어장 · 뜻 맞추기', wbword: '단어장 · 단어 맞추기', wbfill: '단어장 · 빈칸/회화',
 }
 
+/** 종합 유형 안 세부 유형 이름 */
+export const SUB_LABEL: Record<string, string> = {
+  jieguo: '결과보어', quxiang: '방향보어', keneng: '가능보어', chengdu: '정도보어', qingtai: '상태보어', buyu: '수량보어',
+}
+
 export const QLABEL_KO: Record<string, string> = {
   listen: '듣기 이해', read: '독해 이해', fill: '어휘 선택', cloze: '빈칸 채우기', bing: '오류 문장 판별', order: '문장 순서 배열', build: '어순 배열',
   liang: '양사 호응', qpass: '지문 빈칸(수량)', gaishu: '어림수·숫자 읽기', buyu: '수량보어(동량·시량)', qtrans: '수량 표현 번역',

@@ -2620,6 +2620,7 @@ export type Database = {
       }
       hsk_practice_reports: {
         Row: {
+          viewed_at: string | null
           id: string
           student_id: string
           class_id: string
@@ -2630,6 +2631,7 @@ export type Database = {
           created_at: string
         }
         Insert: {
+          viewed_at?: string | null
           id?: string
           student_id: string
           class_id: string
@@ -2640,6 +2642,7 @@ export type Database = {
           created_at?: string
         }
         Update: {
+          viewed_at?: string | null
           title?: string
           answers?: Json
           score?: number

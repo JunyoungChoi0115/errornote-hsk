@@ -77,6 +77,11 @@ export default async function DashboardPage() {
     getFeatureAccess(),
   ])
   const shown = (href: string) => !routeHidden(href, fa.hiddenRoutes)
+  // 학생이 보낸 결과지 중 아직 안 연 것
+  const { count: newReports } = await createServerClient()
+    .from('hsk_practice_reports')
+    .select('id', { count: 'exact', head: true })
+    .is('viewed_at', null)
   const classIds = classes.map(c => c.id)
   // loadClasses 가 professor_id 로 걸렀으므로 본인 반만 들어온다
   const hsk = await loadClassHskSummaries(classIds)
@@ -98,6 +103,20 @@ export default async function DashboardPage() {
           </Link>
         )}
       </div>
+
+      {!!newReports && (
+        <Link
+          href="/hsk-assign?tab=reports"
+          className="flex items-center gap-3 rounded-xl2 border-2 border-seal/40 bg-seal-soft/40 p-3 hover:border-seal"
+        >
+          <span className="text-2xl" aria-hidden>📄</span>
+          <span className="min-w-0 flex-1">
+            <b className="block text-sm text-ink">학생이 보낸 결과지 {newReports}건이 새로 왔어요</b>
+            <span className="text-xs text-bodytx">결과지(PDF)와 유형 분석을 바로 볼 수 있어요</span>
+          </span>
+          <span className="text-sm font-semibold text-seal">보기 →</span>
+        </Link>
+      )}
 
       <section className="grid gap-3 sm:grid-cols-3">
         <Card className="p-4">

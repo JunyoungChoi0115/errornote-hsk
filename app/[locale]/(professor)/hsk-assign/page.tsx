@@ -4,7 +4,7 @@ import HskProfessorHub from '@/components/hsk-practice/HskProfessorHub'
 import type { ProfClass } from '@/components/hsk-practice/HskAssignClient'
 
 // 교수: HSK 문제 유형을 골라 반 학생들에게 배포하고 결과를 본다.
-export default async function HskAssignPage(props: { searchParams: Promise<{ class?: string }> }) {
+export default async function HskAssignPage(props: { searchParams: Promise<{ class?: string; tab?: string; report?: string }> }) {
   const sp = await props.searchParams
   const user = await getCurrentUser()
   if (!user) return null
@@ -20,7 +20,7 @@ export default async function HskAssignPage(props: { searchParams: Promise<{ cla
     .map((c) => ({ id: c.id, name: c.name, semester: c.semester }))
   return (
     <div className="p-4">
-      <HskProfessorHub classes={classes} initialClassId={sp.class} />
+      <HskProfessorHub classes={classes} initialClassId={sp.class} initialTab={sp.tab} initialReportId={sp.report} />
     </div>
   )
 }

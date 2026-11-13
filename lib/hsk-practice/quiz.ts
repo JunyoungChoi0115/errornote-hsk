@@ -73,6 +73,7 @@ function toItem(q: Question, mode: QuizMode): QuizItem {
     orig: q.orig,
     passage: q.passage,
     audio: q.audio,
+    sub: q.sub,
   }
   return q.shuffle ? shuffleOptions(item) : item
 }

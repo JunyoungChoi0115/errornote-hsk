@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
-import { createServerClient } from '@/lib/supabase'
+import { createAdminClient, createServerClient } from '@/lib/supabase'
 
 export const runtime = 'nodejs'
 
@@ -13,8 +13,9 @@ function authFail(err: unknown) {
 
 /** 보낸 풀이 1건(고른 보기 포함). RLS: 보낸 학생 본인 또는 그 반 교수만. */
 export async function GET(_req: Request, props: Ctx) {
+  let auth
   try {
-    await requireAuth()
+    auth = await requireAuth()
   } catch (err) {
     return authFail(err)
   }
@@ -22,10 +23,14 @@ export async function GET(_req: Request, props: Ctx) {
   const supabase = createServerClient()
   const { data } = await supabase
     .from('hsk_practice_reports')
-    .select('id, class_id, title, answers, score, total, created_at, student_id, profiles(name, student_id), classes(name)')
+    .select('id, class_id, title, answers, score, total, created_at, viewed_at, student_id, profiles(name, student_id), classes(name)')
     .eq('id', id)
     .maybeSingle()
   if (!data) return NextResponse.json({ error: '찾을 수 없어요.' }, { status: 404 })
+  // 교수가 처음 열면 '확인함' 표시(RLS 로 이 반 교수임이 이미 확인됨)
+  if (auth.role === 'professor' && !data.viewed_at) {
+    await createAdminClient().from('hsk_practice_reports').update({ viewed_at: new Date().toISOString() }).eq('id', id)
+  }
   return NextResponse.json({ report: data })
 }
 

@@ -4,6 +4,7 @@ import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { SERVER_BANK } from '@/lib/hsk-practice/bank-server'
 import { gradeAnswers, indexBank } from '@/lib/hsk-practice/assignment'
 import type { Json } from '@/types/database'
+import { createInAppNotification } from '@/lib/in-app-notifications'
 
 export const runtime = 'nodejs'
 
@@ -29,7 +30,7 @@ export async function GET(req: Request) {
   if (auth.role === 'professor') {
     let q = supabase
       .from('hsk_practice_reports')
-      .select('id, class_id, title, score, total, created_at, student_id, profiles(name, student_id), classes(name)')
+      .select('id, class_id, title, score, total, created_at, viewed_at, student_id, profiles(name, student_id), classes(name)')
       .order('created_at', { ascending: false })
       .limit(200)
     if (classId) q = q.eq('class_id', classId)
@@ -42,7 +43,7 @@ export async function GET(req: Request) {
   }
 
   const [{ data: enr }, { data: mine }] = await Promise.all([
-    supabase.from('enrollments').select('class_id, classes(id, name, invite_code)').eq('student_id', auth.userId),
+    supabase.from('enrollments').select('class_id, classes(id, name, invite_code, professor_id)').eq('student_id', auth.userId),
     supabase
       .from('hsk_practice_reports')
       .select('id, class_id, title, score, total, created_at, classes(name)')
@@ -50,11 +51,17 @@ export async function GET(req: Request) {
       .order('created_at', { ascending: false })
       .limit(50),
   ])
-  type C = { id: string; name: string; invite_code: string } | null
-  const classes = (enr ?? [])
+  type C = { id: string; name: string; invite_code: string; professor_id: string } | null
+  const cls = (enr ?? [])
     .map((e) => (Array.isArray(e.classes) ? e.classes[0] : e.classes) as C)
     .filter((c): c is NonNullable<C> => !!c && !c.invite_code.startsWith('SELF-'))
-    .map((c) => ({ id: c.id, name: c.name }))
+  // 받을 교수님 이름 — 학생은 교수 프로필을 직접 못 읽으니 서버 권한으로 이름만
+  const profIds = [...new Set(cls.map((c) => c.professor_id))]
+  const { data: profs } = profIds.length
+    ? await createAdminClient().from('profiles').select('id, name').in('id', profIds)
+    : { data: [] }
+  const profName = new Map(((profs ?? []) as { id: string; name: string | null }[]).map((p) => [p.id, p.name]))
+  const classes = cls.map((c) => ({ id: c.id, name: c.name, professor: profName.get(c.professor_id) || '교수님' }))
   return NextResponse.json({ role: 'student', classes, items: mine ?? [] })
 }
 
@@ -111,6 +118,23 @@ export async function POST(req: Request) {
   if (error || !data) {
     console.error('[api/hsk-practice/reports POST]', error)
     return NextResponse.json({ error: '보내지 못했어요.' }, { status: 500 })
+  }
+  // 교수님께 알림 — 알림함·대시보드에서 바로 결과지로
+  try {
+    const { data: c } = await admin.from('classes').select('professor_id, name').eq('id', classId).maybeSingle()
+    const { data: me } = await admin.from('profiles').select('name').eq('id', auth.userId).maybeSingle()
+    if (c?.professor_id) {
+      await createInAppNotification(admin, {
+        userId: c.professor_id,
+        type: 'hsk_report',
+        title: `📄 ${(me as { name?: string | null } | null)?.name || '학생'}의 풀이가 도착했어요`,
+        body: `${c.name} · ${title} · ${score}/${total}`,
+        linkUrl: `/hsk-assign?tab=reports&report=${data.id}`,
+        payload: { reportId: data.id, classId },
+      })
+    }
+  } catch (e) {
+    console.error('[api/hsk-practice/reports POST notify]', e)
   }
   return NextResponse.json({ id: data.id, score, total }, { status: 201 })
 }

@@ -2,7 +2,7 @@
 
 import { Fragment, type ReactNode } from "react";
 import { Printer } from "lucide-react";
-import { QLABEL, QLABEL_KO } from "@/lib/hsk-practice/constants";
+import { QLABEL, QLABEL_KO, SUB_LABEL } from "@/lib/hsk-practice/constants";
 import { escapeHtml, qhtmlFor } from "@/lib/hsk-practice/quiz";
 import type { QuizItem } from "@/lib/hsk-practice/types";
 import { useWhyWrong } from "./why-wrong";
@@ -19,10 +19,18 @@ export interface ResultRow {
 const RED = "#c0392b";
 const GREEN = "#1e8449";
 
+/** 유형 키(mode 또는 mode:sub) → 이름 */
+export function typeLabel(k: string): string {
+  const [m, sub] = k.split(":");
+  const base = QLABEL_KO[m] ?? QLABEL[m] ?? m;
+  return sub ? `${base} · ${SUB_LABEL[sub] ?? sub}` : base;
+}
+
 export function typeSummary(rows: ResultRow[]) {
   const m = new Map<string, { n: number; ok: number }>();
   rows.forEach((r) => {
-    const k = String(r.item.mode);
+    // 보어 종합처럼 세부 유형이 있으면 세부 유형별로 나눠 센다
+    const k = r.item.sub ? `${r.item.mode}:${r.item.sub}` : String(r.item.mode);
     const cur = m.get(k) ?? { n: 0, ok: 0 };
     cur.n++;
     if (r.chosen !== null && r.chosen === r.item.o[r.item.a]) cur.ok++;
@@ -96,7 +104,7 @@ export default function ResultSheet({
             <tbody>
               {summary.map((s) => (
                 <tr key={s.mode} className="border-b border-[#eee]">
-                  <td className="py-1">{QLABEL_KO[s.mode] ?? QLABEL[s.mode] ?? s.mode}</td>
+                  <td className="py-1">{typeLabel(s.mode)}</td>
                   <td className="py-1 tabular-nums">
                     {s.ok}/{s.n}
                   </td>
