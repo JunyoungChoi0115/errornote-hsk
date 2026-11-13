@@ -65,7 +65,7 @@ export const CONCEPT_UNITS: Record<string, ConceptUnit> = {
       ex('我<b>看不清楚</b>。 / 今天热<b>死了</b>。', '잘 안 보인다(가능) / 오늘 더워 죽겠다(정도)') +
       ex('他跑<b>得很快</b>。 / 我去过<b>两次</b>。', '그는 빨리 달린다(상태) / 두 번 가 봤다(수량)'),
     articles: [6],
-    modes: ['jieguo', 'quxiang', 'keneng', 'chengdu', 'qingtai', 'buyu'],
+    modes: ['buyu6', 'buyu'],
   },
   liang: {
     id: 'liang',

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Link } from "@/i18n/routing";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { useHskProgress, useWordbook } from "@/lib/hsk-practice/use-progress";
-import { FEATURED_GROUPS, INCLUDE_EXAM_ITEMS, isNewGroup, MOCK_MODES, ORDERED_GROUPS, QLABEL_KO, REGULAR_GROUPS, STAT_MODES, type ModeGroup } from "@/lib/hsk-practice/constants";
+import { featuredGroups, featuredLabel, INCLUDE_EXAM_ITEMS, MOCK_MODES, orderedGroups, QLABEL_KO, regularGroups, STAT_MODES, type ModeGroup } from "@/lib/hsk-practice/constants";
 import {
   buildWordbookQuiz,
   modeCount,
@@ -169,13 +169,14 @@ export default function PracticeClient() {
   const attempted = stats.filter((s) => s.seen > 0);
   const weakest = attempted.length ? attempted.reduce((a, b) => ((b.pct ?? 0) < (a.pct ?? 0) ? b : a)) : null;
 
+  const FEATURED = featuredGroups();
   // 유형 묶음 카드(제목·설명·유형 버튼) — 수업 과제 묶음은 맨 위, 기본 묶음은 아래에서 같은 모양으로 그린다
   const renderGroup = (g: ModeGroup, featured = false) => (
         <section key={g.label} className={featured ? "rounded-xl3 border-2 border-seal/40 bg-seal-soft/30 p-3" : undefined}>
           <p className="hsk-eyebrow mb-1 mt-2 flex flex-wrap items-center gap-1.5">
             {g.label}
             {featured && g.tag && <span className="rounded-full bg-seal px-2 py-0.5 text-[10.5px] font-bold normal-case tracking-normal text-white">📌 {g.tag}</span>}
-            {featured && isNewGroup(g) && <span className="rounded-full bg-gold px-2 py-0.5 text-[10.5px] font-bold normal-case tracking-normal text-ink">NEW</span>}
+            {featured && <span className="rounded-full bg-gold px-2 py-0.5 text-[10.5px] font-bold normal-case tracking-normal text-ink">NEW · {featuredLabel(g)}</span>}
           </p>
           {g.desc && <p className="mb-2 text-[12.5px] leading-relaxed text-bodytx">{g.desc}</p>}
           <div className="grid grid-cols-2 gap-2">
@@ -225,12 +226,12 @@ export default function PracticeClient() {
       </div>
 
       {/* 수업 과제로 추가된 문제 — 최신순으로 맨 위에 */}
-      {FEATURED_GROUPS.length > 0 && (
+      {FEATURED.length > 0 && (
         <div className="space-y-3">
           <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-ink">
             <span aria-hidden>📌</span> 수업 과제로 추가된 문제
           </p>
-          {FEATURED_GROUPS.map((g) => renderGroup(g, true))}
+          {FEATURED.map((g) => renderGroup(g, true))}
         </div>
       )}
 
@@ -314,7 +315,7 @@ export default function PracticeClient() {
         ) : (
         <>
         <div className="mt-3 space-y-3">
-          {ORDERED_GROUPS.map((g) => (
+          {orderedGroups().map((g) => (
             <div key={g.label}>
               <p className="mb-1.5 text-[11.5px] font-bold text-muted">{g.label}</p>
               <div className="flex flex-wrap gap-1.5">
@@ -379,7 +380,7 @@ export default function PracticeClient() {
         </p>
         <p className="mt-0.5 text-[12.5px] text-bodytx">원하는 유형만 체크하고 5·10·15문항씩 풀어요</p>
         <div className="mt-3 space-y-3">
-          {ORDERED_GROUPS.map((g) => (
+          {orderedGroups().map((g) => (
             <div key={g.label}>
               <p className="mb-1.5 text-[11.5px] font-bold text-muted">{g.label}</p>
               <div className="flex flex-wrap gap-1.5">
@@ -425,7 +426,7 @@ export default function PracticeClient() {
         </p>
       </section>
 
-      {REGULAR_GROUPS.map((g) => renderGroup(g))}
+      {regularGroups().map((g) => renderGroup(g))}
 
       <section className="rounded-xl3 border border-hairline bg-surface p-4">
         <h2 className="text-base text-ink">유형별 정답률</h2>

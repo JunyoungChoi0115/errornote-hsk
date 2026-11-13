@@ -8,7 +8,7 @@ export const ASSIGNABLE_MODES: QuizMode[] = [
   'read', 'fill', 'cloze', 'bing', 'order', 'build',
   'liang', 'qpass', 'gaishu', 'buyu', 'qtrans',
   'pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba',
-  'jieguo', 'quxiang', 'keneng', 'chengdu', 'qingtai',
+  'buyu6',
 ]
 
 export type AssignLevel = 'all' | '4' | '5' | '6'

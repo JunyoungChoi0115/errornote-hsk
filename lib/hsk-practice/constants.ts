@@ -79,7 +79,7 @@ export interface ModeInfo { mode: QuizMode; k: string; zh: string; ko: string }
 
 /**
  * 유형 묶음. 수업 과제로 새 묶음을 추가할 때는 addedAt(추가한 날, YYYY-MM-DD)과 tag 를 적어 두면
- * 문제 탭 맨 위 '수업 과제로 추가된 문제'에 최신순으로 먼저 보인다(추가 후 30일간 NEW 표시).
+ * 문제 탭 맨 위 '수업 과제로 추가된 문제'에 최신순으로 보인다 — 추가한 날부터 다음 주 월요일까지.
  */
 export interface ModeGroup {
   label: string
@@ -134,43 +134,57 @@ export const MODE_GROUPS: ModeGroup[] = [
     ],
   },
   {
-    label: '补语 · 여섯 가지 보어 특화',
+    label: '补语 · 여섯 가지 보어',
     addedAt: '2026-11-12',
     tag: '수업 과제',
-    desc: '결과·방향·가능·정도·상태·수량보어를 HSK 4·5·6급 각 25문항(보어별 고르게)으로 연습해요. 了 위치·没 부정·得 중복·把/被+가능보어·比자문 정도 표현 같은 단골 오답을 담았어요.',
-    modes: [
-      { mode: 'jieguo', k: '结', zh: '结果补语', ko: '결과보어 (完·好·到·懂·成·在)' },
-      { mode: 'quxiang', k: '趋', zh: '趋向补语', ko: '방향보어 (来·去·起来·下去)' },
-      { mode: 'keneng', k: '能', zh: '可能补语', ko: '가능보어 (得/不·不了·买不起)' },
-      { mode: 'chengdu', k: '程', zh: '程度补语', ko: '정도보어 (极了·死了·得多)' },
-      { mode: 'qingtai', k: '得', zh: '情态补语', ko: '상태보어 (V得+묘사)' },
-      { mode: 'buyu', k: '量', zh: '数量补语', ko: '수량보어 (동량·시량)' },
-    ],
+    desc: '결과·방향·가능·정도·상태·수량보어를 한데 섞어 HSK 4·5·6급 각 25문항(보어별 고르게)으로 연습해요. 해설 앞 [ ]에 어떤 보어인지 적혀 있어요.',
+    modes: [{ mode: 'buyu6', k: '补', zh: '补语综合', ko: '보어 종합 (결과·방향·가능·정도·상태·수량)' }],
   },
 ]
 
-/** 수업 과제로 추가된 묶음(최신순) */
-export const FEATURED_GROUPS: ModeGroup[] = MODE_GROUPS.filter((g) => g.addedAt).sort((x, y) => (y.addedAt! < x.addedAt! ? -1 : 1))
-/** 나머지 기본 묶음(원래 순서) */
-export const REGULAR_GROUPS: ModeGroup[] = MODE_GROUPS.filter((g) => !g.addedAt)
-/** 추가된 묶음을 앞에 둔 전체 순서 — 체크 목록·문항 고르기·교수 배포 화면에서 쓴다 */
-export const ORDERED_GROUPS: ModeGroup[] = [...FEATURED_GROUPS, ...REGULAR_GROUPS]
-/** 추가한 지 days 일이 안 지났으면 NEW */
-export function isNewGroup(g: ModeGroup, days = 30, now = Date.now()): boolean {
-  return !!g.addedAt && now - new Date(`${g.addedAt}T00:00:00+09:00`).getTime() < days * 86400000
+/** 과제 표시 기한 — 추가한 날의 다음 주 월요일 밤(한국 시간)까지. 추가한 날이 월요일이면 그다음 월요일. */
+export function featuredUntil(g: ModeGroup): Date | null {
+  if (!g.addedAt) return null
+  const d = new Date(`${g.addedAt}T00:00:00+09:00`)
+  const dow = new Date(d.getTime() + 9 * 3600000).getUTCDay() // 한국 기준 요일(0=일)
+  const add = (8 - dow) % 7 || 7
+  return new Date(d.getTime() + add * 86400000 + 86400000 - 1000)
+}
+const isFeatured = (g: ModeGroup, now: number) => {
+  const u = featuredUntil(g)
+  return !!u && now <= u.getTime()
+}
+/** 지금 맨 위에 띄울 수업 과제 묶음(최신순) */
+export function featuredGroups(now = Date.now()): ModeGroup[] {
+  return MODE_GROUPS.filter((g) => isFeatured(g, now)).sort((x, y) => (y.addedAt! < x.addedAt! ? -1 : 1))
+}
+/** 나머지 묶음(원래 순서) — 기한이 지난 과제 묶음도 여기로 내려온다 */
+export function regularGroups(now = Date.now()): ModeGroup[] {
+  return MODE_GROUPS.filter((g) => !isFeatured(g, now))
+}
+/** 과제 묶음을 앞에 둔 전체 순서 — 체크 목록·문항 고르기·교수 배포 화면 */
+export function orderedGroups(now = Date.now()): ModeGroup[] {
+  return [...featuredGroups(now), ...regularGroups(now)]
+}
+/** '11/16(월)까지' 같은 기한 표시 */
+export function featuredLabel(g: ModeGroup): string {
+  const u = featuredUntil(g)
+  if (!u) return ''
+  const k = new Date(u.getTime() + 9 * 3600000)
+  return `${k.getUTCMonth() + 1}/${k.getUTCDate()}(${'일월화수목금토'[k.getUTCDay()]})까지`
 }
 
 /** 실전 모의고사에 섞는 유형 */
 export const MOCK_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'order', 'build']
 
 /** 정답률 통계에 보여줄 유형 */
-export const STAT_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'liang', 'qpass', 'gaishu', 'buyu', 'qtrans', 'pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'jieguo', 'quxiang', 'keneng', 'chengdu', 'qingtai']
+export const STAT_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'liang', 'qpass', 'gaishu', 'buyu', 'qtrans', 'pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'buyu6']
 
 export const QLABEL: Record<string, string> = {
   fill: '词语选择', cloze: '选词填空', bing: '病句判断', read: '阅读理解', listen: '听力理解', order: '排序题', build: '完成句子',
   liang: '양사 호응', qpass: '지문 빈칸(수량)', gaishu: '어림수·숫자 읽기', buyu: '수량보어(동량·시량)', qtrans: '수량 표현 번역',
   pandan: '판단문', cunxian: '존현문', yiwen: '의문문', xingrong: '형용사 술어문', chongdie: '중첩', lihe: '이합동사', bei: '被자문', ba: '把자문',
-  jieguo: '결과보어', quxiang: '방향보어', keneng: '가능보어', chengdu: '정도보어', qingtai: '상태보어',
+  buyu6: '보어 종합',
   wbmean: '단어장 · 뜻 맞추기', wbword: '단어장 · 단어 맞추기', wbfill: '단어장 · 빈칸/회화',
 }
 
@@ -178,11 +192,11 @@ export const QLABEL_KO: Record<string, string> = {
   listen: '듣기 이해', read: '독해 이해', fill: '어휘 선택', cloze: '빈칸 채우기', bing: '오류 문장 판별', order: '문장 순서 배열', build: '어순 배열',
   liang: '양사 호응', qpass: '지문 빈칸(수량)', gaishu: '어림수·숫자 읽기', buyu: '수량보어(동량·시량)', qtrans: '수량 표현 번역',
   pandan: '판단문', cunxian: '존현문', yiwen: '의문문', xingrong: '형용사 술어문', chongdie: '중첩', lihe: '이합동사', bei: '被자문', ba: '把자문',
-  jieguo: '결과보어', quxiang: '방향보어', keneng: '가능보어', chengdu: '정도보어', qingtai: '상태보어',
+  buyu6: '보어 종합',
 }
 
 /** 급수별 배지를 보여주는 문법 특화 유형 */
-export const LEVEL_BADGE_MODES: QuizMode[] = ['pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'jieguo', 'quxiang', 'keneng', 'chengdu', 'qingtai', 'buyu']
+export const LEVEL_BADGE_MODES: QuizMode[] = ['pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'buyu6']
 
 /** 하루 학습량 선택지 */
 export const NPD_OPTS = [15, 30, 45, 60] as const
