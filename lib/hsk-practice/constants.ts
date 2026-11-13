@@ -79,7 +79,7 @@ export interface ModeInfo { mode: QuizMode; k: string; zh: string; ko: string }
 
 /**
  * 유형 묶음. 수업 과제로 새 묶음을 추가할 때는 addedAt(추가한 날, YYYY-MM-DD)과 tag 를 적어 두면
- * 문제 탭 맨 위 '수업 과제로 추가된 문제'에 최신순으로 보인다 — 추가한 날부터 다음 주 월요일까지.
+ * 문제 탭 맨 위 '수업 과제로 추가된 문제'에 최신순으로 보인다 — 추가한 날부터 그 주 일요일까지.
  */
 export interface ModeGroup {
   label: string
@@ -142,12 +142,12 @@ export const MODE_GROUPS: ModeGroup[] = [
   },
 ]
 
-/** 과제 표시 기한 — 추가한 날의 다음 주 월요일 밤(한국 시간)까지. 추가한 날이 월요일이면 그다음 월요일. */
+/** 과제 표시 기한 — 추가한 주의 일요일 밤(한국 시간)까지. 일요일에 추가하면 그다음 일요일. */
 export function featuredUntil(g: ModeGroup): Date | null {
   if (!g.addedAt) return null
   const d = new Date(`${g.addedAt}T00:00:00+09:00`)
   const dow = new Date(d.getTime() + 9 * 3600000).getUTCDay() // 한국 기준 요일(0=일)
-  const add = (8 - dow) % 7 || 7
+  const add = (7 - dow) % 7 || 7
   return new Date(d.getTime() + add * 86400000 + 86400000 - 1000)
 }
 const isFeatured = (g: ModeGroup, now: number) => {
