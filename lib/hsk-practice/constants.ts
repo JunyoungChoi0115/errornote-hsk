@@ -77,7 +77,19 @@ export function exPic(t: TrendItem): string[] {
 /* ── 문제 유형 ── */
 export interface ModeInfo { mode: QuizMode; k: string; zh: string; ko: string }
 
-export const MODE_GROUPS: { label: string; desc?: string; modes: ModeInfo[] }[] = [
+/**
+ * 유형 묶음. 수업 과제로 새 묶음을 추가할 때는 addedAt(추가한 날, YYYY-MM-DD)과 tag 를 적어 두면
+ * 문제 탭 맨 위 '수업 과제로 추가된 문제'에 최신순으로 먼저 보인다(추가 후 30일간 NEW 표시).
+ */
+export interface ModeGroup {
+  label: string
+  desc?: string
+  modes: ModeInfo[]
+  addedAt?: string
+  tag?: string
+}
+
+export const MODE_GROUPS: ModeGroup[] = [
   {
     label: '기본 유형',
     modes: [
@@ -123,6 +135,8 @@ export const MODE_GROUPS: { label: string; desc?: string; modes: ModeInfo[] }[] 
   },
   {
     label: '补语 · 여섯 가지 보어 특화',
+    addedAt: '2026-11-12',
+    tag: '수업 과제',
     desc: '결과·방향·가능·정도·상태·수량보어를 HSK 4·5·6급 각 25문항(보어별 고르게)으로 연습해요. 了 위치·没 부정·得 중복·把/被+가능보어·比자문 정도 표현 같은 단골 오답을 담았어요.',
     modes: [
       { mode: 'jieguo', k: '结', zh: '结果补语', ko: '결과보어 (完·好·到·懂·成·在)' },
@@ -134,6 +148,17 @@ export const MODE_GROUPS: { label: string; desc?: string; modes: ModeInfo[] }[] 
     ],
   },
 ]
+
+/** 수업 과제로 추가된 묶음(최신순) */
+export const FEATURED_GROUPS: ModeGroup[] = MODE_GROUPS.filter((g) => g.addedAt).sort((x, y) => (y.addedAt! < x.addedAt! ? -1 : 1))
+/** 나머지 기본 묶음(원래 순서) */
+export const REGULAR_GROUPS: ModeGroup[] = MODE_GROUPS.filter((g) => !g.addedAt)
+/** 추가된 묶음을 앞에 둔 전체 순서 — 체크 목록·문항 고르기·교수 배포 화면에서 쓴다 */
+export const ORDERED_GROUPS: ModeGroup[] = [...FEATURED_GROUPS, ...REGULAR_GROUPS]
+/** 추가한 지 days 일이 안 지났으면 NEW */
+export function isNewGroup(g: ModeGroup, days = 30, now = Date.now()): boolean {
+  return !!g.addedAt && now - new Date(`${g.addedAt}T00:00:00+09:00`).getTime() < days * 86400000
+}
 
 /** 실전 모의고사에 섞는 유형 */
 export const MOCK_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'order', 'build']

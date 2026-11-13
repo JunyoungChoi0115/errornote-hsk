@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MODE_GROUPS, QLABEL_KO } from "@/lib/hsk-practice/constants";
+import { ORDERED_GROUPS, QLABEL_KO } from "@/lib/hsk-practice/constants";
 import { ASSIGNABLE_MODES, isAllowedQuestion, type AssignLevel } from "@/lib/hsk-practice/assignment";
 import type { QuestionBank, QuizMode } from "@/lib/hsk-practice/types";
 
@@ -45,7 +45,7 @@ export default function QuestionPicker({
   return (
     <div className="space-y-3">
       <div className="space-y-2">
-        {MODE_GROUPS.map((g) => {
+        {ORDERED_GROUPS.map((g) => {
           const modes = g.modes.filter((m) => ASSIGNABLE_MODES.includes(m.mode));
           if (!modes.length) return null;
           return (

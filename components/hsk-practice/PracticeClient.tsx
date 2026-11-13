@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Link } from "@/i18n/routing";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { useHskProgress, useWordbook } from "@/lib/hsk-practice/use-progress";
-import { INCLUDE_EXAM_ITEMS, MODE_GROUPS, MOCK_MODES, QLABEL_KO, STAT_MODES } from "@/lib/hsk-practice/constants";
+import { FEATURED_GROUPS, INCLUDE_EXAM_ITEMS, isNewGroup, MOCK_MODES, ORDERED_GROUPS, QLABEL_KO, REGULAR_GROUPS, STAT_MODES, type ModeGroup } from "@/lib/hsk-practice/constants";
 import {
   buildWordbookQuiz,
   modeCount,
@@ -169,6 +169,45 @@ export default function PracticeClient() {
   const attempted = stats.filter((s) => s.seen > 0);
   const weakest = attempted.length ? attempted.reduce((a, b) => ((b.pct ?? 0) < (a.pct ?? 0) ? b : a)) : null;
 
+  // 유형 묶음 카드(제목·설명·유형 버튼) — 수업 과제 묶음은 맨 위, 기본 묶음은 아래에서 같은 모양으로 그린다
+  const renderGroup = (g: ModeGroup, featured = false) => (
+        <section key={g.label} className={featured ? "rounded-xl3 border-2 border-seal/40 bg-seal-soft/30 p-3" : undefined}>
+          <p className="hsk-eyebrow mb-1 mt-2 flex flex-wrap items-center gap-1.5">
+            {g.label}
+            {featured && g.tag && <span className="rounded-full bg-seal px-2 py-0.5 text-[10.5px] font-bold normal-case tracking-normal text-white">📌 {g.tag}</span>}
+            {featured && isNewGroup(g) && <span className="rounded-full bg-gold px-2 py-0.5 text-[10.5px] font-bold normal-case tracking-normal text-ink">NEW</span>}
+          </p>
+          {g.desc && <p className="mb-2 text-[12.5px] leading-relaxed text-bodytx">{g.desc}</p>}
+          <div className="grid grid-cols-2 gap-2">
+            {g.modes.map((m) => {
+              const n = count(m.mode);
+              const rc = reviewIds(progress, m.mode).length;
+              return (
+                <button
+                  key={m.mode}
+                  type="button"
+                  disabled={!n}
+                  onClick={() => begin({ kind: "mode", mode: m.mode })}
+                  className="card-pop relative flex items-start gap-2.5 rounded-xl2 border border-hairline bg-surface p-3 text-left hover:border-seal disabled:opacity-45"
+                >
+                  {rc > 0 && <span className="absolute right-2 top-2 rounded-full bg-seal-soft px-1.5 text-[10.5px] font-bold text-seal">복습 {rc}</span>}
+                  <span lang="zh" className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-seal-soft font-cn text-lg font-bold text-seal">
+                    {m.k}
+                  </span>
+                  <span className="min-w-0">
+                    <span lang="zh" className="block font-cn-sans text-[14px] font-semibold text-ink">
+                      {m.zh}
+                    </span>
+                    <span className="block text-[12px] leading-snug text-bodytx">{m.ko}</span>
+                    <span className="block text-[11.5px] text-muted">{n ? `${n}문항` : "문항 없음"}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+  );
+
   return (
     <div className="space-y-4">
       <PageHead
@@ -184,6 +223,16 @@ export default function PracticeClient() {
         <p className="mb-1.5 text-[12px] font-semibold text-muted">급수 선택</p>
         <Seg label="급수" options={LEVELS} value={level} onChange={setLevel} />
       </div>
+
+      {/* 수업 과제로 추가된 문제 — 최신순으로 맨 위에 */}
+      {FEATURED_GROUPS.length > 0 && (
+        <div className="space-y-3">
+          <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-ink">
+            <span aria-hidden>📌</span> 수업 과제로 추가된 문제
+          </p>
+          {FEATURED_GROUPS.map((g) => renderGroup(g, true))}
+        </div>
+      )}
 
       {totalReview > 0 && (
         <button
@@ -265,7 +314,7 @@ export default function PracticeClient() {
         ) : (
         <>
         <div className="mt-3 space-y-3">
-          {MODE_GROUPS.map((g) => (
+          {ORDERED_GROUPS.map((g) => (
             <div key={g.label}>
               <p className="mb-1.5 text-[11.5px] font-bold text-muted">{g.label}</p>
               <div className="flex flex-wrap gap-1.5">
@@ -330,7 +379,7 @@ export default function PracticeClient() {
         </p>
         <p className="mt-0.5 text-[12.5px] text-bodytx">원하는 유형만 체크하고 5·10·15문항씩 풀어요</p>
         <div className="mt-3 space-y-3">
-          {MODE_GROUPS.map((g) => (
+          {ORDERED_GROUPS.map((g) => (
             <div key={g.label}>
               <p className="mb-1.5 text-[11.5px] font-bold text-muted">{g.label}</p>
               <div className="flex flex-wrap gap-1.5">
@@ -376,39 +425,7 @@ export default function PracticeClient() {
         </p>
       </section>
 
-      {MODE_GROUPS.map((g) => (
-        <section key={g.label}>
-          <p className="hsk-eyebrow mb-1 mt-2">{g.label}</p>
-          {g.desc && <p className="mb-2 text-[12.5px] leading-relaxed text-bodytx">{g.desc}</p>}
-          <div className="grid grid-cols-2 gap-2">
-            {g.modes.map((m) => {
-              const n = count(m.mode);
-              const rc = reviewIds(progress, m.mode).length;
-              return (
-                <button
-                  key={m.mode}
-                  type="button"
-                  disabled={!n}
-                  onClick={() => begin({ kind: "mode", mode: m.mode })}
-                  className="card-pop relative flex items-start gap-2.5 rounded-xl2 border border-hairline bg-surface p-3 text-left hover:border-seal disabled:opacity-45"
-                >
-                  {rc > 0 && <span className="absolute right-2 top-2 rounded-full bg-seal-soft px-1.5 text-[10.5px] font-bold text-seal">복습 {rc}</span>}
-                  <span lang="zh" className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-seal-soft font-cn text-lg font-bold text-seal">
-                    {m.k}
-                  </span>
-                  <span className="min-w-0">
-                    <span lang="zh" className="block font-cn-sans text-[14px] font-semibold text-ink">
-                      {m.zh}
-                    </span>
-                    <span className="block text-[12px] leading-snug text-bodytx">{m.ko}</span>
-                    <span className="block text-[11.5px] text-muted">{n ? `${n}문항` : "문항 없음"}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+      {REGULAR_GROUPS.map((g) => renderGroup(g))}
 
       <section className="rounded-xl3 border border-hairline bg-surface p-4">
         <h2 className="text-base text-ink">유형별 정답률</h2>

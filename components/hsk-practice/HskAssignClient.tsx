@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useHskData } from "@/lib/hsk-practice/data";
-import { MODE_GROUPS, QLABEL, QLABEL_KO } from "@/lib/hsk-practice/constants";
+import { ORDERED_GROUPS, QLABEL, QLABEL_KO } from "@/lib/hsk-practice/constants";
 import { ASSIGNABLE_MODES, poolSize, resolveItems, type AssignLevel } from "@/lib/hsk-practice/assignment";
 import { escapeHtml, qhtmlFor } from "@/lib/hsk-practice/quiz";
 import type { QuizMode } from "@/lib/hsk-practice/types";
@@ -361,7 +361,7 @@ export default function HskAssignClient({ classes, initialClassId }: { classes: 
           ) : (
           <div className="space-y-3">
               <p className="text-[12px] font-semibold text-muted">문제 유형 (여러 개 선택 가능 · 듣기 제외)</p>
-              {MODE_GROUPS.map((g) => (
+              {ORDERED_GROUPS.map((g) => (
                 <div key={g.label}>
                   <p className="mb-1.5 text-[11.5px] font-bold text-muted">{g.label}</p>
                   <div className="flex flex-wrap gap-1.5">
