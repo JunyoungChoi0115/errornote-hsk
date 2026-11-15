@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Link } from "@/i18n/routing";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { useHskProgress, useWordbook } from "@/lib/hsk-practice/use-progress";
-import { featuredGroups, featuredLabel, INCLUDE_EXAM_ITEMS, MOCK_MODES, orderedGroups, QLABEL_KO, regularGroups, STAT_MODES, type ModeGroup } from "@/lib/hsk-practice/constants";
+import { featuredGroups, featuredLabel, INCLUDE_EXAM_ITEMS, MODE_FIXED_LEVEL, MOCK_MODES, orderedGroups, QLABEL_KO, regularGroups, STAT_MODES, type ModeGroup } from "@/lib/hsk-practice/constants";
 import {
   buildWordbookQuiz,
   modeCount,
@@ -29,6 +29,12 @@ import { LoadState, Notice, PageHead, Seg } from "./ui";
 
 type Run = { kind: "picked"; ids: string[] } | { kind: "mode"; mode: QuizMode } | { kind: "mock"; n: number } | { kind: "custom"; n: number } | { kind: "review" } | { kind: "wb" };
 
+const LENGTHS: { value: "10" | "20" | "all"; label: string }[] = [
+  { value: "10", label: "10문제" },
+  { value: "20", label: "20문제" },
+  { value: "all", label: "전체" },
+];
+
 const LEVELS: { value: LevelFilter; label: string }[] = [
   { value: "all", label: "전체" },
   { value: "4", label: "4급" },
@@ -41,6 +47,9 @@ export default function PracticeClient() {
   const { progress, error: progErr, update } = useHskProgress();
   const wordbook = useWordbook();
   const [level, setLevel] = useState<LevelFilter>("all");
+  // 유형 하나를 풀 때 한 번에 풀 문제 수
+  const [qlen, setQlen] = useState<"10" | "20" | "all">("10");
+  const lvOf = (m: QuizMode): LevelFilter => MODE_FIXED_LEVEL[m] ?? level;
   const [picks, setPicks] = useState<Set<QuizMode>>(new Set());
   const [run, setRun] = useState<{ run: Run; items: QuizItem[]; key: number } | null>(null);
   // PDF 문제지: 고른 유형·문항 수
@@ -66,7 +75,7 @@ export default function PracticeClient() {
   const begin = (r: Run) => {
     let items: QuizItem[] = [];
     if (r.kind === "picked") items = resolveItems(bank, r.ids);
-    else if (r.kind === "mode") items = startModeQuiz(bank, progress, r.mode, level);
+    else if (r.kind === "mode") items = startModeQuiz(bank, progress, r.mode, lvOf(r.mode), qlen === "all" ? undefined : Number(qlen));
     else if (r.kind === "mock") items = startMockQuiz(bank, level, r.n);
     else if (r.kind === "custom") items = startMixedQuiz(bank, [...picks], level, r.n);
     else if (r.kind === "review") items = startReviewQuiz(progress);
@@ -152,7 +161,7 @@ export default function PracticeClient() {
     );
   }
 
-  const count = (m: QuizMode) => modeCount(bank, m, level);
+  const count = (m: QuizMode) => modeCount(bank, m, lvOf(m));
   const mockPool = MOCK_MODES.reduce((s, m) => s + count(m), 0);
   const customPool = [...picks].reduce((s, m) => s + count(m), 0);
   const pdfPool = [...pdfPicks].reduce((s, m) => s + count(m), 0);
@@ -200,7 +209,7 @@ export default function PracticeClient() {
                       {m.zh}
                     </span>
                     <span className="block text-[12px] leading-snug text-bodytx">{m.ko}</span>
-                    <span className="block text-[11.5px] text-muted">{n ? `${n}문항` : "문항 없음"}</span>
+                    <span className="block text-[11.5px] text-muted">{n ? (qlen !== "all" && n > Number(qlen) ? `${n}문항 중 ${qlen}문제씩` : `${n}문항`) : "문항 없음"}</span>
                   </span>
                 </button>
               );
@@ -223,6 +232,10 @@ export default function PracticeClient() {
       <div>
         <p className="mb-1.5 text-[12px] font-semibold text-muted">급수 선택</p>
         <Seg label="급수" options={LEVELS} value={level} onChange={setLevel} />
+      </div>
+      <div>
+        <p className="mb-1.5 text-[12px] font-semibold text-muted">한 번에 풀 문제 수 (유형을 누르면 이만큼 골고루 뽑아요)</p>
+        <Seg label="문제 수" options={LENGTHS} value={qlen} onChange={setQlen} />
       </div>
 
       {/* 수업 과제로 추가된 문제 — 최신순으로 맨 위에 */}

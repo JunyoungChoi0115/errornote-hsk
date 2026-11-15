@@ -11,6 +11,8 @@ import { Volume2 } from "lucide-react";
 import { ttsSupported } from "@/lib/hsk-practice/tts";
 import { playListening } from "@/lib/hsk-practice/listen-audio";
 import { bumpQuizDone } from "./daily-goal";
+import AnswerInput from "./AnswerInput";
+import { isOpenUi, isRight } from "@/lib/hsk-practice/answer";
 
 // 문제지 온라인 풀이 — 한 화면에 모든 문항을 띄워 답을 고르고, 다 풀면 채점해
 // 결과지(고른 답·정답·해설, PDF 저장)를 보여주고 그대로 교수님께 제출할 수 있다.
@@ -52,7 +54,7 @@ export default function WorksheetSolver({
   const finish = () => {
     if (answered < items.length && !window.confirm(`${items.length - answered}문항을 아직 안 풀었어요. 채점할까요?`)) return;
     setGraded(true);
-    onGraded?.(items.map((it) => ({ id: it.id, ok: answers[it.id] !== undefined && answers[it.id] === it.o[it.a] })));
+    onGraded?.(items.map((it) => ({ id: it.id, ok: isRight(it, answers[it.id]) })));
     bumpQuizDone(answered); // 오늘의 목표 'HSK 문제' 카운트
     window.scrollTo(0, 0);
   };
@@ -87,6 +89,11 @@ export default function WorksheetSolver({
                 </button>
               )}
               <Rich html={qhtmlFor(it, escapeHtml)} className="mt-1 font-cn-sans text-[15px] leading-relaxed text-ink" />
+              {isOpenUi(it) ? (
+                <div className="mt-2.5">
+                  <AnswerInput item={it} value={chosen} onChange={(v) => setAnswers((a) => ({ ...a, [it.id]: v }))} />
+                </div>
+              ) : (
               <div className="mt-2.5 grid gap-1.5" role="radiogroup" aria-label={`${i + 1}번 보기`}>
                 {it.o.map((opt, k) => {
                   const on = chosen === opt;
@@ -109,6 +116,7 @@ export default function WorksheetSolver({
                   );
                 })}
               </div>
+              )}
             </li>
           );
         })}

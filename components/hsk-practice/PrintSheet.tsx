@@ -91,6 +91,14 @@ export default function PrintSheet({ items, levelLabel, typeLabels, onBack, onRe
                     className="hsk-rich mt-0.5 font-cn-sans text-[14.5px] leading-[1.85]"
                     dangerouslySetInnerHTML={{ __html: qhtmlFor(it, escapeHtml) }}
                   />
+                  {it.ui === "type" ? (
+                    <p className="mt-2 font-cn-sans text-[14px]">답: ________________________</p>
+                  ) : it.ui === "arrange" ? (
+                    <div className="mt-1.5 font-cn-sans text-[14px]">
+                      <p>{(it.tk ?? []).map((t) => `[ ${t} ]`).join("  ")}</p>
+                      <p className="mt-2">→ ____________________________________</p>
+                    </div>
+                  ) : (
                   <ul className="mt-1.5 grid gap-x-6 gap-y-1 sm:grid-cols-2">
                     {it.o.map((op, k) => (
                       <li key={k} className="font-cn-sans text-[14px]">
@@ -101,6 +109,7 @@ export default function PrintSheet({ items, levelLabel, typeLabels, onBack, onRe
                       </li>
                     ))}
                   </ul>
+                  )}
                 </li>
               </Fragment>
             );
@@ -110,13 +119,13 @@ export default function PrintSheet({ items, levelLabel, typeLabels, onBack, onRe
         <section className="hsk-print-break mt-8 border-t-2 border-[#111] pt-4">
           <h2 className="font-serif text-[18px] font-semibold">정답 · 해설</h2>
           <p className="mt-2 font-mono text-[13px]">
-            {items.map((it, i) => `${i + 1}-${"ABCD"[it.a]}`).join("   ")}
+            {items.map((it, i) => `${i + 1}-${it.ui === "type" || it.ui === "arrange" ? it.o[it.a] : "ABCD"[it.a]}`).join("   ")}
           </p>
           <ol className="mt-3 space-y-2.5">
             {items.map((it, i) => (
               <li key={`${it.id}-ans-${i}`} className="hsk-print-avoid list-none text-[12.5px] leading-relaxed">
                 <b>
-                  {i + 1}. {"ABCD"[it.a]}
+                  {i + 1}. {it.ui === "type" || it.ui === "arrange" ? "" : "ABCD"[it.a]}
                 </b>{" "}
                 <span className="font-cn-sans">{it.o[it.a]}</span>
                 <span className="text-[#333]"> — {it.e}</span>

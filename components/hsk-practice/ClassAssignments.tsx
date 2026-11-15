@@ -8,6 +8,8 @@ import { escapeHtml, qhtmlFor } from "@/lib/hsk-practice/quiz";
 import type { QuestionBank, QuizItem } from "@/lib/hsk-practice/types";
 import PrintSheet from "./PrintSheet";
 import { Notice, Rich } from "./ui";
+import AnswerInput from "./AnswerInput";
+import { isOpenUi } from "@/lib/hsk-practice/answer";
 import { useWhyWrong } from "./why-wrong";
 
 // 학생: 교수님이 반에 배포한 HSK 문제 세트 — 목록 · 한 페이지에서 풀기 · 제출 결과 · PDF.
@@ -175,6 +177,11 @@ export default function ClassAssignments({
                   {done && (g?.correct ? <span className="ml-2 text-jade">✓ 정답</span> : <span className="ml-2 text-seal">✗ 오답</span>)}
                 </p>
                 <Rich html={qhtmlFor(it, escapeHtml)} className="mt-1 font-cn-sans text-[15px] leading-relaxed text-ink" />
+                {isOpenUi(it) ? (
+                  <div className="mt-2.5">
+                    <AnswerInput item={it} value={chosen ?? undefined} onChange={(v) => setAnswers((a) => ({ ...a, [it.id]: v }))} disabled={done} reveal={done} />
+                  </div>
+                ) : (
                 <div className="mt-2.5 grid gap-1.5" role="radiogroup" aria-label={`${i + 1}번 보기`}>
                   {it.o.map((opt, k) => {
                     const on = chosen === opt;
@@ -202,7 +209,8 @@ export default function ClassAssignments({
                     );
                   })}
                 </div>
-                {done && chosen && chosen !== right && whyWrong(right, chosen) && (
+                )}
+                {done && chosen && !isOpenUi(it) && chosen !== right && whyWrong(right, chosen) && (
                   <p className="mt-2.5 rounded-lg border border-seal/30 p-2.5 text-[13px] leading-relaxed text-ink">
                     <b className="text-seal">고른 답이 틀린 이유</b> · {whyWrong(right, chosen)}
                   </p>

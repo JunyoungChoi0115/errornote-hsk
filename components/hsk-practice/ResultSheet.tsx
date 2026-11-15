@@ -6,6 +6,7 @@ import { QLABEL, QLABEL_KO, SUB_LABEL } from "@/lib/hsk-practice/constants";
 import { escapeHtml, qhtmlFor } from "@/lib/hsk-practice/quiz";
 import type { QuizItem } from "@/lib/hsk-practice/types";
 import { useWhyWrong } from "./why-wrong";
+import { isOpenUi, isRight } from "@/lib/hsk-practice/answer";
 
 // 풀이 결과지 — 학생이 실제로 고른 보기와 정답을 문항마다 표시하고, 유형별 정답률을 앞에 요약한다.
 // 학생(문제 탭에서 푼 뒤)·교수(받은 풀이·과제 제출 확인)가 함께 쓰고, 인쇄 → "PDF로 저장" 으로 내려받는다.
@@ -33,7 +34,7 @@ export function typeSummary(rows: ResultRow[]) {
     const k = r.item.sub ? `${r.item.mode}:${r.item.sub}` : String(r.item.mode);
     const cur = m.get(k) ?? { n: 0, ok: 0 };
     cur.n++;
-    if (r.chosen !== null && r.chosen === r.item.o[r.item.a]) cur.ok++;
+    if (isRight(r.item, r.chosen)) cur.ok++;
     m.set(k, cur);
   });
   return [...m.entries()].map(([mode, v]) => ({ mode, ...v, pct: Math.round((v.ok / v.n) * 100) }));
@@ -57,7 +58,7 @@ export default function ResultSheet({
   actions?: ReactNode;
 }) {
   const whyWrong = useWhyWrong();
-  const score = rows.filter((r) => r.chosen !== null && r.chosen === r.item.o[r.item.a]).length;
+  const score = rows.filter((r) => isRight(r.item, r.chosen)).length;
   const summary = typeSummary(rows);
 
   return (
@@ -120,7 +121,7 @@ export default function ResultSheet({
         <ol className="mt-4 space-y-4">
           {rows.map(({ item: it, chosen }, i) => {
             const right = it.o[it.a];
-            const ok = chosen !== null && chosen === right;
+            const ok = isRight(it, chosen);
             const showPassage = it.passage && it.passage !== rows[i - 1]?.item.passage;
             return (
               <Fragment key={`${it.id}-${i}`}>
@@ -140,6 +141,13 @@ export default function ResultSheet({
                     className="hsk-rich mt-0.5 font-cn-sans text-[14px] leading-[1.8]"
                     dangerouslySetInnerHTML={{ __html: qhtmlFor(it, escapeHtml) }}
                   />
+                  {isOpenUi(it) ? (
+                    <div className="mt-1.5 space-y-0.5 font-cn-sans text-[13.5px]">
+                      {it.ui === "arrange" && it.tk && <p className="text-[12px] text-[#555]">낱말: {it.tk.join(" / ")}</p>}
+                      <p style={{ color: ok ? GREEN : RED, fontWeight: 700 }}>● 쓴 답: {chosen || "(무응답)"}</p>
+                      {!ok && <p style={{ color: GREEN, fontWeight: 700 }}>✓ 정답: {right}</p>}
+                    </div>
+                  ) : (
                   <ul className="mt-1.5 grid gap-x-6 gap-y-1 sm:grid-cols-2">
                     {it.o.map((op, k) => {
                       const isPick = chosen === op;
@@ -163,7 +171,8 @@ export default function ResultSheet({
                       );
                     })}
                   </ul>
-                  {!ok && chosen !== null && whyWrong(it.o[it.a], chosen) && (
+                  )}
+                  {!ok && chosen !== null && !isOpenUi(it) && whyWrong(it.o[it.a], chosen) && (
                     <p className="mt-1 text-[12px] leading-relaxed" style={{ color: RED }}>
                       고른 답이 틀린 이유: {whyWrong(it.o[it.a], chosen)}
                     </p>

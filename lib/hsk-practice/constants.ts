@@ -137,8 +137,8 @@ export const MODE_GROUPS: ModeGroup[] = [
     label: '补语 · 여섯 가지 보어',
     addedAt: '2026-11-12',
     tag: '수업 과제',
-    desc: '결과·방향·가능·정도·상태·수량보어를 한데 섞어 HSK 4·5·6급 각 25문항(보어별 고르게)으로 연습해요. 해설 앞 [ ]에 어떤 보어인지 적혀 있어요.',
-    modes: [{ mode: 'buyu6', k: '补', zh: '补语综合', ko: '보어 종합 (결과·방향·가능·정도·상태·수량)' }],
+    desc: 'HSK 5급 · 결과·방향·가능·정도·상태·수량보어를 고르게 섞었어요. 보기 고르기뿐 아니라 O/X 판단, 직접 쓰기, 낱말 배열 문제도 나와요. 해설 앞 [ ]에 어떤 보어인지 적혀 있어요.',
+    modes: [{ mode: 'buyu6', k: '补', zh: '补语综合', ko: 'HSK 5급 · 보어 종합 (선택·OX·쓰기·배열)' }],
   },
 ]
 
@@ -187,6 +187,9 @@ export const QLABEL: Record<string, string> = {
   buyu6: '보어 종합',
   wbmean: '단어장 · 뜻 맞추기', wbword: '단어장 · 단어 맞추기', wbfill: '단어장 · 빈칸/회화',
 }
+
+/** 급수가 정해진 유형(급수 선택과 관계없이 이 급수로 출제) */
+export const MODE_FIXED_LEVEL: Partial<Record<string, '4' | '5' | '6'>> = { buyu6: '5' }
 
 /** 종합 유형 안 세부 유형 이름 */
 export const SUB_LABEL: Record<string, string> = {

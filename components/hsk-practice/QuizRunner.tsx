@@ -13,6 +13,8 @@ import { Rich, SpeakButton } from "./ui";
 import ResultSheet from "./ResultSheet";
 import SendToProfessor from "./SendToProfessor";
 import { useWhyWrong } from "./why-wrong";
+import AnswerInput from "./AnswerInput";
+import { isOpenUi, isRight } from "@/lib/hsk-practice/answer";
 
 // 한 문항씩 푸는 화면 — HSK 대비 사이트 문제 탭의 qcard.
 // 답을 고르면 해설, 词语选择는 보기 뜻풀이(+단어장 담기), 듣기는 스크립트가 나온다.
@@ -44,6 +46,9 @@ function lastSolved(progress: HskProgress, id: string) {
 export default function QuizRunner({ items, title, progress, update, words, wordbook, onExit, onRetry }: Props) {
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
+  // 직접 쓰기·배열 유형의 답과 판정
+  const [typed, setTyped] = useState("");
+  const [res, setRes] = useState<{ chosen: string; ok: boolean } | null>(null);
   const whyWrong = useWhyWrong();
   const [score, setScore] = useState(0);
   const [wrong, setWrong] = useState<QuizItem[]>([]);
@@ -136,10 +141,17 @@ export default function QuizRunner({ items, title, progress, update, words, word
   }
 
   const answer = (k: number) => {
-    if (picked !== null) return;
+    if (res) return;
     setPicked(k);
-    setLog((l) => [...l, { item, chosen: item.o[k] ?? null }]);
-    const ok = k === item.a;
+    record(item.o[k] ?? "", k === item.a);
+  };
+  const submitTyped = () => {
+    if (res || !typed.trim()) return;
+    record(typed.trim(), isRight(item, typed.trim()));
+  };
+  const record = (chosen: string, ok: boolean) => {
+    setRes({ chosen, ok });
+    setLog((l) => [...l, { item, chosen }]);
     if (ok) setScore((s) => s + 1);
     else setWrong((w) => [...w, item]);
     update(
@@ -165,6 +177,7 @@ export default function QuizRunner({ items, title, progress, update, words, word
               ...(item.passage ? { passage: item.passage } : {}),
               ...(item.audio ? { audio: item.audio } : {}),
               ...(item.orig ? { orig: 1 as const } : {}),
+              ...(item.ui ? { ui: item.ui, tk: item.tk, acc: item.acc } : {}),
             });
             p.quiz.wrong[item.id] = w;
           }
@@ -186,7 +199,8 @@ export default function QuizRunner({ items, title, progress, update, words, word
   const n = items.length;
   // 보어 유형처럼 단어·문장 보기가 섞인 유형은 보기 길이로 판단
   const sent = SENTENCE_MODES.has(item.mode) || item.o.some((o) => o.replace(/<[^>]+>/g, "").length > 8);
-  const answered = picked !== null;
+  const answered = res !== null;
+  const open = isOpenUi(item);
 
   return (
     <div>
@@ -244,7 +258,17 @@ export default function QuizRunner({ items, title, progress, update, words, word
 
         <Rich html={qhtmlFor(item, escapeHtml)} className="mb-3 font-cn-sans text-[16px] leading-[1.85] text-ink" />
 
-        <div className={`grid gap-2 ${sent ? "" : "sm:grid-cols-2"}`}>
+        {open ? (
+          <div className="space-y-2">
+            <AnswerInput item={item} value={answered ? res!.chosen : typed} onChange={setTyped} disabled={answered} reveal={answered} />
+            {!answered && (
+              <button type="button" onClick={submitTyped} disabled={!typed.trim()} className="hsk-btn ghost w-full disabled:opacity-50">
+                확인
+              </button>
+            )}
+          </div>
+        ) : (
+        <div className={`grid gap-2 ${sent ? "" : item.ui === "ox" ? "grid-cols-2" : "sm:grid-cols-2"}`}>
           {item.o.map((op, k) => {
             const state = !answered ? "" : k === item.a ? "correct" : k === picked ? "wrong" : "";
             return (
@@ -275,13 +299,14 @@ export default function QuizRunner({ items, title, progress, update, words, word
             );
           })}
         </div>
+        )}
 
         {answered && (
           <div className="mt-4 space-y-3">
-            <p className={`rounded-xl p-3 text-[13.5px] leading-relaxed ${picked === item.a ? "bg-jade-soft" : "bg-seal-soft"} text-ink`}>
-              <b>{picked === item.a ? "✔ 정답" : "✘ 오답"}</b> · {item.e}
+            <p className={`rounded-xl p-3 text-[13.5px] leading-relaxed ${res!.ok ? "bg-jade-soft" : "bg-seal-soft"} text-ink`}>
+              <b>{res!.ok ? "✔ 정답" : "✘ 오답"}</b> · {item.e}
             </p>
-            {picked !== null && picked !== item.a && whyWrong(item.o[item.a], item.o[picked]) && (
+            {!open && picked !== null && picked !== item.a && whyWrong(item.o[item.a], item.o[picked]) && (
               <p className="rounded-xl border border-seal/30 bg-surface p-3 text-[13px] leading-relaxed text-ink">
                 <b className="text-seal">내가 고른 {"ABCD"[picked]}이(가) 틀린 이유</b> · {whyWrong(item.o[item.a], item.o[picked])}
               </p>
@@ -335,6 +360,8 @@ export default function QuizRunner({ items, title, progress, update, words, word
           onClick={() => {
             setI(i + 1);
             setPicked(null);
+            setRes(null);
+            setTyped("");
           }}
         >
           {i + 1 === n ? "결과 보기" : "다음 문제"}

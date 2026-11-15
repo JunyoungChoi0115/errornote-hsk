@@ -1,4 +1,5 @@
 // 교수자 HSK 문제 배포 — 서버(문항 선택·채점)와 클라이언트(문항 표시)가 함께 쓰는 순수 함수.
+import { isRight } from './answer'
 // 배포 세트는 문항 ID 만 저장하고, 보기 순서는 섞지 않는다(온라인·PDF·채점이 같은 순서).
 import { INCLUDE_EXAM_ITEMS } from './constants'
 import type { Question, QuestionBank, QuizItem, QuizMode } from './types'
@@ -92,7 +93,7 @@ export function resolveItems(bank: QuestionBank, ids: string[]): QuizItem[] {
     const hit = idx.get(id)
     if (!hit) return []
     const { q, mode } = hit
-    return [{ id: q.id, mode, q: q.q, o: q.o, a: q.a, e: q.e, lv: q.lv, src: q.src, orig: q.orig, passage: q.passage, sub: q.sub }]
+    return [{ id: q.id, mode, q: q.q, o: q.o, a: q.a, e: q.e, lv: q.lv, src: q.src, orig: q.orig, passage: q.passage, sub: q.sub, ui: q.ui, tk: q.tk, acc: q.acc }]
   })
 }
 
@@ -109,7 +110,7 @@ export function gradeAnswers(bank: QuestionBank, ids: string[], answers: Record<
     const hit = idx.get(id)
     const raw = answers[id]
     const chosen = typeof raw === 'string' ? raw.slice(0, 500) : null
-    return { id, chosen, correct: !!hit && chosen !== null && chosen === hit.q.o[hit.q.a] }
+    return { id, chosen, correct: !!hit && isRight(hit.q, chosen) }
   })
   return { graded, score: graded.filter((g) => g.correct).length, total: ids.length }
 }

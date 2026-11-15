@@ -74,8 +74,11 @@ function toItem(q: Question, mode: QuizMode): QuizItem {
     passage: q.passage,
     audio: q.audio,
     sub: q.sub,
+    ui: q.ui,
+    tk: q.tk,
+    acc: q.acc,
   }
-  return q.shuffle ? shuffleOptions(item) : item
+  return q.shuffle && !q.ui ? shuffleOptions(item) : item
 }
 
 export function modeItems(bank: QuestionBank, mode: QuizMode, level: LevelFilter): QuizItem[] {
@@ -102,7 +105,28 @@ function prioritizeReview(p: HskProgress, mode: QuizMode, items: QuizItem[]): Qu
   return front.concat(rest)
 }
 
-export function startModeQuiz(bank: QuestionBank, p: HskProgress, mode: QuizMode, level: LevelFilter): QuizItem[] {
+/** n문항만 뽑을 때 푸는 방식(보기 고르기·OX·쓰기·배열)이 고루 섞이게 돌아가며 뽑는다 */
+export function pickVaried(items: QuizItem[], n: number): QuizItem[] {
+  const groups = new Map<string, QuizItem[]>()
+  shuffle(items).forEach((it) => {
+    const k = it.ui ?? 'mc'
+    if (!groups.has(k)) groups.set(k, [])
+    groups.get(k)!.push(it)
+  })
+  const lists = shuffle([...groups.values()])
+  const out: QuizItem[] = []
+  while (out.length < n && lists.some((l) => l.length)) lists.forEach((l) => l.length && out.length < n && out.push(l.shift()!))
+  return shuffle(out)
+}
+
+export function startModeQuiz(bank: QuestionBank, p: HskProgress, mode: QuizMode, level: LevelFilter, n?: number): QuizItem[] {
+  if (n) {
+    // 정해진 수만 풀 때: 복습할 문항(최대 2개)을 먼저 넣고 나머지는 매번 새로 고루 뽑는다
+    const all = prioritizeReview(p, mode, modeItems(bank, mode, level))
+    const front = all.filter((it) => it.review)
+    const rest = all.filter((it) => !it.review)
+    return [...front, ...pickVaried(rest, Math.max(0, n - front.length))]
+  }
   return prioritizeReview(p, mode, seededShuffle(modeItems(bank, mode, level), weekSeed(mode + level)))
 }
 
@@ -130,6 +154,9 @@ export function startReviewQuiz(p: HskProgress): QuizItem[] {
         passage: w.passage,
         audio: w.audio,
         orig: !!w.orig,
+        ui: w.ui,
+        tk: w.tk,
+        acc: w.acc,
         review: true,
       }
     }),

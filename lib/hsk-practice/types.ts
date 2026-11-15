@@ -109,6 +109,12 @@ export interface Question {
   shuffle?: boolean
   /** 종합 유형(보어 종합 등) 안의 세부 유형 — 결과지·분석에서 따로 집계 */
   sub?: string
+  /** 푸는 방식: ox=맞다/틀리다, type=직접 쓰기, arrange=낱말 배열 (없으면 보기 고르기) */
+  ui?: 'ox' | 'type' | 'arrange'
+  /** arrange 의 낱말 조각 */
+  tk?: string[]
+  /** type·arrange 에서 정답으로 인정하는 다른 답 */
+  acc?: string[]
 }
 
 export type QuestionBank = Record<QuizMode, Question[]>
@@ -133,6 +139,9 @@ export interface QuizItem {
   wordbookWord?: string
   /** 종합 유형 안의 세부 유형 */
   sub?: string
+  ui?: 'ox' | 'type' | 'arrange'
+  tk?: string[]
+  acc?: string[]
 }
 
 /* ── 사용자 진도(hsk_progress.data) ── */
@@ -172,6 +181,9 @@ export interface WrongRecord {
   passage?: string
   audio?: string
   orig?: 1
+  ui?: 'ox' | 'type' | 'arrange'
+  tk?: string[]
+  acc?: string[]
 }
 
 export interface HskProgress {
