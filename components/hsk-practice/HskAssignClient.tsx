@@ -122,6 +122,7 @@ export default function HskAssignClient({ classes, initialClassId }: { classes: 
           rows={items.map((item) => ({ item, chosen: chosen.get(item.id) ?? null }))}
           onBack={() => setSheetOf(null)}
           backLabel="← 결과로"
+          canAccept
         />
       </div>
     );

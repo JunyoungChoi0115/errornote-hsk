@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { SERVER_BANK } from '@/lib/hsk-practice/bank-server'
+import { gradingBank } from '@/lib/hsk-practice/overrides-server'
 import { gradeAnswers, indexBank } from '@/lib/hsk-practice/assignment'
 import type { Json } from '@/types/database'
 import { createInAppNotification } from '@/lib/in-app-notifications'
@@ -134,7 +135,7 @@ export async function POST(req: Request) {
     toProf = p.id
   }
 
-  const { graded, score, total } = gradeAnswers(SERVER_BANK, ids, answers)
+  const { graded, score, total } = gradeAnswers(await gradingBank(), ids, answers)
   const row = { student_id: auth.userId, class_id: classId || null, professor_id: toProf, title, answers: graded as unknown as Json, score, total }
   let { data, error } = await admin.from('hsk_practice_reports').insert(row).select('id').single()
   // professor_id 열이 아직 없는 DB(마이그레이션 전) — 반으로 보내는 건 예전 방식으로

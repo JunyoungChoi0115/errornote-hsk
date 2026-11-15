@@ -16,7 +16,11 @@ export function isRight(it: AnswerSpec, chosen: string | null | undefined): bool
   if (chosen === right) return true
   if (it.ui === 'type' || it.ui === 'arrange') {
     const c = normAnswer(chosen)
-    return [right, ...(it.acc ?? [])].some((x) => normAnswer(x) === c)
+    const ok = [right, ...(it.acc ?? [])].map(normAnswer)
+    if (ok.includes(c)) return true
+    // 직접 쓰기: 문장 끝 '了'를 덧붙인 답(看了三遍了)은 문법상 맞으므로 정답으로 본다
+    if (it.ui === 'type' && c.length > 1 && c.endsWith('了') && ok.some((x) => x === c.slice(0, -1) && !x.endsWith('了'))) return true
+    return false
   }
   return false
 }

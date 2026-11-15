@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { addXp, updateStreak, XP_FOR_CORRECT_QUIZ } from '@/lib/gamification'
-import { SERVER_BANK } from '@/lib/hsk-practice/bank-server'
+import { gradingBank } from '@/lib/hsk-practice/overrides-server'
 import { gradeAnswers } from '@/lib/hsk-practice/assignment'
 import type { Json } from '@/types/database'
 
@@ -46,7 +46,7 @@ export async function POST(req: Request, props: Ctx) {
     .maybeSingle()
   if (existing) return NextResponse.json({ error: '이미 제출했어요.' }, { status: 409 })
 
-  const { graded, score, total } = gradeAnswers(SERVER_BANK, a.question_ids, answers)
+  const { graded, score, total } = gradeAnswers(await gradingBank(), a.question_ids, answers)
   const { error } = await admin.from('hsk_assignment_submissions').insert({
     assignment_id: id,
     student_id: auth.userId,

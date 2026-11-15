@@ -26,9 +26,36 @@ export interface HskDataMap {
 export type HskDataName = keyof HskDataMap
 
 // 데이터를 바꾸면 이 값을 올려 브라우저 캐시를 무효화한다.
-const DATA_VERSION = '2026-11-15a'
+const DATA_VERSION = '2026-11-15b'
 
 const cache = new Map<HskDataName, Promise<unknown>>()
+
+/** 인정한 답을 문항의 허용 답에 더한다(불러온 은행을 그대로 고침) */
+export function mergeAccepted(bank: QuestionBank, ov: Record<string, string[]>) {
+  Object.values(bank).forEach((qs) =>
+    qs.forEach((q) => {
+      const add = ov[q.id]
+      if (add?.length) q.acc = [...new Set([...(q.acc ?? []), ...add])]
+    }),
+  )
+}
+
+/** 교수자가 방금 인정·취소한 답을 이미 불러온 은행에도 반영 */
+export async function updateAcceptedLocal(qid: string, answer: string, on: boolean) {
+  const p = cache.get('questions') as Promise<QuestionBank> | undefined
+  if (!p) return
+  const bank = await p.catch(() => null)
+  if (!bank) return
+  Object.values(bank).forEach((qs) =>
+    qs.forEach((q) => {
+      if (q.id !== qid) return
+      const acc = new Set(q.acc ?? [])
+      if (on) acc.add(answer)
+      else acc.delete(answer)
+      q.acc = [...acc]
+    }),
+  )
+}
 
 export function loadHskData<K extends HskDataName>(name: K): Promise<HskDataMap[K]> {
   let p = cache.get(name)
@@ -37,6 +64,18 @@ export function loadHskData<K extends HskDataName>(name: K): Promise<HskDataMap[
       if (!r.ok) throw new Error(`HSK 데이터(${name}) 로드 실패: ${r.status}`)
       return r.json()
     })
+    // 문항 은행에는 교수자가 '정답으로 인정'한 답을 허용 답(acc)에 합친다(실패하면 원본 그대로)
+    if (name === 'questions') {
+      p = p.then(async (bank) => {
+        try {
+          const r = await fetch('/api/hsk-practice/answer-overrides', { cache: 'no-store' })
+          if (r.ok) mergeAccepted(bank as QuestionBank, ((await r.json()) as { overrides?: Record<string, string[]> }).overrides ?? {})
+        } catch {
+          /* 로그인 전·오프라인 */
+        }
+        return bank
+      })
+    }
     p.catch(() => cache.delete(name))
     cache.set(name, p)
   }

@@ -1,12 +1,13 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Printer } from "lucide-react";
 import { QLABEL, QLABEL_KO, SUB_LABEL } from "@/lib/hsk-practice/constants";
 import { escapeHtml, qhtmlFor } from "@/lib/hsk-practice/quiz";
 import type { QuizItem } from "@/lib/hsk-practice/types";
 import { useWhyWrong } from "./why-wrong";
-import { isOpenUi, isRight } from "@/lib/hsk-practice/answer";
+import { isOpenUi, isRight, normAnswer } from "@/lib/hsk-practice/answer";
+import { updateAcceptedLocal } from "@/lib/hsk-practice/data";
 
 // 풀이 결과지 — 학생이 실제로 고른 보기와 정답을 문항마다 표시하고, 유형별 정답률을 앞에 요약한다.
 // 학생(문제 탭에서 푼 뒤)·교수(받은 풀이·과제 제출 확인)가 함께 쓰고, 인쇄 → "PDF로 저장" 으로 내려받는다.
@@ -43,10 +44,12 @@ export function typeSummary(rows: ResultRow[]) {
 export default function ResultSheet({
   title,
   meta,
-  rows,
+  rows: rows0,
   onBack,
   backLabel = "← 돌아가기",
   actions,
+  canAccept = false,
+  onRegraded,
 }: {
   title: string;
   /** 머리말 줄(이름·반·날짜 등) */
@@ -56,8 +59,47 @@ export default function ResultSheet({
   backLabel?: string;
   /** 인쇄 버튼 옆에 붙일 버튼(예: 교수님께 보내기) */
   actions?: ReactNode;
+  /** 교수: 직접 쓰기·배열 문항에서 학생 답을 '정답으로 인정'할 수 있게 */
+  canAccept?: boolean;
+  /** 인정·취소 뒤 저장된 점수가 다시 매겨졌을 때(목록 새로 고침용) */
+  onRegraded?: () => void;
 }) {
   const whyWrong = useWhyWrong();
+  // 이 화면에서 방금 인정한 답(문항ID → 답들) — 점수·정오 표시에 바로 반영
+  const [extra, setExtra] = useState<Record<string, string[]>>({});
+  const [busyQ, setBusyQ] = useState<string | null>(null);
+  const [acceptMsg, setAcceptMsg] = useState<string | null>(null);
+  const rows: ResultRow[] = rows0.map((r) =>
+    extra[r.item.id]?.length ? { ...r, item: { ...r.item, acc: [...(r.item.acc ?? []), ...extra[r.item.id]] } } : r,
+  );
+  const accept = async (qid: string, answer: string, on: boolean) => {
+    setBusyQ(qid);
+    setAcceptMsg(null);
+    try {
+      const r = await fetch("/api/hsk-practice/answer-overrides", {
+        method: on ? "POST" : "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ qid, answer }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "저장하지 못했어요.");
+      setExtra((m) => {
+        const cur = (m[qid] ?? []).filter((x) => x !== answer);
+        return { ...m, [qid]: on ? [...cur, answer] : cur };
+      });
+      await updateAcceptedLocal(qid, answer, on);
+      setAcceptMsg(
+        on
+          ? `「${answer}」를 정답으로 인정했어요. 앞으로 모든 학생 채점에 반영되고, 이미 제출된 풀이 ${j.regraded ?? 0}건도 다시 채점했어요.`
+          : `「${answer}」 인정을 취소했어요. 제출된 풀이 ${j.regraded ?? 0}건을 다시 채점했어요.`,
+      );
+      onRegraded?.();
+    } catch (e) {
+      setAcceptMsg((e as Error).message);
+    } finally {
+      setBusyQ(null);
+    }
+  };
   const score = rows.filter((r) => isRight(r.item, r.chosen)).length;
   const summary = typeSummary(rows);
 
@@ -76,6 +118,12 @@ export default function ResultSheet({
         <p className="text-[12px] leading-relaxed text-muted">
           인쇄 창이 열리면 대상을 <b>PDF로 저장</b>으로 고르세요. ● 표시가 고른 답, ✓ 표시가 정답이에요.
         </p>
+        {canAccept && (
+          <p className="text-[12px] leading-relaxed text-muted">
+            직접 쓰기·어순 배열 문항에서 학생 답이 맞는데 오답 처리됐다면 문항 아래 <b>이 답도 정답으로 인정</b>을 누르세요.
+          </p>
+        )}
+        {acceptMsg && <p className="rounded-lg bg-jade/10 px-3 py-2 text-[12.5px] font-semibold text-jade">{acceptMsg}</p>}
       </div>
 
       <article className="hsk-print-root rounded-xl2 border border-hairline p-5 shadow-hsk">
@@ -146,6 +194,29 @@ export default function ResultSheet({
                       {it.ui === "arrange" && it.tk && <p className="text-[12px] text-[#555]">낱말: {it.tk.join(" / ")}</p>}
                       <p style={{ color: ok ? GREEN : RED, fontWeight: 700 }}>● 쓴 답: {chosen || "(무응답)"}</p>
                       {!ok && <p style={{ color: GREEN, fontWeight: 700 }}>✓ 정답: {right}</p>}
+                      {canAccept && chosen && normAnswer(chosen) && (
+                        <div className="hsk-no-print pt-1 font-sans">
+                          {!ok ? (
+                            <button
+                              type="button"
+                              disabled={busyQ === it.id}
+                              onClick={() => void accept(it.id, chosen.trim(), true)}
+                              className="hsk-chip !text-jade disabled:opacity-50"
+                            >
+                              ✓ 이 답도 정답으로 인정
+                            </button>
+                          ) : extra[it.id]?.includes(chosen.trim()) ? (
+                            <button
+                              type="button"
+                              disabled={busyQ === it.id}
+                              onClick={() => void accept(it.id, chosen.trim(), false)}
+                              className="hsk-chip !text-seal disabled:opacity-50"
+                            >
+                              인정 취소
+                            </button>
+                          ) : null}
+                        </div>
+                      )}
                     </div>
                   ) : (
                   <ul className="mt-1.5 grid gap-x-6 gap-y-1 sm:grid-cols-2">

@@ -153,6 +153,7 @@ export default function HskReportsPanel({
           void load();
         }}
         backLabel="← 받은 풀이 목록"
+        canAccept
       />
       </div>
     );

@@ -2668,6 +2668,27 @@ export type Database = {
           },
         ]
       }
+      hsk_answer_overrides: {
+        Row: {
+          id: string
+          qid: string
+          answer: string
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          qid: string
+          answer: string
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          qid?: string
+          answer?: string
+        }
+        Relationships: []
+      }
       hsk_feedback: {
         Row: {
           id: string
