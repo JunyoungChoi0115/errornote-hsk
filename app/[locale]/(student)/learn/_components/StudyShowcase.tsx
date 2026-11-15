@@ -10,6 +10,7 @@ import { catOf, IDIOM_LABEL, IDIOM_THEME, TCAT_LABEL, TTHEME, XHS_HOOKS } from "
 import type { IdiomItem, TrendItem } from "@/lib/hsk-practice/types";
 import IdiomArt from "@/components/learn/art/IdiomArt";
 import TrendArt from "@/components/learn/art/TrendArt";
+import WordSheet, { type SheetWord } from "@/components/learn/WordSheet";
 
 // 홈 '핵심 학습' — 사자성어·신조어를 그림이 있는 카드뉴스로 오늘 5장씩 자동으로 넘겨 보여 주고,
 // 문법 노트는 8편 목록(이어 읽기)으로 보여 준다.
@@ -35,7 +36,7 @@ function todays<T>(a: T[], salt: number, n: number): T[] {
 const plain = (html?: string) => (html ?? "").replace(/<[^>]+>/g, "");
 
 /** 자동으로 옆으로 넘어가는 카드 묶음. 손가락으로 밀거나 마우스를 올리면 멈추고, 화면 밖이면 쉬어 간다. */
-function AutoDeck({ label, slides, accent }: { label: string; slides: ReactNode[]; accent: string }) {
+function AutoDeck({ label, slides, accent, pause = false }: { label: string; slides: ReactNode[]; accent: string; pause?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [idx, setIdx] = useState(0);
   const [hold, setHold] = useState(false); // 사용자가 만지는 중
@@ -66,7 +67,7 @@ function AutoDeck({ label, slides, accent }: { label: string; slides: ReactNode[
     if (!el) return;
     el.scrollTo({ left: i * el.clientWidth, behavior: reduced ? "auto" : "smooth" });
   };
-  const running = seen && !hold && !stopped && !reduced && slides.length > 1;
+  const running = seen && !hold && !stopped && !pause && !reduced && slides.length > 1;
 
   useEffect(() => {
     if (!running) return;
@@ -129,11 +130,16 @@ function AutoDeck({ label, slides, accent }: { label: string; slides: ReactNode[
   );
 }
 
-function IdiomSlide({ it, i, n, tx }: { it: IdiomItem; i: number; n: number; tx: ReturnType<typeof txFor> }) {
+function IdiomSlide({ it, i, n, tx, onOpen }: { it: IdiomItem; i: number; n: number; tx: ReturnType<typeof txFor>; onOpen: () => void }) {
   const th = IDIOM_THEME[it.cat] ?? { c1: "#3f6fc0", c2: "#9db8ea", e: "📚" };
   const ex = it.ex?.[0];
   return (
-    <Link href="/idioms" className="block h-full overflow-hidden rounded-xl3 border border-hairline bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-seal/60">
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${it.h} 설명 보고 연습하기`}
+      className="block h-full w-full overflow-hidden rounded-xl3 border border-hairline bg-surface text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-seal/60"
+    >
       <div className="relative">
         <IdiomArt h={it.h} className="block aspect-[5/3] w-full" />
         <span className="absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow-sm" style={{ background: th.c1 }}>
@@ -160,17 +166,20 @@ function IdiomSlide({ it, i, n, tx }: { it: IdiomItem; i: number; n: number; tx:
           </p>
         )}
       </div>
-    </Link>
+      <span className="block px-3.5 pb-3 text-[12px] font-bold" style={{ color: th.c1 }}>
+        👆 눌러서 설명 보고 연습하기
+      </span>
+    </button>
   );
 }
 
-function TrendSlide({ t, i, n, hook, tx }: { t: TrendItem; i: number; n: number; hook: string; tx: ReturnType<typeof txFor> }) {
+function TrendSlide({ t, i, n, hook, tx, onOpen }: { t: TrendItem; i: number; n: number; hook: string; tx: ReturnType<typeof txFor>; onOpen: () => void }) {
   const cat = catOf(t);
   const th = TTHEME[cat] ?? { c1: "#ec6440", c2: "#ffab8c", e: "🔥" };
   const ex = t.ex?.z ?? t.d?.find((l) => l.z.includes(t.h))?.z ?? t.d?.[0]?.z;
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-xl3 border border-hairline bg-surface">
-      <Link href="/trends" className="relative block focus:outline-none focus-visible:ring-2 focus-visible:ring-seal/60">
+      <button type="button" onClick={onOpen} aria-label={`${t.h} 설명 보고 연습하기`} className="relative block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-seal/60">
         <TrendArt h={t.h} c1={th.c1} c2={th.c2} e={th.e} className="block aspect-[5/3] w-full" />
         <span className="absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow-sm" style={{ background: th.c1 }}>
           {th.e} {TCAT_LABEL[cat] ?? tx("신조어", "Buzzword", "新词")}
@@ -179,14 +188,14 @@ function TrendSlide({ t, i, n, hook, tx }: { t: TrendItem; i: number; n: number;
           {i + 1}/{n}
         </span>
         <span className="absolute inset-x-2.5 bottom-2 truncate rounded-lg bg-white/85 px-2 py-0.5 text-center text-[11.5px] font-bold text-ink">{hook}</span>
-      </Link>
+      </button>
       <div className="flex flex-1 flex-col space-y-1 p-3.5">
-        <div className="flex flex-wrap items-baseline gap-x-2">
+        <button type="button" onClick={onOpen} className="flex flex-wrap items-baseline gap-x-2 text-left">
           <p lang="zh" className="font-cn text-[24px] font-bold leading-tight text-ink">
             {t.h}
           </p>
           <p className="text-[12.5px] text-bodytx">{t.p}</p>
-        </div>
+        </button>
         <p className="line-clamp-2 text-[13.5px] font-semibold leading-snug" style={{ color: th.c1 }}>
           {plain(t.k)}
         </p>
@@ -195,9 +204,14 @@ function TrendSlide({ t, i, n, hook, tx }: { t: TrendItem; i: number; n: number;
             {ex}
           </p>
         )}
-        <Link href={`/hotword-practice?h=${encodeURIComponent(t.h)}`} className="mt-auto inline-flex items-center gap-1 pt-1 text-[12.5px] font-bold" style={{ color: th.c1 }}>
-          {tx("이 단어로 한 문장 써 보기", "Write a sentence with it", "用它写一句")} <ArrowRight size={13} aria-hidden />
-        </Link>
+        <div className="mt-auto flex flex-wrap gap-x-4 pt-1">
+          <button type="button" onClick={onOpen} className="inline-flex items-center gap-1 text-[12.5px] font-bold" style={{ color: th.c1 }}>
+            👆 {tx("설명 보고 연습하기", "Learn & practice", "学习并练习")}
+          </button>
+          <Link href={`/hotword-practice?h=${encodeURIComponent(t.h)}`} className="inline-flex items-center gap-1 text-[12.5px] font-bold text-bodytx">
+            {tx("한 문장 써 보기", "Write a sentence", "写一句")} <ArrowRight size={13} aria-hidden />
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -220,6 +234,10 @@ export default function StudyShowcase() {
   const trends = useMemo(() => todays((data?.trend ?? []).filter((t) => t.k && t.h.length <= 8 && /[一-鿿]/.test(t.h)), 29, PER_DAY), [data]);
   const articles = data?.grammar.articles ?? [];
   const hooks = useMemo(() => todays(XHS_HOOKS, 5, PER_DAY), []);
+  // 카드를 누르면 뜨는 설명·연습 창 — 오답 보기는 같은 종류 전체에서 뽑는다
+  const [sheet, setSheet] = useState<SheetWord | null>(null);
+  const idiomPool = useMemo<SheetWord[]>(() => (data?.idiom ?? []).map((item) => ({ kind: "idiom", item })), [data]);
+  const trendPool = useMemo<SheetWord[]>(() => (data?.trend ?? []).filter((t) => t.k && /[\u4e00-\u9fff]/.test(t.h)).map((item) => ({ kind: "trend", item })), [data]);
 
   const head = (icon: ReactNode, title: string, href: string, more: string, color: string) => (
     <div className="mb-2 flex items-center justify-between gap-2">
@@ -246,7 +264,7 @@ export default function StudyShowcase() {
         <div>
           {head(<Library size={15} aria-hidden />, tx("오늘의 사자성어", "Idioms of the day", "今日成语"), "/idioms", tx("100선 전체", "All 100", "全部 100 条"), "#3f6fc0")}
           {idioms.length ? (
-            <AutoDeck label={tx("오늘의 사자성어 카드뉴스", "Idiom cards", "今日成语卡片")} accent="#3f6fc0" slides={idioms.map((it, i) => <IdiomSlide key={it.h} it={it} i={i} n={idioms.length} tx={tx} />)} />
+            <AutoDeck label={tx("오늘의 사자성어 카드뉴스", "Idiom cards", "今日成语卡片")} accent="#3f6fc0" pause={!!sheet} slides={idioms.map((it, i) => <IdiomSlide key={it.h} it={it} i={i} n={idioms.length} tx={tx} onOpen={() => setSheet({ kind: "idiom", item: it })} />)} />
           ) : (
             skeleton
           )}
@@ -254,7 +272,7 @@ export default function StudyShowcase() {
         <div>
           {head(<Flame size={15} aria-hidden />, tx("오늘의 신조어", "Buzzwords of the day", "今日新词"), "/trends", tx(`${data ? data.trend.length : ""}개 전체`, "Browse all", "全部新词"), "#d4502f")}
           {trends.length ? (
-            <AutoDeck label={tx("오늘의 신조어 카드뉴스", "Buzzword cards", "今日新词卡片")} accent="#d4502f" slides={trends.map((t, i) => <TrendSlide key={t.h} t={t} i={i} n={trends.length} hook={hooks[i] ?? ""} tx={tx} />)} />
+            <AutoDeck label={tx("오늘의 신조어 카드뉴스", "Buzzword cards", "今日新词卡片")} accent="#d4502f" pause={!!sheet} slides={trends.map((t, i) => <TrendSlide key={t.h} t={t} i={i} n={trends.length} hook={hooks[i] ?? ""} tx={tx} onOpen={() => setSheet({ kind: "trend", item: t })} />)} />
           ) : (
             skeleton
           )}
@@ -289,6 +307,7 @@ export default function StudyShowcase() {
           <div className="mt-3 h-20 animate-pulse rounded-xl2 bg-ivory" aria-hidden />
         )}
       </div>
+      {sheet && <WordSheet word={sheet} pool={sheet.kind === "idiom" ? idiomPool : trendPool} onClose={() => setSheet(null)} />}
     </section>
   );
 }
