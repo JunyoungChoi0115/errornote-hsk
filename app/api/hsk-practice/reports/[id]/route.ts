@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
+import { fillStudentNames } from '@/lib/hsk-practice/report-names'
 
 export const runtime = 'nodejs'
 
@@ -11,7 +12,7 @@ function authFail(err: unknown) {
   return NextResponse.json({ error: '인증 확인 실패' }, { status: 500 })
 }
 
-/** 보낸 풀이 1건(고른 보기 포함). RLS: 보낸 학생 본인 또는 그 반 교수만. */
+/** 보낸 풀이 1건(고른 보기 포함). RLS: 보낸 학생 본인 또는 받은 교수(반 교수·직접 받은 교수)만. */
 export async function GET(_req: Request, props: Ctx) {
   let auth
   try {
@@ -27,11 +28,12 @@ export async function GET(_req: Request, props: Ctx) {
     .eq('id', id)
     .maybeSingle()
   if (!data) return NextResponse.json({ error: '찾을 수 없어요.' }, { status: 404 })
-  // 교수가 처음 열면 '확인함' 표시(RLS 로 이 반 교수임이 이미 확인됨)
+  // 교수가 처음 열면 '확인함' 표시(RLS 로 받은 교수임이 이미 확인됨)
   if (auth.role === 'professor' && !data.viewed_at) {
     await createAdminClient().from('hsk_practice_reports').update({ viewed_at: new Date().toISOString() }).eq('id', id)
   }
-  return NextResponse.json({ report: data })
+  const [report] = await fillStudentNames([data])
+  return NextResponse.json({ report })
 }
 
 /** 교수: 받은 풀이 삭제 */

@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { Send } from "lucide-react";
 
-// 문제 탭 풀이 결과(결과지)를 교수님께 보내기 — 받을 교수님(반) 고르기 → 서버가 다시 채점해 저장하고 교수님께 알림.
+// 문제 탭 풀이 결과(결과지)를 교수님께 보내기 — 받을 교수님 고르기(내 수업 반 교수님 또는 교수자로 등록된 다른 교수님)
+// → 서버가 다시 채점해 저장하고 교수님께 알림.
 
 export interface SendAnswer {
   id: string;
@@ -13,7 +14,9 @@ export interface SendAnswer {
 export default function SendToProfessor({ title, answers }: { title: string; answers: SendAnswer[] }) {
   const [open, setOpen] = useState(false);
   const [classes, setClasses] = useState<{ id: string; name: string; professor: string }[] | null>(null);
-  const [classId, setClassId] = useState("");
+  const [profs, setProfs] = useState<{ id: string; name: string }[]>([]);
+  // 받는 곳: "c:<반 id>" 또는 "p:<교수 id>"
+  const [to, setTo] = useState("");
   const [name, setName] = useState(title);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -24,9 +27,13 @@ export default function SendToProfessor({ title, answers }: { title: string; ans
     void (async () => {
       const r = await fetch("/api/hsk-practice/reports", { cache: "no-store" });
       const j = await r.json().catch(() => ({}));
-      const list: { id: string; name: string; professor: string }[] = r.ok && j.role === "student" ? j.classes ?? [] : [];
+      const ok = r.ok && j.role === "student";
+      const list: { id: string; name: string; professor: string }[] = ok ? j.classes ?? [] : [];
+      const others: { id: string; name: string }[] = ok ? j.professors ?? [] : [];
       setClasses(list);
-      if (list.length) setClassId(list[0].id);
+      setProfs(others);
+      if (list.length) setTo(`c:${list[0].id}`);
+      else if (others.length) setTo(`p:${others[0].id}`);
     })();
   }, [open, classes]);
 
@@ -37,7 +44,11 @@ export default function SendToProfessor({ title, answers }: { title: string; ans
       const r = await fetch("/api/hsk-practice/reports", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ classId, title: name, answers }),
+        body: JSON.stringify({
+          ...(to.startsWith("c:") ? { classId: to.slice(2) } : { professorId: to.slice(2) }),
+          title: name,
+          answers,
+        }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "보내지 못했어요.");
@@ -80,10 +91,10 @@ export default function SendToProfessor({ title, answers }: { title: string; ans
             </p>
 
             {!classes ? (
-              <p className="mt-4 text-[13px] text-muted">반 목록을 불러오는 중…</p>
-            ) : !classes.length ? (
+              <p className="mt-4 text-[13px] text-muted">교수님 목록을 불러오는 중…</p>
+            ) : !classes.length && !profs.length ? (
               <p className="mt-4 rounded-lg bg-surface-2 p-3 text-[13px] text-bodytx">
-                등록된 수업 반이 없어요. 설정 화면에서 교수님께 받은 초대코드를 먼저 입력해 주세요.
+                보낼 수 있는 교수님이 아직 없어요. 설정 화면에서 교수님께 받은 초대코드를 먼저 입력해 주세요.
               </p>
             ) : (
               <div className="mt-4 space-y-3">
@@ -93,17 +104,33 @@ export default function SendToProfessor({ title, answers }: { title: string; ans
                   </label>
                   <select
                     id="sp-class"
-                    value={classId}
-                    onChange={(e) => setClassId(e.target.value)}
+                    value={to}
+                    onChange={(e) => setTo(e.target.value)}
                     disabled={sent}
                     className="w-full rounded-lg border border-line2 bg-surface px-3 py-2 text-[14px] text-ink"
                   >
-                    {classes.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.professor} 교수님 · {c.name}
-                      </option>
-                    ))}
+                    {classes.length > 0 && (
+                      <optgroup label="내 수업">
+                        {classes.map((c) => (
+                          <option key={c.id} value={`c:${c.id}`}>
+                            {c.professor} 교수님 · {c.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {profs.length > 0 && (
+                      <optgroup label="다른 교수님">
+                        {profs.map((p) => (
+                          <option key={p.id} value={`p:${p.id}`}>
+                            {p.name} 교수님
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
                   </select>
+                  {to.startsWith("p:") && (
+                    <p className="mt-1 text-[11.5px] text-muted">수업 반을 거치지 않고 이 교수님 알림함으로 바로 가요.</p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor="sp-title" className="mb-1 block text-[12px] font-semibold text-muted">
@@ -135,7 +162,7 @@ export default function SendToProfessor({ title, answers }: { title: string; ans
               <button
                 type="button"
                 onClick={() => void send()}
-                disabled={busy || sent || !classes?.length || !classId}
+                disabled={busy || sent || !to}
                 className="hsk-btn py-2.5 text-[14px] disabled:opacity-40"
               >
                 {busy ? "보내는 중…" : "보내기"}

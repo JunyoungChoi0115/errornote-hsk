@@ -5,6 +5,7 @@ import { SERVER_BANK } from '@/lib/hsk-practice/bank-server'
 import { gradeAnswers, indexBank } from '@/lib/hsk-practice/assignment'
 import type { Json } from '@/types/database'
 import { createInAppNotification } from '@/lib/in-app-notifications'
+import { fillStudentNames } from '@/lib/hsk-practice/report-names'
 
 export const runtime = 'nodejs'
 
@@ -14,8 +15,8 @@ function authFail(err: unknown) {
 }
 
 /**
- * 학생: 보낼 수 있는 반 목록 + 내가 보낸 풀이 목록
- * 교수: 내 반으로 온 풀이 목록(?classId= 로 한 반만)
+ * 학생: 보낼 수 있는 반 목록 + 교수자로 등록된 교수님 목록 + 내가 보낸 풀이 목록
+ * 교수: 내 반으로 왔거나 나에게 바로 온 풀이 목록(?classId= 로 한 반만, ?classId=direct 는 바로 온 것만)
  */
 export async function GET(req: Request) {
   let auth
@@ -33,13 +34,14 @@ export async function GET(req: Request) {
       .select('id, class_id, title, score, total, created_at, viewed_at, student_id, profiles(name, student_id), classes(name)')
       .order('created_at', { ascending: false })
       .limit(200)
-    if (classId) q = q.eq('class_id', classId)
+    if (classId === 'direct') q = q.is('class_id', null)
+    else if (classId) q = q.eq('class_id', classId)
     const { data, error } = await q
     if (error) {
       console.error('[api/hsk-practice/reports GET professor]', error)
       return NextResponse.json({ error: '목록을 불러오지 못했어요' }, { status: 500 })
     }
-    return NextResponse.json({ role: 'professor', items: data ?? [] })
+    return NextResponse.json({ role: 'professor', items: await fillStudentNames(data ?? []) })
   }
 
   const [{ data: enr }, { data: mine }] = await Promise.all([
@@ -55,17 +57,24 @@ export async function GET(req: Request) {
   const cls = (enr ?? [])
     .map((e) => (Array.isArray(e.classes) ? e.classes[0] : e.classes) as C)
     .filter((c): c is NonNullable<C> => !!c && !c.invite_code.startsWith('SELF-'))
-  // 받을 교수님 이름 — 학생은 교수 프로필을 직접 못 읽으니 서버 권한으로 이름만
-  const profIds = [...new Set(cls.map((c) => c.professor_id))]
-  const { data: profs } = profIds.length
-    ? await createAdminClient().from('profiles').select('id, name').in('id', profIds)
-    : { data: [] }
-  const profName = new Map(((profs ?? []) as { id: string; name: string | null }[]).map((p) => [p.id, p.name]))
+  // 받을 교수님 — 학생은 교수 프로필을 직접 못 읽으니 서버 권한으로 교수자 이름만
+  const { data: profs } = await createAdminClient().from('profiles').select('id, name').eq('role', 'professor')
+  const profList = ((profs ?? []) as { id: string; name: string | null }[]).filter((p) => p.id !== auth.userId)
+  const profName = new Map(profList.map((p) => [p.id, p.name]))
   const classes = cls.map((c) => ({ id: c.id, name: c.name, professor: profName.get(c.professor_id) || '교수님' }))
-  return NextResponse.json({ role: 'student', classes, items: mine ?? [] })
+  // 수업 반 교수님이 아닌 다른 교수자 — 반을 거치지 않고 바로 보낸다
+  const mineProf = new Set(cls.map((c) => c.professor_id))
+  const professors = profList
+    .filter((p) => !mineProf.has(p.id) && (p.name ?? '').trim())
+    .map((p) => ({ id: p.id, name: (p.name as string).trim() }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+  return NextResponse.json({ role: 'student', classes, professors, items: mine ?? [] })
 }
 
-/** 학생: 문제 탭에서 푼 결과를 반(교수)에 보내기. body: { classId, title, answers: [{ id, chosen }] } */
+/**
+ * 학생: 문제 탭에서 푼 결과를 교수님께 보내기.
+ * body: { classId | professorId, title, answers: [{ id, chosen }] } — classId 는 내 수업 반, professorId 는 교수자 누구나
+ */
 export async function POST(req: Request) {
   let auth
   try {
@@ -73,13 +82,14 @@ export async function POST(req: Request) {
   } catch (err) {
     return authFail(err)
   }
-  let body: { classId?: unknown; title?: unknown; answers?: unknown }
+  let body: { classId?: unknown; professorId?: unknown; title?: unknown; answers?: unknown }
   try {
     body = await req.json()
   } catch {
     return NextResponse.json({ error: '잘못된 JSON' }, { status: 400 })
   }
   const classId = typeof body.classId === 'string' ? body.classId : ''
+  const professorId = typeof body.professorId === 'string' ? body.professorId : ''
   const title = (typeof body.title === 'string' ? body.title.trim() : '').slice(0, 100) || 'HSK 문제 풀이'
   const raw = Array.isArray(body.answers) ? body.answers.slice(0, 100) : []
 
@@ -93,46 +103,64 @@ export async function POST(req: Request) {
     ids.push(r.id)
     answers[r.id] = r.chosen
   })
-  if (!classId) return NextResponse.json({ error: '보낼 반을 골라 주세요.' }, { status: 400 })
+  if (!classId && !professorId) return NextResponse.json({ error: '받을 교수님을 골라 주세요.' }, { status: 400 })
   if (!ids.length) return NextResponse.json({ error: '보낼 수 있는 문항이 없어요.' }, { status: 400 })
 
   const supabase = createServerClient()
-  const { data: enr } = await supabase
-    .from('enrollments')
-    .select('class_id, classes(invite_code)')
-    .eq('student_id', auth.userId)
-    .eq('class_id', classId)
-    .maybeSingle()
-  const cls = enr ? ((Array.isArray(enr.classes) ? enr.classes[0] : enr.classes) as { invite_code: string } | null) : null
-  if (!cls || cls.invite_code.startsWith('SELF-')) {
-    return NextResponse.json({ error: '등록된 반이 아니에요.' }, { status: 403 })
+  const admin = createAdminClient()
+  // 받는 교수님과(반으로 보낼 때) 반 이름 확인
+  let toProf = ''
+  let className: string | null = null
+  if (classId) {
+    const { data: enr } = await supabase
+      .from('enrollments')
+      .select('class_id, classes(invite_code, name, professor_id)')
+      .eq('student_id', auth.userId)
+      .eq('class_id', classId)
+      .maybeSingle()
+    const cls = enr
+      ? ((Array.isArray(enr.classes) ? enr.classes[0] : enr.classes) as { invite_code: string; name: string; professor_id: string } | null)
+      : null
+    if (!cls || cls.invite_code.startsWith('SELF-')) {
+      return NextResponse.json({ error: '등록된 반이 아니에요.' }, { status: 403 })
+    }
+    toProf = cls.professor_id
+    className = cls.name
+  } else {
+    const { data: p } = await admin.from('profiles').select('id, role').eq('id', professorId).maybeSingle()
+    if (!p || p.role !== 'professor' || p.id === auth.userId) {
+      return NextResponse.json({ error: '교수자로 등록된 분께만 보낼 수 있어요.' }, { status: 403 })
+    }
+    toProf = p.id
   }
 
   const { graded, score, total } = gradeAnswers(SERVER_BANK, ids, answers)
-  const admin = createAdminClient()
-  const { data, error } = await admin
-    .from('hsk_practice_reports')
-    .insert({ student_id: auth.userId, class_id: classId, title, answers: graded as unknown as Json, score, total })
-    .select('id')
-    .single()
+  const row = { student_id: auth.userId, class_id: classId || null, professor_id: toProf, title, answers: graded as unknown as Json, score, total }
+  let { data, error } = await admin.from('hsk_practice_reports').insert(row).select('id').single()
+  // professor_id 열이 아직 없는 DB(마이그레이션 전) — 반으로 보내는 건 예전 방식으로
+  if (error && /professor_id/.test(error.message ?? '') && classId) {
+    const { professor_id: _drop, ...old } = row
+    void _drop
+    ;({ data, error } = await admin.from('hsk_practice_reports').insert({ ...old, class_id: classId }).select('id').single())
+  }
   if (error || !data) {
     console.error('[api/hsk-practice/reports POST]', error)
-    return NextResponse.json({ error: '보내지 못했어요.' }, { status: 500 })
+    return NextResponse.json(
+      { error: !classId && /professor_id|class_id/.test(error?.message ?? '') ? '다른 교수님께 바로 보내기는 곧 열려요. 지금은 수업 반 교수님께 보내 주세요.' : '보내지 못했어요.' },
+      { status: 500 },
+    )
   }
   // 교수님께 알림 — 알림함·대시보드에서 바로 결과지로
   try {
-    const { data: c } = await admin.from('classes').select('professor_id, name').eq('id', classId).maybeSingle()
     const { data: me } = await admin.from('profiles').select('name').eq('id', auth.userId).maybeSingle()
-    if (c?.professor_id) {
-      await createInAppNotification(admin, {
-        userId: c.professor_id,
-        type: 'hsk_report',
-        title: `📄 ${(me as { name?: string | null } | null)?.name || '학생'}의 풀이가 도착했어요`,
-        body: `${c.name} · ${title} · ${score}/${total}`,
-        linkUrl: `/hsk-assign?tab=reports&report=${data.id}`,
-        payload: { reportId: data.id, classId },
-      })
-    }
+    await createInAppNotification(admin, {
+      userId: toProf,
+      type: 'hsk_report',
+      title: `📄 ${(me as { name?: string | null } | null)?.name || '학생'}의 풀이가 도착했어요`,
+      body: `${className ?? '직접 보낸 풀이'} · ${title} · ${score}/${total}`,
+      linkUrl: `/hsk-assign?tab=reports&report=${data.id}`,
+      payload: { reportId: data.id, classId: classId || null },
+    })
   } catch (e) {
     console.error('[api/hsk-practice/reports POST notify]', e)
   }

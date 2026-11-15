@@ -12,7 +12,7 @@ import { LoadState, Notice } from "./ui";
 
 interface Row {
   id: string;
-  class_id: string;
+  class_id: string | null;
   title: string;
   score: number;
   total: number;
@@ -144,7 +144,7 @@ export default function HskReportsPanel({
         title={open.title}
         meta={[
           `학생: ${open.profiles?.name ?? "(이름 없음)"}${open.profiles?.student_id ? ` (${open.profiles.student_id})` : ""}`,
-          `반: ${open.classes?.name ?? ""}`,
+          `반: ${open.classes?.name ?? "직접 보낸 풀이"}`,
           `받은 날: ${fmt(open.created_at)}`,
         ]}
         rows={rows}
@@ -184,7 +184,8 @@ export default function HskReportsPanel({
         onChange={(e) => setClassId(e.target.value)}
         className="w-full rounded-lg border border-line2 bg-surface px-3 py-2 text-[14px] text-ink sm:w-auto"
       >
-        <option value="">모든 반</option>
+        <option value="">받은 풀이 전체</option>
+        <option value="direct">반 없이 바로 받은 풀이</option>
         {classes.map((c) => (
           <option key={c.id} value={c.id}>
             {c.name} ({c.semester})
@@ -206,7 +207,7 @@ export default function HskReportsPanel({
                   {r.profiles?.name ?? "(이름 없음)"} <span className="font-normal text-muted">· {r.title}</span>
                 </p>
                 <p className="text-[12px] text-muted">
-                  {r.classes?.name} · {fmt(r.created_at)}
+                  {r.classes?.name ?? "직접 보낸 풀이"} · {fmt(r.created_at)}
                 </p>
               </div>
               <b className={`tabular-nums ${r.score / Math.max(1, r.total) < 0.6 ? "text-seal" : "text-jade"}`}>

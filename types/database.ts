@@ -2623,7 +2623,8 @@ export type Database = {
           viewed_at: string | null
           id: string
           student_id: string
-          class_id: string
+          class_id: string | null
+          professor_id: string | null
           title: string
           answers: Json
           score: number
@@ -2634,7 +2635,8 @@ export type Database = {
           viewed_at?: string | null
           id?: string
           student_id: string
-          class_id: string
+          class_id?: string | null
+          professor_id?: string | null
           title: string
           answers?: Json
           score?: number
@@ -2642,6 +2644,7 @@ export type Database = {
           created_at?: string
         }
         Update: {
+          professor_id?: string | null
           viewed_at?: string | null
           title?: string
           answers?: Json
