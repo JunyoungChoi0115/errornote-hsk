@@ -19,6 +19,20 @@ export type AvatarLooks = Partial<Record<AvatarSlot, string | null>> & {
 
 /** 아이템 한 줄 설명(지역·민족 의상 소개) */
 export const COSTUME_NOTE: Record<string, string> = {
+  // ── 왕자웨이(王家卫) 컬렉션 ──
+  cos_outfit_fanhua: "🎬 왕자웨이 감독의 첫 드라마 《번화(繁花)》(2023)의 1990년대 상하이. 어깨 넓은 더블 수트와 어깨 뽕 들어간 빨간 재킷.",
+  cos_outfit_grandmaster: "🎬 왕자웨이 감독 《일대종사(一代宗师)》(2013)의 1930년대 동북 겨울처럼, 털 깃을 단 긴 외투에 매듭단추.",
+  cos_outfit_snackbar: "🎬 왕자웨이 감독 《중경삼림(重庆森林)》(1994)의 홍콩 스낵바처럼, 흰 티셔츠에 파란 줄무늬 앞치마.",
+  cos_hat_beehive: "🎬 《화양연화》·《2046》이 그린 1960년대에 유행한 높이 부풀린 올림머리(蜂窝头)와 작은 머리핀.",
+  cos_acc_thermos: "🎬 《화양연화(花样年华)》(2000)에서 비 오는 밤 좁은 계단을 오르내리며 완탕면을 사 오던 보온통.",
+  cos_acc_watch: "🎬 《아비정전(阿飞正传)》(1990)의 명대사 '1960년 4월 16일 오후 3시 1분 전, 너는 나와 함께 있었어' — 그 1분을 재는 손목시계.",
+  cos_acc_waterfall: "🎬 《해피 투게더(春光乍泄)》(1997)에서 부에노스아이레스의 방을 밝히던 이구아수 폭포 그림 램프.",
+  cos_acc_ticket2046: "🎬 《2046》(2004) — 잃어버린 기억을 찾으러 떠나는 '2046행 열차'의 표.",
+  cos_acc_pager: "🎬 왕자웨이 영화가 그린 90년대 홍콩의 밤, 누구나 허리에 차고 다니던 삐삐(BB机).",
+  cos_acc_paigu: "🎬 드라마 《번화》 방영 뒤 '繁花同款(번화 따라 먹기)' 바람을 탄 상하이 간식 파이구녠가오(排骨年糕).",
+  cos_bg_stairs: "🎬 《화양연화》처럼 비 오는 밤, 가로등 아래 국숫집으로 이어지는 좁은 계단.",
+  cos_bg_iguazu: "🎬 《해피 투게더》의 두 사람이 끝내 함께 보러 가고 싶어 했던 이구아수 폭포.",
+  cos_bg_huanghelu: "🎬 드라마 《번화》의 무대, 90년대 상하이 식당가 황허루(黄河路)의 밤 네온.",
   // ── 영화·드라마 컬렉션 — 유명 중화권 작품의 시대·장르 분위기를 빌린 옷과 소품 ──
   cos_outfit_hk60: "🎬 왕자웨이 감독 《화양연화(花样年华)》(2000)의 1960년대 홍콩 분위기. 여자는 높은 깃의 꽃무늬 치파오, 남자는 포마드 머리에 어울리는 슬림 수트.",
   cos_outfit_wuxia: "🎬 《와호장룡(卧虎藏龙)》, 진융(金庸) 원작 드라마 《사조영웅전(射雕英雄传)》 같은 무협물의 협객 장포. 깃을 오른쪽으로 여미는 교령(交领)이 특징.",
@@ -179,6 +193,74 @@ const SLANT_KNOTS: Record<G, [number, number][]> = {
 };
 
 const OUTFITS: Record<string, (g: G) => ReactNode> = {
+  // ── 왕자웨이 컬렉션 ──
+  // 《번화》 90년대 상하이 — 남: 어깨 넓은 더블 수트 / 여: 어깨 뽕 빨간 재킷
+  cos_outfit_fanhua: (g) =>
+    g === "m" ? (
+      <Robe g="m" fill="#2f2b3a" line="#17151e" collar={null}>
+        <path d="M48.6 96 Q59.8 101 71 96 L66 106 L59.8 122 L53.6 106 Z" fill="#f4efe6" />
+        <path d="M58.6 100 L61 100 L62 104 L60.6 118 L59.8 120 L59 118 L57.6 104 Z" fill="#9c2a2a" />
+        <path d="M48.6 96 L43 106 L53 109 L64 141 M71 96 L76.6 106 L66.6 109 L62 120" fill="none" stroke="#17151e" strokeWidth="0.9" />
+        <path d="M48.6 96 L43 106 L53 109 L59.8 122 L53.6 106 Z M71 96 L76.6 106 L66.6 109 L59.8 122 L66 106 Z" fill="#3b3648" />
+        {[[66, 126], [74, 126], [66, 134], [74, 134]].map(([x, y]) => (
+          <circle key={`${x}${y}`} cx={x} cy={y} r="1.2" fill="#c9c2d6" />
+        ))}
+        <path d="M80 112 l6 -1" stroke="#f4efe6" strokeWidth="1.4" strokeLinecap="round" />
+      </Robe>
+    ) : (
+      <Robe g="f" fill="#c42b36" line="#7c141c" collar={null}>
+        <path d="M14 112 Q20 104 34 102 L36 112 Z M105 112 Q99 104 85 102 L83 112 Z" fill="#a8222c" />
+        <path d="M50 99.2 Q59.3 103.4 68.6 99.2 L64.6 110 L59.3 126 L54 110 Z" fill="#1d1a1f" />
+        <path d="M50 99.2 L45 108 L54 111 L59.3 126 M68.6 99.2 L73.6 108 L64.6 111 L59.3 126" fill="none" stroke="#7c141c" strokeWidth="0.9" />
+        <path d="M54 104 Q59.3 108 64.6 104" stroke="#e9c46a" strokeWidth="1.2" fill="none" />
+        <circle cx="59.3" cy="108.6" r="1.6" fill="#e9c46a" />
+        {[130, 137].map((y) => (
+          <circle key={y} cx="59.3" cy={y} r="1.3" fill="#e9c46a" />
+        ))}
+      </Robe>
+    ),
+  // 《일대종사》 1930년대 동북 겨울 — 털 깃 달린 긴 외투
+  cos_outfit_grandmaster: (g) => {
+    const o = GEO[g];
+    const top = g === "m" ? 96 : 99.2;
+    return (
+      <Robe g={g} fill={g === "m" ? "#1f1c1c" : "#2a2230"} line="#0b0a0a" collar={null}>
+        <path d={`M${o.cx} ${top + 4} V141`} stroke="#0b0a0a" strokeWidth="0.9" />
+        {[118, 128, 138].map((y) => (
+          <Knot key={y} x={o.cx} y={y} c="#5a5050" w={5} />
+        ))}
+        <path
+          d={`M${o.cx - 26} ${top + 4} Q${o.cx - 14} ${top - 4} ${o.cx} ${top} Q${o.cx + 14} ${top - 4} ${o.cx + 26} ${top + 4} Q${o.cx + 24} ${top + 13} ${o.cx + 12} ${top + 15} Q${o.cx} ${top + 9} ${o.cx - 12} ${top + 15} Q${o.cx - 24} ${top + 13} ${o.cx - 26} ${top + 4} Z`}
+          fill="#6b5a4a"
+          stroke="#3e3328"
+          strokeWidth="0.6"
+        />
+        {[-22, -16, -10, -4, 4, 10, 16, 22].map((d) => (
+          <path key={d} d={`M${o.cx + d} ${top + 2 + Math.abs(d) * 0.05} q1 4 0 ${8 - Math.abs(d) * 0.12}`} stroke="#8a7762" strokeWidth="0.8" fill="none" />
+        ))}
+      </Robe>
+    );
+  },
+  // 《중경삼림》 스낵바 — 흰 티셔츠에 줄무늬 앞치마
+  cos_outfit_snackbar: (g) => {
+    const o = GEO[g];
+    const top = g === "m" ? 96 : 99.2;
+    return (
+      <Robe g={g} fill="#fbfaf6" line="#b9b2a5" collar={null}>
+        <path d={`M${o.cx - 10} ${top} Q${o.cx} ${top + 6} ${o.cx + 10} ${top}`} fill="none" stroke="#b9b2a5" strokeWidth="1.2" />
+        <path d={`M${o.cx - 15} ${top + 14} H${o.cx + 15} L${o.cx + 17} 141 H${o.cx - 17} Z`} fill="#2f6db5" />
+        <clipPath id={`cav-snk-${g}`}>
+          <path d={`M${o.cx - 15} ${top + 14} H${o.cx + 15} L${o.cx + 17} 141 H${o.cx - 17} Z`} />
+        </clipPath>
+        <g clipPath={`url(#cav-snk-${g})`}>
+          {[-12, -6, 0, 6, 12].map((d) => (
+            <rect key={d} x={o.cx + d - 1.4} y={top + 14} width="2.8" height="40" fill="#fbfaf6" opacity="0.85" />
+          ))}
+        </g>
+        <path d={`M${o.cx - 15} ${top + 14} L${o.cx - 10} ${top + 2} M${o.cx + 15} ${top + 14} L${o.cx + 10} ${top + 2}`} stroke="#2f6db5" strokeWidth="1.6" />
+      </Robe>
+    );
+  },
   // ── 영화·드라마 컬렉션 ──
   // 60년대 홍콩 — 여: 높은 깃 꽃무늬 치파오 / 남: 흰 셔츠·좁은 넥타이·회색 수트
   cos_outfit_hk60: (g) =>
@@ -729,6 +811,15 @@ const OUTFITS: Record<string, (g: G) => ReactNode> = {
 const HAT_CAPS = new Set(["cos_hat_douli", "cos_hat_futou", "cos_hat_qing", "cos_hat_fedora", "cos_hat_doppa", "cos_hat_hakka", "cos_hat_mongol", "cos_hat_tibetan", "cos_hat_harbin", "cos_hat_beret", "cos_hat_qingdao"]);
 
 const HATS: Record<string, () => ReactNode> = {
+  // 60년대 높이 부풀린 올림머리(蜂窝头) — 《화양연화》·《2046》 시절 유행
+  cos_hat_beehive: () => (
+    <g>
+      <path d="M38 42 Q32 22 48 15 Q60 9 72 15 Q88 22 82 42 Q72 34 60 35 Q48 34 38 42 Z" fill="#3a2a26" />
+      <path d="M44 30 Q48 18 60 16 M58 18 Q70 16 76 28 M50 36 Q56 24 66 22" stroke="#6a4c42" strokeWidth="1.2" fill="none" opacity="0.9" strokeLinecap="round" />
+      <path d="M72 36 q6 -2 8 2 q-4 3 -8 -2 Z" fill="#c8322b" />
+      <circle cx="74.6" cy="36.6" r="1" fill="#f2d58a" />
+    </g>
+  ),
   // ── 영화·드라마 컬렉션 ──
   // 무협 대나무 삿갓(斗笠)
   cos_hat_douli: () => (
@@ -892,6 +983,79 @@ const HATS: Record<string, () => ReactNode> = {
 };
 
 const ACCS: Record<string, () => ReactNode> = {
+  // ── 왕자웨이 컬렉션 ──
+  // 《화양연화》 국수 사러 갈 때 드는 보온통
+  cos_acc_thermos: () => (
+    <g transform="translate(88 104)">
+      <path d="M-7 -6 Q-7 -12 0 -12 Q7 -12 7 -6" fill="none" stroke="#5a4a3a" strokeWidth="1.2" />
+      <rect x="-8" y="-6" width="16" height="17" rx="3" fill="#d24a3c" />
+      <rect x="-8" y="-2" width="16" height="1.6" fill="#f2d58a" />
+      <rect x="-8" y="6" width="16" height="1.6" fill="#f2d58a" />
+      <Flower x={0} y={2.2} c="#fbf7f0" r={2} />
+      <ellipse cx="0" cy="-6" rx="8" ry="1.8" fill="#e8e2d6" />
+    </g>
+  ),
+  // 《아비정전》 '1960년 4월 16일 오후 3시' — 손목시계
+  cos_acc_watch: () => (
+    <g transform="translate(88 106)">
+      <rect x="-3.4" y="-14" width="6.8" height="28" rx="2" fill="#5a3a26" />
+      <circle r="8" fill="#e9d7a8" stroke="#a8841a" strokeWidth="1.4" />
+      <circle r="6.4" fill="#fbf7ee" />
+      {[0, 90, 180, 270].map((a) => (
+        <path key={a} d="M0 -5.6 V-4.4" stroke="#3a2a24" strokeWidth="0.8" transform={`rotate(${a})`} />
+      ))}
+      <path d="M0 0 V-4.6" stroke="#3a2a24" strokeWidth="1" strokeLinecap="round" transform="rotate(-6)" />
+      <path d="M0 0 H3.6" stroke="#3a2a24" strokeWidth="1.2" strokeLinecap="round" />
+      <circle r="0.8" fill="#c8322b" />
+    </g>
+  ),
+  // 《해피 투게더》 이구아수 폭포 그림 램프
+  cos_acc_waterfall: () => (
+    <g transform="translate(88 100)">
+      <path d="M-9 -12 L9 -12 L11 6 L-11 6 Z" fill="#f4e6b8" stroke="#a8841a" strokeWidth="0.6" />
+      <path d="M-8 -6 Q-3 -9 2 -6 Q6 -8 9 -5 L10 2 L-10 2 Z" fill="#5fa86a" opacity="0.8" />
+      {[-6, -3, 0, 3, 6].map((x) => (
+        <path key={x} d={`M${x} -4 v8`} stroke="#7fc8e8" strokeWidth="1.2" />
+      ))}
+      <rect x="-1.4" y="6" width="2.8" height="8" fill="#6b4329" />
+      <ellipse cx="0" cy="15" rx="6" ry="1.8" fill="#6b4329" />
+      <circle cx="0" cy="-12" r="9" fill="#ffe08a" opacity="0.18" />
+    </g>
+  ),
+  // 《2046》 열차표
+  cos_acc_ticket2046: () => (
+    <g transform="translate(88 104) rotate(-10)">
+      <rect x="-13" y="-7" width="26" height="14" rx="1.4" fill="#e9c46a" stroke="#8a6a1a" strokeWidth="0.6" />
+      <path d="M5 -7 V7" stroke="#8a6a1a" strokeWidth="0.6" strokeDasharray="1.2 1.2" />
+      <text x="-4" y="2.4" textAnchor="middle" fontSize="7" fontWeight="800" fill="#7a1d1d" fontFamily="sans-serif">
+        2046
+      </text>
+      <path d="M8 -3 h3 M8 0 h3 M8 3 h3" stroke="#7a1d1d" strokeWidth="0.7" />
+    </g>
+  ),
+  // 90년대 홍콩의 삐삐(BB机)
+  cos_acc_pager: () => (
+    <g transform="translate(88 104)">
+      <rect x="-9" y="-6" width="18" height="12" rx="2.4" fill="#2a2a30" />
+      <rect x="-6.6" y="-3.6" width="13.2" height="5" rx="0.6" fill="#a8d8a0" />
+      <text x="0" y="0.4" textAnchor="middle" fontSize="3.4" fontWeight="700" fill="#2a4a2a" fontFamily="monospace">
+        CALL ME
+      </text>
+      <circle cx="5" cy="3.8" r="0.9" fill="#c8322b" />
+    </g>
+  ),
+  // 《번화》 상하이 파이구녠가오(排骨年糕)
+  cos_acc_paigu: () => (
+    <g transform="translate(88 110)">
+      <ellipse cx="0" cy="2" rx="13" ry="4" fill="#fbfaf6" stroke="#9fb3cf" strokeWidth="0.6" />
+      <path d="M-8 -2 Q-6 -8 2 -7 Q9 -6 8 0 Q2 2 -8 -2 Z" fill="#a8641f" />
+      <path d="M-4 -5 Q0 -6 4 -4" stroke="#7a4410" strokeWidth="0.7" fill="none" />
+      {[-6, -1, 4].map((x) => (
+        <rect key={x} x={x - 2} y="-1" width="5" height="3" rx="1" fill="#f4ecd6" stroke="#d9cfb4" strokeWidth="0.4" />
+      ))}
+      <path d="M9 -8 L14 -14 M10 -7 L16 -12" stroke="#8a5a3b" strokeWidth="0.8" />
+    </g>
+  ),
   // ── 영화·드라마 컬렉션 ──
   // 협객의 장검 — 칼집에 든 검과 붉은 술
   cos_acc_sword: () => (
@@ -1156,6 +1320,68 @@ const ACCS: Record<string, () => ReactNode> = {
 
 const BGS: Record<string, () => ReactNode> = {
   base: () => <circle cx="60" cy="74" r="58" fill="#eef3ef" />,
+  // ── 왕자웨이 컬렉션 ──
+  // 《화양연화》 비 오는 밤, 국숫집으로 가는 좁은 계단과 가로등
+  cos_bg_stairs: () => (
+    <g>
+      <rect width="120" height="140" fill="#2a1e1c" />
+      <rect x="0" y="0" width="34" height="140" fill="#4a2e26" />
+      <rect x="86" y="0" width="34" height="140" fill="#3a2520" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <rect key={i} x={34} y={70 + i * 10} width="52" height="10" fill={i % 2 ? "#5a3a2e" : "#4e3228"} />
+      ))}
+      <path d="M8 10 V60 M8 10 h10" stroke="#1a1210" strokeWidth="1.6" />
+      <circle cx="18" cy="14" r="3" fill="#ffd27a" />
+      <circle cx="18" cy="14" r="16" fill="#ffd27a" opacity="0.18" />
+      <rect x="92" y="22" width="20" height="14" fill="#7a2a24" />
+      <text x="102" y="32.6" textAnchor="middle" fontSize="8" fontWeight="800" fill="#ffd27a" fontFamily="serif">
+        麵
+      </text>
+      {[40, 52, 64, 76, 46, 70].map((x, i) => (
+        <path key={i} d={`M${x} ${10 + i * 9} l-2 7`} stroke="#c9b6a0" strokeWidth="0.5" opacity="0.5" />
+      ))}
+    </g>
+  ),
+  // 《해피 투게더》 이구아수 폭포
+  cos_bg_iguazu: () => (
+    <g>
+      <rect width="120" height="140" fill="#cfe6e0" />
+      <path d="M0 40 Q30 30 60 38 Q90 30 120 40 V64 H0 Z" fill="#4f8a50" />
+      {Array.from({ length: 14 }, (_, i) => (
+        <rect key={i} x={2 + i * 8.6} y="56" width="5" height="60" fill="#f4fbfd" opacity={0.75 + (i % 3) * 0.08} />
+      ))}
+      <rect y="110" width="120" height="30" fill="#8fc4cf" />
+      <ellipse cx="60" cy="112" rx="70" ry="10" fill="#fbfdfe" opacity="0.7" />
+      <path d="M10 30 Q60 4 110 30" stroke="#f2a7c3" strokeWidth="1.2" fill="none" opacity="0.6" />
+    </g>
+  ),
+  // 《번화》 90년대 상하이 황허루(黄河路) 밤거리
+  cos_bg_huanghelu: () => (
+    <g>
+      <rect width="120" height="140" fill="#2b1420" />
+      {[6, 34, 62, 90].map((x, i) => (
+        <rect key={x} x={x} y={40 + (i % 2) * 10} width="26" height="100" fill={i % 2 ? "#3a1c2a" : "#331826"} />
+      ))}
+      <rect x="2" y="8" width="16" height="44" rx="2" fill="none" stroke="#ffd25a" strokeWidth="1.1" />
+      <text x="10" y="20" textAnchor="middle" fontSize="9" fontWeight="800" fill="#ffd25a" fontFamily="serif">
+        黄
+      </text>
+      <text x="10" y="32" textAnchor="middle" fontSize="9" fontWeight="800" fill="#ffd25a" fontFamily="serif">
+        河
+      </text>
+      <text x="10" y="44" textAnchor="middle" fontSize="9" fontWeight="800" fill="#ffd25a" fontFamily="serif">
+        路
+      </text>
+      {[12, 40, 68, 96].map((x) => (
+        <g key={x}>
+          {[52, 64, 76, 88].map((y) => (
+            <rect key={y} x={x} y={y} width="14" height="6" fill={(x + y) % 3 ? "#ff6a7a" : "#ffb547"} opacity="0.85" />
+          ))}
+        </g>
+      ))}
+      <rect y="124" width="120" height="16" fill="#1d0e16" />
+    </g>
+  ),
   // ── 영화·드라마 컬렉션 ──
   // 홍콩 네온 거리 — 비 오는 밤, 세로 간판
   cos_bg_neon: () => (
