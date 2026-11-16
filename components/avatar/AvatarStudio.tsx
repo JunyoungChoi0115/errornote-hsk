@@ -210,6 +210,25 @@ export default function AvatarStudio({ cost }: { cost: number }) {
         ))}
       </div>
 
+      {/* 의상 설명 — 고른(또는 입은) 의상을 목록 바로 위에 크게 */}
+      {noteItem && COSTUME_NOTE[noteItem.code] && (
+        <div className="flex items-start gap-3 rounded-xl2 border-2 border-seal/40 border-l-[6px] border-l-seal bg-surface p-3.5 shadow-hsk" aria-live="polite">
+          <span className="flex-none overflow-hidden rounded-xl">
+            <ChineseAvatar looks={{ gender: looks.gender, hair: looks.hair, hairColor: looks.hairColor, top: looks.top, [tab]: noteItem.code }} size={64} animated={false} title={noteItem.name_ko} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[15px] font-extrabold leading-snug text-ink">
+              {noteItem.name_ko}{" "}
+              <span lang="zh" className="font-cn text-[13px] font-semibold text-seal">
+                {noteItem.name_zh}
+              </span>
+            </p>
+            <p className="mt-1 text-[14px] leading-relaxed text-ink">{COSTUME_NOTE[noteItem.code]}</p>
+            {!noteItem.owned && <p className="mt-1 text-[12px] font-semibold text-muted">🔒 아직 없어요 — 뽑기에서 나와요</p>}
+          </div>
+        </div>
+      )}
+
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {looks[tab] && (
           <li>
@@ -258,18 +277,7 @@ export default function AvatarStudio({ cost }: { cost: number }) {
           );
         })}
       </ul>
-      {noteItem && COSTUME_NOTE[noteItem.code] && (
-        <div className="rounded-xl2 border border-hairline bg-surface-2 p-3" aria-live="polite">
-          <p className="text-[12.5px] font-bold text-ink">
-            {noteItem.name_ko}{" "}
-            <span lang="zh" className="font-cn font-normal text-muted">
-              {noteItem.name_zh}
-            </span>
-          </p>
-          <p className="mt-0.5 text-[12.5px] leading-relaxed text-bodytx">{COSTUME_NOTE[noteItem.code]}</p>
-        </div>
-      )}
-      <p className="text-[11.5px] text-muted">카드를 누르거나 마우스를 올리면 의상 설명이 위에 떠요. 가진 의상을 누르면 입고, 한 번 더 누르면 벗어요. 🎬 표시는 중화권 영화·드라마에서 따온 컬렉션이에요.</p>
+      <p className="text-[11.5px] text-muted">카드를 누르거나 마우스를 올리면 목록 위 상자에 의상 설명이 떠요. 가진 의상을 누르면 입고, 한 번 더 누르면 벗어요. 🎬 표시는 중화권 영화·드라마에서 따온 컬렉션이에요.</p>
     </div>
   );
 }
