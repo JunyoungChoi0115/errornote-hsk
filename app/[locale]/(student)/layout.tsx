@@ -39,6 +39,18 @@ async function loadStats(): Promise<GameStats | null> {
   return (data as GameStats | null) ?? null;
 }
 
+/** 안 읽은 알림 수(🔔 배지) */
+async function loadUnread(): Promise<number> {
+  const user = await getCurrentUser();
+  if (!user) return 0;
+  const { count } = await createServerClient()
+    .from("in_app_notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .is("read_at", null);
+  return count ?? 0;
+}
+
 async function loadEarnedBadgeIds(): Promise<string[]> {
   const user = await getCurrentUser();
   if (!user) return [];
@@ -58,11 +70,12 @@ export default async function StudentLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [stats, earnedBadgeIds, t, fa] = await Promise.all([
+  const [stats, earnedBadgeIds, t, fa, unread] = await Promise.all([
     loadStats(),
     loadEarnedBadgeIds(),
     getTranslations("pages.components.companion"),
     getFeatureAccess(),
+    loadUnread().catch(() => 0),
   ]);
   const ctx = await getAuthContext();
   const professorPreview = ctx?.role === "professor";
@@ -100,9 +113,14 @@ export default async function StudentLayout({
               <Link
                 href="/notifications/inbox"
                 aria-label={txFor(await getLocale())("알림", "Notifications", "通知")}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface text-bodytx"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface text-bodytx"
               >
                 <Bell size={18} aria-hidden />
+                {unread > 0 && (
+                  <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-seal px-1 text-center text-[10.5px] font-bold leading-[18px] text-white">
+                    {unread > 9 ? "9+" : unread}
+                  </span>
+                )}
               </Link>
               {/* 설정·언어·로그아웃은 👤 메뉴 안으로 */}
               <ProfileMenu />

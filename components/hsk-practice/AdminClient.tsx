@@ -4,7 +4,21 @@ import { useEffect, useState } from "react";
 import { PageHead, LoadState, Seg } from "./ui";
 import AdminHotwords from "./AdminHotwords";
 
-// 운영자 화면 — 전체 가입자 HSK 학습 현황 시트 + 피드백 모아보기 (hsk_admins 에 등록된 계정만).
+// 운영자 화면 — 전체 가입자 HSK 학습 현황 시트 + 피드백 모아보기 + 쪽지 보내기 (hsk_admins 에 등록된 계정만).
+
+const noName = (u: { name: string }) => !u.name.trim() || u.name.trim() === "-";
+
+// 쪽지 틀 — 고르면 제목·내용·바로가기가 채워진다
+const TEMPLATES: { id: string; label: string; title: string; body: string; link: string }[] = [
+  {
+    id: "name",
+    label: "이름 적어 달라고 하기",
+    title: "이름을 적어 주세요",
+    body: "안녕하세요, errornote 운영자예요.\n아직 계정에 이름이 없어서 교수님이 누가 보낸 풀이인지 알기 어려워요.\n아래 '바로 가기'를 눌러 설정 > 내 이름에 실명을 적어 주세요. 고마워요!",
+    link: "/settings#profile-name",
+  },
+  { id: "free", label: "직접 쓰기", title: "", body: "", link: "" },
+];
 
 interface UserRow {
   id: string;
@@ -60,6 +74,49 @@ export default function AdminClient() {
   const [copied, setCopied] = useState(false);
   const [roleBusy, setRoleBusy] = useState<string | null>(null);
   const [roleMsg, setRoleMsg] = useState<string | null>(null);
+  // 쪽지 — 받는 사람 고르기, 이름 없는 사람만 보기
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [onlyNoName, setOnlyNoName] = useState(false);
+  const [mTitle, setMTitle] = useState("");
+  const [mBody, setMBody] = useState("");
+  const [mLink, setMLink] = useState("");
+  const [mBusy, setMBusy] = useState(false);
+  const [mMsg, setMMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const togglePick = (id: string) =>
+    setPicked((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const applyTemplate = (id: string) => {
+    const t = TEMPLATES.find((x) => x.id === id);
+    if (!t) return;
+    setMTitle(t.title);
+    setMBody(t.body);
+    setMLink(t.link);
+  };
+  const sendMessage = async () => {
+    if (!picked.size || !mBody.trim()) return;
+    if (!window.confirm(`${picked.size}명에게 쪽지를 보낼까요?`)) return;
+    setMBusy(true);
+    setMMsg(null);
+    try {
+      const r = await fetch("/api/hsk-practice/admin/message", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userIds: [...picked], title: mTitle, body: mBody, link: mLink || undefined }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "보내지 못했어요.");
+      setMMsg({ ok: true, text: `${j.sent}명에게 보냈어요. 받는 사람의 홈 맨 위와 🔔 알림함에 떠요.` });
+      setPicked(new Set());
+    } catch (e) {
+      setMMsg({ ok: false, text: (e as Error).message });
+    } finally {
+      setMBusy(false);
+    }
+  };
 
   // 교수자 지정/해제 — 확인 후 바꾸고, 표에 바로 반영
   const changeRole = async (u: UserRow) => {
@@ -106,6 +163,8 @@ export default function AdminClient() {
     [COLS.map((c) => c[0]), ...users.map((u) => COLS.map((c) => c[1](u)))]
       .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
       .join("\n");
+  const shown = onlyNoName ? users.filter(noName) : users;
+  const noNameCount = users.filter(noName).length;
   const avg = fb.length ? (fb.reduce((a, x) => a + x.rating, 0) / fb.length).toFixed(1) : "-";
 
   return (
@@ -176,10 +235,78 @@ export default function AdminClient() {
             {copied ? "복사했어요 — 스프레드시트에 붙여넣기" : "CSV로 복사"}
           </button>
           {roleMsg && <p className="rounded-lg bg-surface-2 px-3 py-2 text-[12.5px] text-ink">{roleMsg}</p>}
+
+          {/* 쪽지 보내기 */}
+          <section aria-label="쪽지 보내기" className="space-y-2 rounded-xl2 border border-hairline bg-surface p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-[14px] font-bold text-ink">📮 쪽지 보내기</p>
+              <span className="text-[12px] text-muted">표에서 받는 사람을 체크하세요 · 지금 {picked.size}명</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <button type="button" className="hsk-chip" aria-pressed={onlyNoName} onClick={() => setOnlyNoName((v) => !v)}>
+                이름 없는 사람만 보기 {noNameCount}
+              </button>
+              <button type="button" className="hsk-chip" onClick={() => setPicked(new Set(users.filter(noName).map((u) => u.id)))}>
+                이름 없는 사람 모두 고르기
+              </button>
+              <button type="button" className="hsk-chip" onClick={() => setPicked(new Set(shown.map((u) => u.id)))}>
+                보이는 사람 모두 고르기
+              </button>
+              {picked.size > 0 && (
+                <button type="button" className="hsk-chip" onClick={() => setPicked(new Set())}>
+                  고른 것 비우기
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              <span className="self-center text-[12px] text-muted">틀</span>
+              {TEMPLATES.map((t) => (
+                <button key={t.id} type="button" className="hsk-chip" onClick={() => applyTemplate(t.id)}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <input
+              value={mTitle}
+              onChange={(e) => setMTitle(e.target.value)}
+              maxLength={60}
+              placeholder="제목(선택)"
+              aria-label="쪽지 제목"
+              className="w-full rounded-lg border border-line2 bg-surface px-3 py-2 text-[13.5px] text-ink"
+            />
+            <textarea
+              value={mBody}
+              onChange={(e) => setMBody(e.target.value)}
+              maxLength={1000}
+              rows={4}
+              placeholder="쪽지 내용"
+              aria-label="쪽지 내용"
+              className="w-full rounded-lg border border-line2 bg-surface px-3 py-2 text-[13.5px] leading-relaxed text-ink"
+            />
+            <input
+              value={mLink}
+              onChange={(e) => setMLink(e.target.value)}
+              placeholder="바로 가기 주소(선택) — 예: /settings#profile-name"
+              aria-label="바로 가기 주소"
+              className="w-full rounded-lg border border-line2 bg-surface px-3 py-2 text-[12.5px] text-ink"
+            />
+            <button
+              type="button"
+              disabled={mBusy || !picked.size || !mBody.trim()}
+              onClick={() => void sendMessage()}
+              className="hsk-btn w-full py-2.5 text-[14px] disabled:opacity-50"
+            >
+              {mBusy ? "보내는 중…" : `${picked.size}명에게 쪽지 보내기`}
+            </button>
+            {mMsg && <p className={`text-[12.5px] ${mMsg.ok ? "text-jade" : "text-seal"}`}>{mMsg.text}</p>}
+          </section>
           <div className="overflow-x-auto rounded-xl2 border border-hairline bg-surface">
             <table className="w-full min-w-[1000px] text-left text-[12.5px]">
               <thead className="bg-surface-2 text-muted">
                 <tr>
+                  <th scope="col" className="px-2.5 py-2 font-semibold">
+                    <span className="sr-only">쪽지 받는 사람</span>📮
+                  </th>
                   {COLS.map((c) => (
                     <th key={c[0]} scope="col" className="whitespace-nowrap px-2.5 py-2 font-semibold">
                       {c[0]}
@@ -191,11 +318,23 @@ export default function AdminClient() {
                 </tr>
               </thead>
               <tbody>
-                {users.map((u) => (
-                  <tr key={u.id} className="border-t border-hairline">
+                {shown.map((u) => (
+                  <tr key={u.id} className={`border-t border-hairline ${picked.has(u.id) ? "bg-gold/10" : ""}`}>
+                    <td className="px-2.5 py-1.5">
+                      <input
+                        type="checkbox"
+                        checked={picked.has(u.id)}
+                        onChange={() => togglePick(u.id)}
+                        aria-label={`${u.email}에게 쪽지`}
+                        className="h-4 w-4 accent-[var(--color-seal)]"
+                      />
+                    </td>
                     {COLS.map((c) => (
-                      <td key={c[0]} className="whitespace-nowrap px-2.5 py-1.5 tabular-nums text-ink">
-                        {c[1](u)}
+                      <td
+                        key={c[0]}
+                        className={`whitespace-nowrap px-2.5 py-1.5 tabular-nums ${c[0] === "이름" && noName(u) ? "font-semibold text-seal" : "text-ink"}`}
+                      >
+                        {c[0] === "이름" && noName(u) ? "(이름 없음)" : c[1](u)}
                       </td>
                     ))}
                     <td className="whitespace-nowrap px-2.5 py-1.5">

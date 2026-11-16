@@ -13,6 +13,7 @@ import MiniGrid from "./_components/MiniGrid";
 import DueAssignmentsCard from "./_components/DueAssignmentsCard";
 import StudyShowcase from "./_components/StudyShowcase";
 import FeaturedTaskCard from "./_components/FeaturedTaskCard";
+import AdminMessageBanner from "./_components/AdminMessageBanner";
 import { getFeatureAccess, visibleLinks } from "@/lib/feature-access";
 import DailyWritingCard from "@/components/hsk-practice/DailyWritingCard";
 
@@ -63,6 +64,9 @@ export default async function LearnHomePage() {
       </header>
 
       {/* 수업 과제로 추가된 문제 — 기한(그 주 일요일)까지 맨 앞에 */}
+      {/* 아직 읽지 않은 운영자 쪽지 */}
+      {user && <AdminMessageBanner userId={user.id} />}
+
       <FeaturedTaskCard />
 
       {user && <DueAssignmentsCard userId={user.id} />}

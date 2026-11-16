@@ -6,6 +6,7 @@ import HotwordInterestPicker from '@/components/student/HotwordInterestPicker'
 import ThemeSeasonSettings from '@/components/theme/ThemeSeasonSettings'
 import FeedbackForm from '@/components/hsk-practice/FeedbackForm'
 import LogoutButton from '@/components/auth/LogoutButton'
+import ProfileNameForm from '@/components/student/ProfileNameForm'
 import { Link } from '@/i18n/routing'
 import { getCurrentUser } from '@/lib/auth'
 import { createServerClient } from '@/lib/supabase'
@@ -18,8 +19,16 @@ async function isHskAdmin(): Promise<boolean> {
   return !!data
 }
 
+/** 내 이름(없으면 빈 문자열) */
+async function myName(): Promise<string> {
+  const user = await getCurrentUser()
+  if (!user) return ''
+  const { data } = await createServerClient().from('profiles').select('name').eq('id', user.id).maybeSingle()
+  return ((data as { name?: string | null } | null)?.name ?? '').trim()
+}
+
 export default async function StudentSettingsPage() {
-  const [t, admin] = await Promise.all([getTranslations('pages.student.settings'), isHskAdmin()])
+  const [t, admin, name] = await Promise.all([getTranslations('pages.student.settings'), isHskAdmin(), myName()])
 
   return (
     <main className="mx-auto w-full max-w-lg space-y-4 p-4">
@@ -27,6 +36,8 @@ export default async function StudentSettingsPage() {
         <h1 className="text-lg font-bold text-ink">{t('title')}</h1>
         <p className="mt-0.5 text-xs text-muted">{t('subtitle')}</p>
       </div>
+      <ProfileNameForm initial={name} />
+
       <ThemeSeasonSettings />
 
       <SoundSettings />
