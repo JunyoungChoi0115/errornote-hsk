@@ -12,6 +12,7 @@ import LearnEmptyState from "./_components/LearnEmptyState";
 import MiniGrid from "./_components/MiniGrid";
 import DueAssignmentsCard from "./_components/DueAssignmentsCard";
 import StudyShowcase from "./_components/StudyShowcase";
+import FeaturedTaskCard from "./_components/FeaturedTaskCard";
 import { getFeatureAccess, visibleLinks } from "@/lib/feature-access";
 import DailyWritingCard from "@/components/hsk-practice/DailyWritingCard";
 
@@ -60,6 +61,9 @@ export default async function LearnHomePage() {
           {tx("오늘도 한 문장씩, 중국어 실력을 키워봐요.", "One sentence at a time — let's grow your Chinese today.", "今天也一句一句，提升中文水平吧。")}
         </p>
       </header>
+
+      {/* 수업 과제로 추가된 문제 — 기한(그 주 일요일)까지 맨 앞에 */}
+      <FeaturedTaskCard />
 
       {user && <DueAssignmentsCard userId={user.id} />}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/routing";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { useHskProgress, useWordbook } from "@/lib/hsk-practice/use-progress";
@@ -63,6 +63,18 @@ export default function PracticeClient() {
   const [solve, setSolve] = useState<QuizItem[] | null>(null);
   // 교수님 배포 세트를 푸는 중이면 그 화면만 보인다
   const [classActive, setClassActive] = useState<ClassActive | null>(null);
+
+  // 홈 '수업 과제' 카드의 '바로 풀기'(?start=유형) — 그 유형 10문제를 곧바로 시작
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!data || !progress || autoStarted.current) return;
+    autoStarted.current = true;
+    const m = new URLSearchParams(window.location.search).get("start") as QuizMode | null;
+    if (!m || !data.questions[m]?.length) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    const items = startModeQuiz(data.questions, progress, m, MODE_FIXED_LEVEL[m] ?? "all", 10);
+    if (items.length) setRun({ run: { kind: "mode", mode: m }, items, key: Date.now() });
+  }, [data, progress]);
 
   const words = useMemo(
     () => (data ? { vocab: data.vocab, dict: data.dict, trend: data.trend, idiom: data.idiom, gloss: data.gloss, questions: data.questions } : null),
