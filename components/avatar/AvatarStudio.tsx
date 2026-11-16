@@ -26,6 +26,8 @@ export default function AvatarStudio({ cost }: { cost: number }) {
   const [err, setErr] = useState<string | null>(null);
   const [got, setGot] = useState<{ item: CostumeItem; dup: boolean } | null>(null);
   const [preview, setPreview] = useState<AvatarLooks | null>(null);
+  // 설명을 보여 줄 의상(마우스를 올렸거나 방금 누른 것) — 없으면 지금 입은 것
+  const [noteCode, setNoteCode] = useState<string | null>(null);
 
   const items = useMemo(() => state?.items ?? [], [state]);
   const looks = state?.looks ?? {};
@@ -63,6 +65,7 @@ export default function AvatarStudio({ cost }: { cost: number }) {
   if (!state) return <p className="rounded-xl2 bg-surface p-6 text-center text-sm text-muted">아바타를 불러오는 중…</p>;
 
   const list = items.filter((i) => i.slot === tab);
+  const noteItem = items.find((i) => i.code === (noteCode && items.some((x) => x.code === noteCode && x.slot === tab) ? noteCode : looks[tab]));
   const gender = looks.gender === "male" ? "male" : "female";
   const curHair = looks.hair && HAIRSTYLES.some((h) => h.id === looks.hair && h.gender === gender) ? looks.hair : gender === "male" ? "h04" : "h12";
 
@@ -222,8 +225,14 @@ export default function AvatarStudio({ cost }: { cost: number }) {
               <button
                 type="button"
                 disabled={!it.owned}
-                onClick={() => void put(tab, on ? null : it.code)}
-                onMouseEnter={() => it.owned && setPreview({ ...looks, [tab]: it.code })}
+                onClick={() => {
+                  setNoteCode(it.code);
+                  void put(tab, on ? null : it.code);
+                }}
+                onMouseEnter={() => {
+                  setNoteCode(it.code);
+                  if (it.owned) setPreview({ ...looks, [tab]: it.code });
+                }}
                 onMouseLeave={() => setPreview(null)}
                 title={COSTUME_NOTE[it.code]}
                 className={`flex h-full w-full flex-col items-center gap-1 rounded-xl2 border p-2.5 text-center transition-transform active:scale-95 ${
@@ -240,13 +249,27 @@ export default function AvatarStudio({ cost }: { cost: number }) {
                 <span lang="zh" className="font-cn text-[11px] text-muted">
                   {it.name_zh}
                 </span>
-                <span className={`rounded px-1.5 text-[10.5px] font-bold ${RARITY[it.rarity].cls}`}>{on ? "입는 중" : RARITY[it.rarity].label}</span>
+                <span className="flex flex-wrap justify-center gap-1">
+                  {COSTUME_NOTE[it.code]?.startsWith("🎬") && <span className="rounded bg-ink/80 px-1.5 text-[10.5px] font-bold text-white">🎬 영화·드라마</span>}
+                  <span className={`rounded px-1.5 text-[10.5px] font-bold ${RARITY[it.rarity].cls}`}>{on ? "입는 중" : RARITY[it.rarity].label}</span>
+                </span>
               </button>
             </li>
           );
         })}
       </ul>
-      <p className="text-[11.5px] text-muted">컴퓨터에서는 카드에 마우스를 올리면 미리 입어 보고 의상 설명도 볼 수 있어요. 가진 의상을 누르면 입고, 한 번 더 누르면 벗어요.</p>
+      {noteItem && COSTUME_NOTE[noteItem.code] && (
+        <div className="rounded-xl2 border border-hairline bg-surface-2 p-3" aria-live="polite">
+          <p className="text-[12.5px] font-bold text-ink">
+            {noteItem.name_ko}{" "}
+            <span lang="zh" className="font-cn font-normal text-muted">
+              {noteItem.name_zh}
+            </span>
+          </p>
+          <p className="mt-0.5 text-[12.5px] leading-relaxed text-bodytx">{COSTUME_NOTE[noteItem.code]}</p>
+        </div>
+      )}
+      <p className="text-[11.5px] text-muted">카드를 누르거나 마우스를 올리면 의상 설명이 위에 떠요. 가진 의상을 누르면 입고, 한 번 더 누르면 벗어요. 🎬 표시는 중화권 영화·드라마에서 따온 컬렉션이에요.</p>
     </div>
   );
 }

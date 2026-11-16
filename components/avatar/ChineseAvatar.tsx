@@ -19,6 +19,26 @@ export type AvatarLooks = Partial<Record<AvatarSlot, string | null>> & {
 
 /** 아이템 한 줄 설명(지역·민족 의상 소개) */
 export const COSTUME_NOTE: Record<string, string> = {
+  // ── 영화·드라마 컬렉션 — 유명 중화권 작품의 시대·장르 분위기를 빌린 옷과 소품 ──
+  cos_outfit_hk60: "🎬 왕자웨이 감독 《화양연화(花样年华)》(2000)의 1960년대 홍콩 분위기. 여자는 높은 깃의 꽃무늬 치파오, 남자는 포마드 머리에 어울리는 슬림 수트.",
+  cos_outfit_wuxia: "🎬 《와호장룡(卧虎藏龙)》, 진융(金庸) 원작 드라마 《사조영웅전(射雕英雄传)》 같은 무협물의 협객 장포. 깃을 오른쪽으로 여미는 교령(交领)이 특징.",
+  cos_outfit_kungfu: "🎬 《엽문(叶问)》·《황비홍(黄飞鸿)》 같은 광둥 쿵후 영화 속 무관(武馆) 제자의 연공복(练功服). 가운데 매듭단추에 허리띠를 질끈.",
+  cos_outfit_tangpao: "🎬 드라마 《장안십이시진(长安十二时辰)》, 애니메이션 《장안삼만리(长安三万里)》 속 당나라 장안 사람들의 원령포(圆领袍)와 허리띠 접섭대(蹀躞带).",
+  cos_outfit_qinggong: "🎬 《견환전(甄嬛传)》·《연희공략(延禧攻略)》 같은 청 궁중 드라마의 기장(旗装). 남자는 장삼 위에 짧은 마괘(马褂)를 걸쳐요.",
+  cos_outfit_minguo: "🎬 5·4 운동을 그린 드라마 《각성연대(觉醒年代)》 속 민국 시대 학생. 남학생의 긴 흰 목도리, 여학생의 연한 하늘색 '文明新装'.",
+  cos_hat_douli: "🎬 무협 영화에서 강호를 떠도는 협객이 깊게 눌러쓰는 대나무 삿갓 두립(斗笠).",
+  cos_hat_futou: "🎬 당나라 관리·선비가 쓰던 검은 두건 복두(幞头). 뒤로 늘어진 두 띠가 멋이에요.",
+  cos_hat_qing: "🎬 청 궁중 드라마에서 비빈들이 쓰는 넓은 머리장식 대랍시(大拉翅). 꽃과 술로 신분을 드러내요.",
+  cos_hat_fedora: "🎬 TVB 드라마 《상하이탄(上海滩)》(1980)처럼 1930년대 상하이를 그린 작품 속 신사들의 중절모(礼帽).",
+  cos_acc_sword: "🎬 무협물의 상징, 칼집에 든 장검과 붉은 검술(剑穗). 대숲 위를 날며 겨루는 장면이 유명하죠.",
+  cos_acc_clapper: "🎬 촬영 첫날 '开机(크랭크인)!' — 홍콩 영화계는 첫 촬영 전에 고사(拜神)를 지내는 전통이 있어요.",
+  cos_acc_pineapple: "🎬 왕자웨이 감독 《중경삼림(重庆森林)》(1994)에서 유통기한 5월 1일짜리를 모으던 그 파인애플 통조림(凤梨罐头).",
+  cos_acc_milktea: "🎬 홍콩 영화 속 차찬텡(茶餐厅) 장면의 단골, 진하고 부드러운 홍콩식 밀크티(港式奶茶).",
+  cos_acc_gaiwan: "🎬 궁중 드라마에서 뚜껑으로 찻잎을 살살 밀어내며 마시는 개완(盖碗) 찻잔.",
+  cos_acc_mahjong: "🎬 홍콩 영화와 설 연휴 장면에 빠지지 않는 마작. '发(파)' 패는 '발재(发财)·부자 되기'를 뜻해요.",
+  cos_bg_neon: "🎬 비 오는 밤 네온 간판이 번지는 홍콩 거리 — 80·90년대 홍콩 느와르와 왕자웨이 영화의 색감.",
+  cos_bg_bamboo: "🎬 《와호장룡》의 대숲 결투처럼 무협 영화가 사랑한 대나무 숲.",
+  cos_bg_palace: "🎬 청 궁중 드라마의 무대, 자금성(紫禁城)의 붉은 담과 노란 유리기와.",
   cos_outfit_tangzhuang: "중국식 매듭 단추(盘扣)와 차이나 칼라가 있는 상의. 설날에 많이 입어요.",
   cos_outfit_zhongshan: "쑨원(孙中山)의 이름을 딴 근대 정장. 주머니 네 개와 단추 다섯 개.",
   cos_outfit_qipao: "1920~30년대 상하이에서 유행한 몸에 맞는 치파오(海派旗袍).",
@@ -159,6 +179,134 @@ const SLANT_KNOTS: Record<G, [number, number][]> = {
 };
 
 const OUTFITS: Record<string, (g: G) => ReactNode> = {
+  // ── 영화·드라마 컬렉션 ──
+  // 60년대 홍콩 — 여: 높은 깃 꽃무늬 치파오 / 남: 흰 셔츠·좁은 넥타이·회색 수트
+  cos_outfit_hk60: (g) =>
+    g === "f" ? (
+      <Robe g="f" fill="#1f5f6b" line="#0f3a42" collar="#1a525c">
+        <clipPath id="cav-hk60-f">
+          <path d={GEO.f.body} />
+        </clipPath>
+        <g clipPath="url(#cav-hk60-f)" opacity="0.9">
+          {[
+            [24, 118], [38, 112], [50, 124], [34, 134], [70, 116], [84, 126], [96, 116], [62, 136], [80, 139], [20, 132],
+          ].map(([x, y]) => (
+            <g key={`${x}${y}`}>
+              <path d={`M${x} ${y - 3.4} L${x + 3.4} ${y} L${x} ${y + 3.4} L${x - 3.4} ${y} Z`} fill="none" stroke="#f3e2c0" strokeWidth="0.8" />
+              <circle cx={x} cy={y} r="1" fill="#e98a7a" />
+            </g>
+          ))}
+        </g>
+        <path d={GEO.f.slant} fill="none" stroke="#f3e2c0" strokeWidth="1.2" />
+        {SLANT_KNOTS.f.map(([x, y]) => (
+          <Knot key={x} x={x} y={y} c="#f3e2c0" w={4.6} />
+        ))}
+        <path d="M49.6 101.4 Q59.3 105 69 101.4 M50.1 92.2 Q59.3 95.4 68.5 92.2" stroke="#f3e2c0" strokeWidth="0.9" fill="none" />
+      </Robe>
+    ) : (
+      <Robe g="m" fill="#8a8f94" line="#55595d" collar={null}>
+        <path d="M48.6 96 Q59.8 101 71 96 L67 106 L59.8 141 L52.6 106 Z" fill="#fbfaf6" />
+        <path d="M48.6 96 L45 104 L52.6 110 L57 141 M71 96 L74.6 104 L67 110 L62.6 141" fill="#8a8f94" stroke="#55595d" strokeWidth="0.8" />
+        <path d="M58.2 101 L61.4 101 L62.4 104 L60.8 130 L59.8 132 L58.8 130 L57.2 104 Z" fill="#2b2f45" />
+        <path d="M58 101 L61.6 101 L60.6 104 L59 104 Z" fill="#1c1f30" />
+        <path d="M34 120 L42 119" stroke="#fbfaf6" strokeWidth="1.6" strokeLinecap="round" />
+      </Robe>
+    ),
+  // 무협 — 교령(交领) 장포에 허리띠. 남: 먹빛 / 여: 연한 청자색
+  cos_outfit_wuxia: (g) => {
+    const o = GEO[g];
+    const c = g === "m" ? { f: "#5d6b78", l: "#323c45", in: "#eef0ee", belt: "#2a2a2e" } : { f: "#a9c7c3", l: "#5f8481", in: "#fbfbf6", belt: "#6b4d7a" };
+    const top = g === "m" ? 96 : 99.2;
+    return (
+      <Robe g={g} fill={c.f} line={c.l} collar={null}>
+        <path d={`M${o.cx - 11} ${top} L${o.cx + 6} ${top + 22} L${o.cx + 2} ${top + 22} L${o.cx - 13} ${top + 3} Z`} fill={c.in} />
+        <path d={`M${o.cx + 11} ${top} L${o.cx - 4} ${top + 24}`} stroke={c.in} strokeWidth="3.4" />
+        <path d={`M${o.cx + 11} ${top} L${o.cx - 4} ${top + 24}`} stroke={c.l} strokeWidth="0.6" transform="translate(1.6 0)" />
+        <rect x="10" y="128" width="100" height="6.5" fill={c.belt} />
+        <path d={`M${o.cx + 8} 134.5 l-2 7 M${o.cx + 11} 134.5 l1 7`} stroke={c.belt} strokeWidth="1.6" strokeLinecap="round" />
+        <path d={`M${o.cx - 30} 131 h8`} stroke="#e9c46a" strokeWidth="1" />
+      </Robe>
+    );
+  },
+  // 쿵후 영화 무관(武馆) 연공복 — 흰 상의, 가운데 검은 매듭단추, 검은 허리띠
+  cos_outfit_kungfu: (g) => (
+    <Robe g={g} fill="#f7f5ef" line="#a8a294" collar="#f7f5ef" collarLine="#a8a294">
+      <path d={`M${GEO[g].cx} ${GEO[g].cb} V141`} stroke="#a8a294" strokeWidth="0.9" />
+      {[108, 115, 122].map((y) => (
+        <Knot key={y} x={GEO[g].cx} y={y + (g === "f" ? 2 : 0)} c="#26231f" w={6} />
+      ))}
+      <rect x="10" y="130" width="100" height="6" fill="#26231f" />
+      <path d={`M${GEO[g].cx - 6} 136 q-3 3 -2 6 M${GEO[g].cx - 3} 136 q1 3 3 5`} stroke="#26231f" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      <path d={GEO[g].sleeveL} fill="#000" opacity="0.04" />
+    </Robe>
+  ),
+  // 당나라 원령포(圆领袍) — 둥근 깃, 안에 흰 깃, 허리에 접섭대(蹀躞带)
+  cos_outfit_tangpao: (g) => {
+    const o = GEO[g];
+    const top = g === "m" ? 96 : 99.2;
+    const c = g === "m" ? { f: "#a8322e", l: "#661b18" } : { f: "#c9862f", l: "#7e5216" };
+    return (
+      <Robe g={g} fill={c.f} line={c.l} collar={null}>
+        <path d={`M${o.cx - 12.6} ${top - 1} Q${o.cx} ${top + 12} ${o.cx + 12.6} ${top - 1}`} fill="none" stroke={c.l} strokeWidth="4.2" />
+        <path d={`M${o.cx - 12.6} ${top - 1} Q${o.cx} ${top + 12} ${o.cx + 12.6} ${top - 1}`} fill="none" stroke="#fbf7ee" strokeWidth="1.3" transform="translate(0 -1.6)" />
+        <path d={`M${o.cx + 9} ${top + 5} Q${o.cx + 20} ${top + 9} ${o.cx + 22} ${top + 18}`} fill="none" stroke={c.l} strokeWidth="0.8" />
+        <circle cx={o.cx + 12.4} cy={top + 3.4} r="1.3" fill="#f0c04a" />
+        <rect x="12" y="129" width="96" height="5" fill="#2a1e17" />
+        {[24, 38, 52, 66, 80, 94].map((x) => (
+          <rect key={x} x={x - 2.4} y="129.6" width="4.8" height="3.8" rx="0.6" fill="#d8b04a" />
+        ))}
+        {[38, 80].map((x) => (
+          <path key={x} d={`M${x} 134 v6`} stroke="#2a1e17" strokeWidth="1" />
+        ))}
+        <path d="M30 116 q4 -4 8 0 q-4 4 -8 0 M82 116 q4 -4 8 0 q-4 4 -8 0" fill="#f0c04a" opacity="0.55" />
+      </Robe>
+    );
+  },
+  // 청 궁중 — 여: 넓은 수 테두리(镶边) 기장(旗装)과 목 수건 / 남: 장삼 위 마괘(马褂)
+  cos_outfit_qinggong: (g) =>
+    g === "f" ? (
+      <Robe g="f" fill="#a6b8de" line="#5d6f9e" collar={null}>
+        <path d={GEO.f.slant} fill="none" stroke="#3b4f8c" strokeWidth="5" />
+        <path d={GEO.f.slant} fill="none" stroke="#f2d58a" strokeWidth="1" />
+        <path d="M8.5 141 C9 134 11 130 14 128 L20 141 Z M110.5 141 C110 134 108 130 105 128 L99 141 Z" fill="#3b4f8c" />
+        {[[36, 120], [46, 134], [82, 134]].map(([x, y]) => (
+          <Flower key={x} x={x} y={y} c="#e8b7cf" r={2.4} />
+        ))}
+        <path d="M50 99.2 Q59.3 104 68.6 99.2 L64 112 Q59.3 114 54.6 112 Z" fill="#fbf7f0" stroke="#d6cdbf" strokeWidth="0.6" />
+        <path d="M57 112 L55.6 124 M61.6 112 L63 124" stroke="#fbf7f0" strokeWidth="2.2" strokeLinecap="round" />
+      </Robe>
+    ) : (
+      <Robe g="m" fill="#5a3b6e" line="#33203f" collar="#3b2a48">
+        <path d="M24 106 Q60 116 96 106 L98 126 Q60 134 22 126 Z" fill="#26222e" stroke="#15121b" strokeWidth="0.7" />
+        <path d="M59.8 101 V128" stroke="#15121b" strokeWidth="0.9" />
+        {[108, 114, 120, 125].map((y) => (
+          <Knot key={y} x={59.8} y={y} c="#d8b04a" w={5} />
+        ))}
+        <path d="M28 135 Q60 140 92 135" stroke="#8a6aa0" strokeWidth="0.8" fill="none" />
+      </Robe>
+    ),
+  // 민국 시대 학생 — 남: 검은 학생복 + 긴 흰 목도리 / 여: 연한 하늘색 상의(文明新装)
+  cos_outfit_minguo: (g) =>
+    g === "m" ? (
+      <Robe g="m" fill="#2b2d33" line="#141519" collar="#25272c">
+        <path d="M59.8 101 V141" stroke="#141519" strokeWidth="0.9" />
+        {[110, 118, 126, 134].map((y) => (
+          <circle key={y} cx="59.8" cy={y} r="1.2" fill="#c9b37a" />
+        ))}
+        <path d="M46 96 Q40 104 44 122 L50 141 L56 141 L50 120 Q48 106 52 99 Z" fill="#f4f1ea" stroke="#cfc8ba" strokeWidth="0.6" />
+        <path d="M73 96 Q80 100 78 110 L74 120 L69 118 L72 108 Q72 101 68 99 Z" fill="#f4f1ea" stroke="#cfc8ba" strokeWidth="0.6" />
+        <path d="M50 141 l1 -3 M53 141 l1 -3" stroke="#cfc8ba" strokeWidth="0.6" />
+      </Robe>
+    ) : (
+      <Robe g="f" fill="#cfe2ef" line="#7f9db3" collar="#c3d8e7">
+        <path d={GEO.f.slant} fill="none" stroke="#5c7d96" strokeWidth="1.2" />
+        {SLANT_KNOTS.f.map(([x, y]) => (
+          <Knot key={x} x={x} y={y} c="#3e5c74" w={4.4} />
+        ))}
+        <path d="M8.5 141 C9.5 125 12.5 114 20.5 108.6 L25.5 108.6 Q28.8 124 27 141 Z M110.5 141 C109 125 106 114 98 108.6 L93.2 108.6 Q89.8 124 91.6 141 Z" fill="#b9d0e1" />
+        <path d="M24 138 Q60 142 96 138" stroke="#7f9db3" strokeWidth="0.8" fill="none" />
+      </Robe>
+    ),
   // 상하이 — 와이탄을 걷는 '海派' 트렌치코트. 남: 일자 / 여: 허리띠
   cos_outfit_shanghai: (g) => {
     const o = GEO[g];
@@ -578,9 +726,54 @@ const OUTFITS: Record<string, (g: G) => ReactNode> = {
 };
 
 /** 머리 꼭대기에 얹는 모자(머리띠·꽃장식처럼 머리 둘레에 두르는 것은 제외) */
-const HAT_CAPS = new Set(["cos_hat_doppa", "cos_hat_hakka", "cos_hat_mongol", "cos_hat_tibetan", "cos_hat_harbin", "cos_hat_beret", "cos_hat_qingdao"]);
+const HAT_CAPS = new Set(["cos_hat_douli", "cos_hat_futou", "cos_hat_qing", "cos_hat_fedora", "cos_hat_doppa", "cos_hat_hakka", "cos_hat_mongol", "cos_hat_tibetan", "cos_hat_harbin", "cos_hat_beret", "cos_hat_qingdao"]);
 
 const HATS: Record<string, () => ReactNode> = {
+  // ── 영화·드라마 컬렉션 ──
+  // 무협 대나무 삿갓(斗笠)
+  cos_hat_douli: () => (
+    <g>
+      <path d="M22 44 L60 16 L98 44 Q60 50 22 44 Z" fill="#d6b46e" stroke="#9c7b3b" strokeWidth="0.8" />
+      {[32, 42, 52, 68, 78, 88].map((x) => (
+        <path key={x} d={`M60 17 L${x} ${45 + (Math.abs(x - 60) < 12 ? 2 : 0)}`} stroke="#b3914f" strokeWidth="0.6" />
+      ))}
+      <path d="M22 44 Q60 50 98 44" stroke="#8a6a30" strokeWidth="1.4" fill="none" />
+      <circle cx="60" cy="16.5" r="2" fill="#8a6a30" />
+    </g>
+  ),
+  // 당나라 복두(幞头) — 검은 두건에 뒤로 늘어진 두 띠
+  cos_hat_futou: () => (
+    <g>
+      <path d="M78 36 Q92 40 94 54 Q88 46 80 42 Z M42 36 Q28 40 26 54 Q32 46 40 42 Z" fill="#1d1b1f" />
+      <path d="M38 46 Q37 28 50 24 Q52 16 60 16 Q68 16 70 24 Q83 28 82 46 Q60 42 38 46 Z" fill="#26232a" stroke="#0e0d10" strokeWidth="0.7" />
+      <path d="M50 25 Q60 21 70 25" stroke="#3b3741" strokeWidth="1" fill="none" />
+      <path d="M38 46 Q60 42 82 46" stroke="#0e0d10" strokeWidth="1.6" fill="none" />
+    </g>
+  ),
+  // 청 궁중 머리장식(大拉翅) — 넓은 검은 판에 꽃과 술
+  cos_hat_qing: () => (
+    <g transform="translate(60 46) scale(0.9 0.82) translate(-60 -46)">
+      <path d="M40 46 L42 34 Q60 30 78 34 L80 46 Z" fill="#1d1b2a" />
+      <path d="M24 34 Q22 18 30 14 L90 14 Q98 18 96 34 Q60 28 24 34 Z" fill="#232036" stroke="#0f0d18" strokeWidth="0.8" />
+      <path d="M30 18 H90" stroke="#3a3556" strokeWidth="1" />
+      <Flower x={60} y={24} c="#e2557a" r={4.2} />
+      <Flower x={46} y={25} c="#f2a7c3" r={3} />
+      <Flower x={74} y={25} c="#f2a7c3" r={3} />
+      <circle cx="36" cy="22" r="1.6" fill="#f2c230" />
+      <circle cx="84" cy="22" r="1.6" fill="#f2c230" />
+      <path d="M92 32 Q96 40 94 52" stroke="#d9372a" strokeWidth="1.2" fill="none" />
+      <path d="M92 52 l2 6 l2 -6" fill="#d9372a" />
+    </g>
+  ),
+  // 1930년대 옛 상하이 영화 속 중절모(礼帽)
+  cos_hat_fedora: () => (
+    <g>
+      <path d="M26 44 Q60 34 94 44 Q96 48 90 48 Q60 42 30 48 Q24 48 26 44 Z" fill="#3a3530" stroke="#1d1a17" strokeWidth="0.7" />
+      <path d="M38 44 L40 26 Q50 20 60 25 Q70 20 80 26 L82 44 Q60 40 38 44 Z" fill="#46403a" stroke="#1d1a17" strokeWidth="0.7" />
+      <path d="M38.6 39 Q60 35 81.4 39 L81.8 43.6 Q60 39.6 38.2 43.6 Z" fill="#1d1a17" />
+      <path d="M52 23.6 Q60 28 68 23.6" stroke="#2a2622" strokeWidth="0.9" fill="none" />
+    </g>
+  ),
   // 상하이 베레모
   cos_hat_beret: () => (
     <g>
@@ -699,6 +892,75 @@ const HATS: Record<string, () => ReactNode> = {
 };
 
 const ACCS: Record<string, () => ReactNode> = {
+  // ── 영화·드라마 컬렉션 ──
+  // 협객의 장검 — 칼집에 든 검과 붉은 술
+  cos_acc_sword: () => (
+    <g>
+      <path d="M86 122 L100 56" stroke="#3a2a24" strokeWidth="3.6" strokeLinecap="round" />
+      <path d="M86 122 L100 56" stroke="#7a5236" strokeWidth="2" strokeLinecap="round" />
+      <path d="M95.6 76 L102.6 77.6" stroke="#d8b04a" strokeWidth="1.2" />
+      <path d="M90 104 L97 105.6" stroke="#d8b04a" strokeWidth="1.2" />
+      <path d="M84 120 L91 121.6" stroke="#d8b04a" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M85 126 Q80 132 82 140 M86 126 Q85 134 88 140" stroke="#c8322b" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+    </g>
+  ),
+  // 영화 촬영장 슬레이트 — '开机'(크랭크인)
+  cos_acc_clapper: () => (
+    <g transform="translate(88 104) rotate(-8)">
+      <rect x="-13" y="-6" width="26" height="17" rx="1.2" fill="#1f1f22" />
+      <path d="M-13 -6 L13 -6 L13 -11 L-13 -11 Z" fill="#fbfaf6" transform="rotate(-12 -13 -6)" />
+      {[-9, -3, 3, 9].map((x) => (
+        <path key={x} d={`M${x} -11 l4 0 l-3 5 l-4 0 Z`} fill="#1f1f22" transform="rotate(-12 -13 -6)" />
+      ))}
+      <path d="M-13 -0.6 H13" stroke="#fbfaf6" strokeWidth="0.5" />
+      <text x="0" y="8.4" textAnchor="middle" fontSize="6.4" fontWeight="800" fill="#fbfaf6" fontFamily="sans-serif">
+        开机
+      </text>
+    </g>
+  ),
+  // 파인애플 통조림(凤梨罐头)
+  cos_acc_pineapple: () => (
+    <g transform="translate(88 104)">
+      <rect x="-8" y="-9" width="16" height="18" rx="1.6" fill="#c9ced3" />
+      <rect x="-8" y="-6" width="16" height="12" fill="#f2c230" />
+      <ellipse cx="0" cy="-9" rx="8" ry="2" fill="#e3e7ea" stroke="#a9afb5" strokeWidth="0.5" />
+      <path d="M-1 -4 Q0 -6 1 -4 Q4 -2 2 3 Q0 5 -2 3 Q-4 -2 -1 -4 Z" fill="#e08a2a" />
+      <path d="M0 -4 l-2 -2 M0 -4 l2 -2 M0 -4 v-2" stroke="#4f9a4a" strokeWidth="0.9" />
+      <text x="0" y="5.8" textAnchor="middle" fontSize="2.6" fontWeight="700" fill="#8a3a12" fontFamily="sans-serif">
+        5.1
+      </text>
+    </g>
+  ),
+  // 홍콩 차찬텡 밀크티(港式奶茶)
+  cos_acc_milktea: () => (
+    <g transform="translate(88 108)">
+      <path d="M-8 -6 L8 -6 L6.6 8 Q0 10 -6.6 8 Z" fill="#fbfaf6" stroke="#c9c2b6" strokeWidth="0.6" />
+      <path d="M8 -3 Q13 -2 12 3 Q11 6 7 5" fill="none" stroke="#c9c2b6" strokeWidth="1.4" />
+      <ellipse cx="0" cy="-6" rx="8" ry="2" fill="#c08a5a" />
+      <path d="M-7.4 -1 H7.4" stroke="#2f7d5a" strokeWidth="1.2" />
+      <path d="M-3 -10 q-1.6 -3 0 -5 M2 -10 q-1.6 -3 0 -5" stroke="#c9c2b6" strokeWidth="0.7" fill="none" />
+    </g>
+  ),
+  // 궁중 드라마의 개완(盖碗) 찻잔
+  cos_acc_gaiwan: () => (
+    <g transform="translate(88 108)">
+      <ellipse cx="0" cy="7" rx="11" ry="2.6" fill="#f4f1ea" stroke="#9fb3cf" strokeWidth="0.6" />
+      <path d="M-8 -1 Q-7 7 0 7 Q7 7 8 -1 Z" fill="#fbfaf6" stroke="#9fb3cf" strokeWidth="0.6" />
+      <path d="M-9 -1 Q0 -7 9 -1 Q0 1 -9 -1 Z" fill="#fbfaf6" stroke="#9fb3cf" strokeWidth="0.6" />
+      <circle cx="0" cy="-4.6" r="1.4" fill="#fbfaf6" stroke="#9fb3cf" strokeWidth="0.6" />
+      <path d="M-4 3 q2 -2 4 0 q2 2 4 0" stroke="#2f5fb3" strokeWidth="0.8" fill="none" />
+    </g>
+  ),
+  // 마작패 — 发(파) 패
+  cos_acc_mahjong: () => (
+    <g transform="translate(88 104) rotate(6)">
+      <rect x="-7" y="-10" width="14" height="19" rx="2" fill="#2f8a5a" />
+      <rect x="-7" y="-10" width="14" height="16.4" rx="2" fill="#fbf7ee" stroke="#cfc6b3" strokeWidth="0.6" />
+      <text x="0" y="1.6" textAnchor="middle" fontSize="10" fontWeight="800" fill="#2f8a5a" fontFamily="serif">
+        发
+      </text>
+    </g>
+  ),
   // 우한 러간몐(热干面)
   cos_acc_reganmian: () => (
     <g transform="translate(88 110)">
@@ -894,6 +1156,69 @@ const ACCS: Record<string, () => ReactNode> = {
 
 const BGS: Record<string, () => ReactNode> = {
   base: () => <circle cx="60" cy="74" r="58" fill="#eef3ef" />,
+  // ── 영화·드라마 컬렉션 ──
+  // 홍콩 네온 거리 — 비 오는 밤, 세로 간판
+  cos_bg_neon: () => (
+    <g>
+      <rect width="120" height="140" fill="#14121f" />
+      <rect x="0" y="0" width="22" height="140" fill="#1d1a2c" />
+      <rect x="98" y="0" width="22" height="140" fill="#1d1a2c" />
+      {[
+        { x: 4, y: 10, t: "茶", c: "#ff4f7a" },
+        { x: 4, y: 26, t: "餐", c: "#ff4f7a" },
+        { x: 4, y: 42, t: "廳", c: "#ff4f7a" },
+        { x: 102, y: 18, t: "大", c: "#4fe3ff" },
+        { x: 102, y: 34, t: "押", c: "#4fe3ff" },
+      ].map((s) => (
+        <g key={`${s.x}${s.y}`}>
+          <rect x={s.x} y={s.y} width="14" height="15" rx="1.5" fill="none" stroke={s.c} strokeWidth="1" opacity="0.9" />
+          <text x={s.x + 7} y={s.y + 11.4} textAnchor="middle" fontSize="10" fontWeight="800" fill={s.c} fontFamily="sans-serif">
+            {s.t}
+          </text>
+        </g>
+      ))}
+      <path d="M30 20 H90" stroke="#ffb547" strokeWidth="1.4" opacity="0.7" />
+      <path d="M36 14 H84" stroke="#ff4f7a" strokeWidth="1" opacity="0.5" />
+      {[12, 30, 46, 64, 80, 96, 110, 24, 56, 88].map((x, i) => (
+        <path key={i} d={`M${x} ${8 + ((i * 23) % 90)} l-2 7`} stroke="#9fb6ff" strokeWidth="0.6" opacity="0.5" />
+      ))}
+      <rect y="124" width="120" height="16" fill="#221d33" />
+      <path d="M0 126 H120" stroke="#ff4f7a" strokeWidth="0.6" opacity="0.4" />
+    </g>
+  ),
+  // 대나무 숲 — 무협 영화의 대숲 결투 장면
+  cos_bg_bamboo: () => (
+    <g>
+      <rect width="120" height="140" fill="#dcebd3" />
+      {[
+        [8, 3.4, "#7fae6a"], [22, 2.6, "#9cc386"], [96, 3, "#7fae6a"], [110, 3.6, "#6a9a57"], [36, 2, "#b3d19e"], [84, 2.2, "#b3d19e"],
+      ].map(([x, w, c]) => (
+        <g key={String(x)}>
+          <rect x={Number(x) - Number(w) / 2} y="0" width={Number(w)} height="140" fill={String(c)} />
+          {[22, 50, 78, 106].map((y) => (
+            <path key={y} d={`M${Number(x) - Number(w) / 2 - 0.4} ${y + (Number(x) % 7)} h${Number(w) + 0.8}`} stroke="#4f7d40" strokeWidth="0.8" />
+          ))}
+          <path d={`M${x} ${30 + (Number(x) % 9)} q8 -4 14 -2 q-8 2 -14 2 M${x} ${60 + (Number(x) % 5)} q-8 -4 -14 -2 q8 2 14 2`} fill="#5f9150" />
+        </g>
+      ))}
+      <rect y="128" width="120" height="12" fill="#b9d3a5" />
+    </g>
+  ),
+  // 자금성 붉은 담과 노란 유리기와 — 궁중 드라마
+  cos_bg_palace: () => (
+    <g>
+      <rect width="120" height="140" fill="#cfe3f2" />
+      <path d="M0 70 L120 70 L120 140 L0 140 Z" fill="#a8322e" />
+      <path d="M-4 70 L124 70 L118 60 L2 60 Z" fill="#e6b53a" stroke="#a87a16" strokeWidth="0.6" />
+      {Array.from({ length: 16 }, (_, i) => (
+        <path key={i} d={`M${2 + i * 7.6} 61 v8.6`} stroke="#c99a26" strokeWidth="0.8" />
+      ))}
+      <path d="M0 70 H120" stroke="#6e1d1a" strokeWidth="1.2" />
+      <path d="M86 40 Q100 30 116 36 L118 26 Q100 20 84 30 Z" fill="#e6b53a" opacity="0.85" />
+      <path d="M90 40 V58 M112 36 V58" stroke="#8a2a24" strokeWidth="2.4" />
+      <path d="M0 132 H120" stroke="#8a2a24" strokeWidth="1" opacity="0.6" />
+    </g>
+  ),
   // 충칭 훙야둥(洪崖洞) 야경 — 절벽에 층층이 불 켜진 건물
   cos_bg_chongqing: () => (
     <g>
