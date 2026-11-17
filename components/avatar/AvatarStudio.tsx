@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Lock, Sparkles } from "lucide-react";
 import ChineseAvatar, { COSTUME_NOTE, HAIR_COLORS, HAIRSTYLES, TOPS, type AvatarLooks, type AvatarSlot } from "./ChineseAvatar";
@@ -72,7 +72,6 @@ export default function AvatarStudio({ cost }: { cost: number }) {
 
   return (
     <div className="space-y-4">
-      <WornNotesAside items={items} looks={looks} />
       <section className="hsk-card accent flex flex-col items-center gap-3 p-4 sm:flex-row sm:items-start">
         <div className="rounded-[26px] border border-hairline bg-surface p-1.5">
           <ChineseAvatar looks={shown} size={170} />
@@ -110,10 +109,8 @@ export default function AvatarStudio({ cost }: { cost: number }) {
             {busy ? "뽑는 중…" : `의상 뽑기 💎${cost}`}
           </button>
           <p className="text-[12px] text-muted">일반 70% · 희귀 25% · 전설 5%. 이미 가진 의상이 나오면 보석 절반을 돌려드려요.</p>
-          {/* 지금 입은 옷·소품 설명 — 휴대폰에선 여기, 넓은 화면에선 화면 오른쪽 빈자리(WornNotesAside) */}
-          <div className="min-[900px]:hidden">
-            <WornNotes items={items} looks={looks} />
-          </div>
+          {/* 지금 입은 옷·소품 설명 — 휴대폰에선 여기, 넓은 화면에선 화면 오른쪽 빈자리(실제 빈자리를 재서 판단) */}
+          <WornNotesPlace items={items} looks={looks} />
           {err &&<p className="text-[12.5px] font-semibold text-seal">{err}</p>}
           {got && (
             <div className="rounded-lg border border-seal/30 bg-surface p-3" aria-live="polite">
@@ -315,15 +312,45 @@ function WornNotes({ items, looks }: { items: CostumeItem[]; looks: AvatarLooks 
   );
 }
 
-/** 넓은 화면(900px 이상 — 브라우저를 확대해도 오른쪽 빈자리가 있으면): 가운데 420px 컬럼 오른쪽 빈자리에 고정 — 화면 전체 기준이라 body 로 띄운다 */
-function WornNotesAside({ items, looks }: { items: CostumeItem[]; looks: AvatarLooks }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  if (!mounted) return null;
-  return createPortal(
-    <aside className="fixed left-[calc(50%+236px)] top-28 z-30 hidden max-h-[calc(100dvh-10rem)] w-[min(360px,calc(50%-256px))] overflow-auto rounded-xl2 shadow-hsk min-[900px]:block">
-      <WornNotes items={items} looks={looks} />
-    </aside>,
-    document.body,
+/**
+ * 입은 옷·소품 설명 자리: 이 카드 오른쪽에 실제로 빈자리가 충분하면(브라우저 확대·창 크기와 무관하게
+ * 실제 위치를 재서 판단) 그 빈자리에 고정해 띄우고, 아니면 카드 안에 그대로 보여 준다.
+ */
+function WornNotesPlace({ items, looks }: { items: CostumeItem[]; looks: AvatarLooks }) {
+  const anchor = useRef<HTMLDivElement>(null);
+  const [side, setSide] = useState<{ left: number; top: number; width: number } | null>(null);
+  useEffect(() => {
+    const measure = () => {
+      const card = anchor.current?.closest("section") ?? anchor.current;
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      const room = window.innerWidth - r.right;
+      if (room < 220) return setSide(null);
+      setSide({ left: r.right + 16, top: Math.max(r.top + window.scrollY, 96), width: Math.min(380, room - 32) });
+    };
+    measure();
+    const t = window.setTimeout(measure, 400);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  return (
+    <div ref={anchor}>
+      {side ? (
+        createPortal(
+          <aside
+            className="fixed z-40 overflow-auto rounded-xl2 shadow-hsk"
+            style={{ left: side.left, top: Math.min(side.top, 140), width: side.width, maxHeight: "calc(100dvh - 10rem)" }}
+          >
+            <WornNotes items={items} looks={looks} />
+          </aside>,
+          document.body,
+        )
+      ) : (
+        <WornNotes items={items} looks={looks} />
+      )}
+    </div>
   );
 }
