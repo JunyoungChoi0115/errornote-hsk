@@ -88,29 +88,32 @@ export default async function LearnHomePage() {
 
       {user && <DueAssignmentsCard userId={user.id} />}
 
-      {/* PC(1024px~): 왼쪽 넓은 열(핵심 학습 → 오늘의 작문·今日热词 한 줄) + 오른쪽 열(오늘 목표·바로가기).
-          태블릿·휴대폰: 한 줄로 차례대로 쌓인다. 실전 HSK 는 /hsk 로 따로 뺐다(바로가기). */}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-5">
-          {/* 핵심 학습 — 사자성어 · 신조어 · 문법 탭 */}
+      {/* 1줄: 핵심 학습(사자성어·신조어·문법 카드) + 今日热词(요즘 중국 신조어)를 나란히 — 태블릿·휴대폰은 위아래 */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-5">
+        <div className="min-w-0">
           <StudyShowcase />
-          {active && data ? (
-            <div className="grid gap-5 md:grid-cols-2 md:items-start">
-              <DailyWritingCard />
-              <TrendWordCard />
-            </div>
-          ) : (
-            <LearnEmptyState />
-          )}
         </div>
-
-        <aside className="mt-5 space-y-4 lg:mt-0">
-          {/* 오늘의 목표: 작문 1편 · HSK 문제 10문항 · 단어 카드 10장 (무료 학습 기준) */}
-          {active && data && <GoalCard streakDays={data.streakDays} gems={data.gems} />}
-          <QuickLinks title={tx("바로가기", "Shortcuts", "快捷入口")} groups={GROUPS} />
-          {active && data && !fa.hiddenKeys.includes("cardnews") && data.cardNews.length > 0 && <CardNewsRail items={data.cardNews} />}
-        </aside>
+        {active && data && (
+          <div className="mt-5 lg:mt-0">
+            <TrendWordCard />
+          </div>
+        )}
       </div>
+
+      {/* 2줄: 오늘의 작문 + 오늘의 목표 (실전 HSK 는 /hsk 로 따로 — 바로가기) */}
+      {active && data ? (
+        <div className="grid gap-5 md:grid-cols-2 md:items-start">
+          <DailyWritingCard />
+          <GoalCard streakDays={data.streakDays} gems={data.gems} />
+        </div>
+      ) : (
+        <LearnEmptyState />
+      )}
+
+      {active && data && !fa.hiddenKeys.includes("cardnews") && data.cardNews.length > 0 && <CardNewsRail items={data.cardNews} />}
+
+      {/* 바로가기 — 예전처럼 맨 아래, 전체 폭 */}
+      <QuickLinks title={tx("바로가기", "Shortcuts", "快捷入口")} groups={GROUPS} />
     </div>
   );
 }

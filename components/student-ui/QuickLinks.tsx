@@ -25,7 +25,7 @@ export interface QuickGroup {
 
 /**
  * 홈 바로가기 — 예전엔 기능마다 큰 카드(16장)였던 것을 성격별 묶음 안의 작은 타일로 합쳤다.
- * 휴대폰 3칸, PC 오른쪽 열에서도 3칸.
+ * 휴대폰은 묶음마다 3~4칸, PC·태블릿은 홈 맨 아래 전체 폭에 세 묶음을 나란히.
  */
 export default function QuickLinks({ title, groups }: { title?: string; groups: QuickGroup[] }) {
   const shown = groups.filter((g) => g.links.length);
@@ -33,11 +33,11 @@ export default function QuickLinks({ title, groups }: { title?: string; groups: 
   return (
     <section className="rounded-xl3 border border-hairline bg-surface p-4">
       {title && <h2 className="mb-3 text-sm font-bold text-ink">{title}</h2>}
-      <div className="space-y-3.5">
+      <div className="space-y-3.5 lg:grid lg:grid-cols-[3fr_6fr_4fr] lg:gap-5 lg:space-y-0">
         {shown.map((g) => (
           <div key={g.title}>
             <p className="mb-1.5 text-[11.5px] font-bold text-muted">{g.title}</p>
-            <div className={`grid gap-1.5 ${g.links.length % 4 === 0 ? "grid-cols-4" : "grid-cols-3"}`}>
+            <div className={`grid gap-1.5 ${g.links.length % 4 === 0 ? "grid-cols-4" : "grid-cols-3"} md:grid-cols-[repeat(auto-fill,minmax(76px,1fr))] lg:grid-flow-col lg:grid-cols-none lg:auto-cols-fr`}>
               {g.links.map((l) => {
                 const Icon = l.icon;
                 return (
