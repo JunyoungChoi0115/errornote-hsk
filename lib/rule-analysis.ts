@@ -40,6 +40,12 @@ const RULE_META: Record<string, { subtype: string; hsk: number; type?: ErrorType
   dangzuo: { subtype: '어휘 선택', hsk: 5, type: 'vocab' },
   'he-clause': { subtype: '접속사 和', hsk: 2 },
   punct: { subtype: '문장부호', hsk: 1 },
+  'pian-hua': { subtype: '양사', hsk: 4 },
+  'ko-in-zh': { subtype: '어휘 선택', hsk: 1, type: 'vocab' },
+  'en-in-zh': { subtype: '어휘 선택', hsk: 1, type: 'vocab' },
+  'xiang-zhihou': { subtype: '표현 자연스러움', hsk: 4, type: 'vocab' },
+  'yuanlai-shi': { subtype: '原来 용법', hsk: 4 },
+  'yiwei-opinion': { subtype: '以为/觉得 구분', hsk: 3, type: 'vocab' },
 }
 
 /** 규칙 점검으로 만든 카드인지 표시(cot_reasoning 첫 단계) — 검토 화면이 '의심/확정'을 구분할 때 쓴다 */
