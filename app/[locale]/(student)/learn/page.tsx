@@ -89,13 +89,16 @@ export default async function LearnHomePage() {
       {user && <DueAssignmentsCard userId={user.id} />}
 
       {/* 1줄: 핵심 학습(사자성어·신조어 카드) + 今日热词(요즘 중국 신조어)를 1:1 로 나란히 — 태블릿·휴대폰은 위아래 */}
-      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
+      <div className="lg:grid lg:grid-cols-2 lg:gap-5">
         <div className="min-w-0">
           <StudyShowcase part="words" />
         </div>
         {active && data && (
-          <div className="mt-5 lg:mt-0">
-            <TrendWordCard />
+          // PC: 오른쪽 칸 높이 = 왼쪽(핵심 학습) 높이. 今日热词는 그 안에 꽉 차고 넘치면 안에서 스크롤
+          <div className="relative mt-5 flex flex-col lg:mt-0">
+            <div className="flex flex-1 flex-col lg:absolute lg:inset-0">
+              <TrendWordCard />
+            </div>
           </div>
         )}
       </div>

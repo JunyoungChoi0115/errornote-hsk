@@ -194,7 +194,7 @@ export default function TrendWordCard() {
       </div>
       <div className="h-[3px] bg-terra" aria-hidden />
 
-      <div className="flex flex-1 flex-col gap-3 bg-ivory p-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto bg-ivory p-4">
         {searching && (
           <input
             autoFocus
