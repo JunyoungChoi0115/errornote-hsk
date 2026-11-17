@@ -108,7 +108,30 @@ export default function AvatarStudio({ cost }: { cost: number }) {
             {busy ? "뽑는 중…" : `의상 뽑기 💎${cost}`}
           </button>
           <p className="text-[12px] text-muted">일반 70% · 희귀 25% · 전설 5%. 이미 가진 의상이 나오면 보석 절반을 돌려드려요.</p>
-          {err && <p className="text-[12.5px] font-semibold text-seal">{err}</p>}
+          {/* 지금 입은 옷·소품 설명 — 아바타 바로 오른쪽 */}
+          <div className="rounded-xl2 border border-hairline bg-surface p-3" aria-label="입은 옷·소품 설명">
+            <p className="text-[12px] font-bold text-muted">👘 지금 입은 옷·소품</p>
+            {(() => {
+              const worn = SLOT_TABS.map((t) => items.find((i) => i.code === looks[t.slot])).filter((x): x is NonNullable<typeof x> => !!x);
+              if (!worn.length) return <p className="mt-1 text-[12.5px] text-muted">의상을 입으면 여기에 옷·소품 이야기가 나와요.</p>;
+              return (
+                <ul className="mt-1.5 space-y-2">
+                  {worn.map((it) => (
+                    <li key={it.code} className="text-[13px] leading-relaxed">
+                      <b className="text-ink">
+                        {it.icon} {it.name_ko}
+                      </b>{" "}
+                      <span lang="zh" className="font-cn text-[12px] text-seal">
+                        {it.name_zh}
+                      </span>
+                      {COSTUME_NOTE[it.code] && <span className="block text-bodytx">{COSTUME_NOTE[it.code]}</span>}
+                    </li>
+                  ))}
+                </ul>
+              );
+            })()}
+          </div>
+          {err &&<p className="text-[12.5px] font-semibold text-seal">{err}</p>}
           {got && (
             <div className="rounded-lg border border-seal/30 bg-surface p-3" aria-live="polite">
               <p className="text-[12px] font-bold text-muted">

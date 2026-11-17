@@ -14,6 +14,7 @@ import DueAssignmentsCard from "./_components/DueAssignmentsCard";
 import StudyShowcase from "./_components/StudyShowcase";
 import FeaturedTaskCard from "./_components/FeaturedTaskCard";
 import AdminMessageBanner from "./_components/AdminMessageBanner";
+import CityWalk from "@/components/learn/CityWalk";
 import { getFeatureAccess, visibleLinks } from "@/lib/feature-access";
 import DailyWritingCard from "@/components/hsk-practice/DailyWritingCard";
 
@@ -56,6 +57,9 @@ export default async function LearnHomePage() {
 
   return (
     <div className="space-y-5">
+      {/* 거리 산책 — 도시 랜드마크 거리를 내 아바타·다른 학생 아바타가 걷는다 */}
+      <CityWalk />
+
       <header>
         <h1 className="text-xl font-extrabold tracking-tight text-ink">
           {tx(`안녕, ${studentName}! 👋`, `Hi, ${studentName}! 👋`, `你好，${studentName}！👋`)}

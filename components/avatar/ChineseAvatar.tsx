@@ -1566,11 +1566,14 @@ export default function ChineseAvatar({
   size = 120,
   animated = true,
   title = "내 아바타",
+  bare = false,
 }: {
   looks: AvatarLooks;
   size?: number;
   animated?: boolean;
   title?: string;
+  /** 배경 없이(거리 산책 등 다른 장면 위에 얹을 때) */
+  bare?: boolean;
 }) {
   const uid = useId().replace(/:/g, "");
   const hat = looks.hat ? HATS[looks.hat] : undefined;
@@ -1620,7 +1623,7 @@ export default function ChineseAvatar({
         )}
       </defs>
       <g clipPath={`url(#clip-${uid})`}>
-        {bg()}
+        {!bare && bg()}
         {/* 머리 꼭대기·모자까지 액자 안에 들어오도록 몸 전체를 살짝 줄여 아래쪽에 맞춤 */}
         <g transform="translate(60 140) scale(0.84) translate(-60 -140)">
         <g className="cav-body">
