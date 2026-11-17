@@ -5,7 +5,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { getLocale } from "next-intl/server";
 import { txFor, type Tx } from "@/lib/ui-i18n";
 import CardNewsRail from "./_components/CardNewsRail";
-import GoalCard from "./_components/GoalCard";
 import TrendWordCard from "./_components/TrendWordCard";
 import LearnEmptyState from "./_components/LearnEmptyState";
 import DueAssignmentsCard from "./_components/DueAssignmentsCard";
@@ -13,6 +12,7 @@ import StudyShowcase from "./_components/StudyShowcase";
 import FeaturedTaskCard from "./_components/FeaturedTaskCard";
 import AdminMessageBanner from "./_components/AdminMessageBanner";
 import CityWalk from "@/components/learn/CityWalk";
+import HomeGoal from "./_components/HomeGoal";
 import { getFeatureAccess, visibleLinks } from "@/lib/feature-access";
 import DailyWritingCard from "@/components/hsk-practice/DailyWritingCard";
 
@@ -112,7 +112,8 @@ export default async function LearnHomePage() {
           {active && data ? (
             <>
               <DailyWritingCard />
-              <GoalCard streakDays={data.streakDays} gems={data.gems} />
+              {/* 오늘의 목표 — PC·태블릿은 왼쪽 메뉴 바로 아래, 휴대폰은 여기 */}
+              <HomeGoal streakDays={data.streakDays} gems={data.gems} />
             </>
           ) : (
             <LearnEmptyState />

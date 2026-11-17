@@ -19,7 +19,7 @@ const CARD_GOAL = 10;
 
 type Item = "writing" | "quiz" | "cards" | "bonus";
 
-export default function GoalCard({ streakDays, gems: initialGems }: { streakDays: number; gems: number }) {
+export default function GoalCard({ streakDays, gems: initialGems, compact = false }: { streakDays: number; gems: number; /** 왼쪽 메뉴 아래 좁은 칸용 세로 배치 */ compact?: boolean }) {
   const [state, setState] = useState<{ writing: boolean; quiz: number; cards: number } | null>(null);
   const [gems, setGems] = useState(initialGems);
   const [claimed, setClaimed] = useState<Item[] | null>(null);
@@ -122,12 +122,12 @@ export default function GoalCard({ streakDays, gems: initialGems }: { streakDays
   const remaining = items.length - current;
 
   return (
-    <Card className="p-4">
-      <div className="flex items-center gap-4">
-        <GoalRing current={current} total={items.length} />
+    <Card className={compact ? "p-3" : "p-4"}>
+      <div className={compact ? "flex flex-col gap-2" : "flex items-center gap-4"}>
+        <GoalRing current={current} total={items.length} size={compact ? 64 : 96} />
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-extrabold text-ink">{tx("오늘의 목표", "Today's goal", "今日目标")}</h2>
-          <p className="mt-0.5 text-sm text-bodytx">
+          <p className={`mt-0.5 text-bodytx ${compact ? "text-[12.5px]" : "text-sm"}`}>
             {!state
               ? tx("불러오는 중…", "Loading…", "加载中…")
               : remaining > 0
@@ -154,7 +154,7 @@ export default function GoalCard({ streakDays, gems: initialGems }: { streakDays
         </div>
       </div>
       {streak && (
-        <p className="mt-3 rounded-lg bg-surface-2 px-3 py-2 text-[12.5px] text-bodytx">
+        <p className={`mt-3 rounded-lg bg-surface-2 px-3 py-2 text-bodytx ${compact ? "text-[11.5px]" : "text-[12.5px]"}`}>
           🏆 {tx("목표 연속 달성", "Goal streak", "目标连续达成")} <b className="text-ink">{tx(`${streak.days}일`, `${streak.days} days`, `${streak.days} 天`)}</b>
           {(() => {
             const next = STREAK_MILESTONES.find((m) => !streak.granted.includes(m.days));
@@ -170,7 +170,7 @@ export default function GoalCard({ streakDays, gems: initialGems }: { streakDays
           })()}
         </p>
       )}
-      <ul className="mt-3 grid gap-1.5 sm:grid-cols-3">
+      <ul className={`mt-3 grid gap-1.5 ${compact ? "" : "sm:grid-cols-3"}`}>
         {items.map((it) => (
           <li key={it.label}>
             <Link

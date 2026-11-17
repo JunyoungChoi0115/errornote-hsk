@@ -57,8 +57,9 @@ export default function SideNav({ main, more }: { main: SideItem[]; more: SideIt
     );
   };
   return (
-    <nav aria-label={tx("주요 메뉴", "Main menu", "主菜单")} className="hidden w-[172px] flex-none md:block lg:w-[196px]">
-      <div className="sticky top-[76px] mt-4 space-y-3 rounded-xl3 border border-hairline bg-surface/95 p-2 shadow-hsk backdrop-blur">
+    <div className="hidden w-[172px] flex-none md:block lg:w-[196px]">
+      <div className="sticky top-[76px] mt-4 max-h-[calc(100dvh-90px)] space-y-3 -mx-1.5 overflow-y-auto px-1.5 pb-3 [scrollbar-width:none]">
+    <nav aria-label={tx("주요 메뉴", "Main menu", "主菜单")} className="space-y-3 rounded-xl3 border border-hairline bg-surface/95 p-2 shadow-hsk backdrop-blur">
         <div className="space-y-0.5">{main.map(item)}</div>
         {more.length > 0 && (
           <div className="space-y-0.5 border-t border-hairline pt-2.5">
@@ -66,7 +67,10 @@ export default function SideNav({ main, more }: { main: SideItem[]; more: SideIt
             {more.map(item)}
           </div>
         )}
-      </div>
     </nav>
+        {/* 화면별 추가 내용(홈: 오늘의 목표)이 SideSlot 으로 들어오는 칸 */}
+        <div id="side-slot" />
+      </div>
+    </div>
   );
 }
