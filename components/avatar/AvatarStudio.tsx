@@ -111,7 +111,7 @@ export default function AvatarStudio({ cost }: { cost: number }) {
           </button>
           <p className="text-[12px] text-muted">일반 70% · 희귀 25% · 전설 5%. 이미 가진 의상이 나오면 보석 절반을 돌려드려요.</p>
           {/* 지금 입은 옷·소품 설명 — 휴대폰에선 여기, 넓은 화면에선 화면 오른쪽 빈자리(WornNotesAside) */}
-          <div className="lg:hidden">
+          <div className="min-[900px]:hidden">
             <WornNotes items={items} looks={looks} />
           </div>
           {err &&<p className="text-[12.5px] font-semibold text-seal">{err}</p>}
@@ -315,13 +315,13 @@ function WornNotes({ items, looks }: { items: CostumeItem[]; looks: AvatarLooks 
   );
 }
 
-/** 넓은 화면(lg 이상): 가운데 420px 컬럼 오른쪽 빈자리에 고정 — 화면 전체 기준이라 body 로 띄운다 */
+/** 넓은 화면(900px 이상 — 브라우저를 확대해도 오른쪽 빈자리가 있으면): 가운데 420px 컬럼 오른쪽 빈자리에 고정 — 화면 전체 기준이라 body 로 띄운다 */
 function WornNotesAside({ items, looks }: { items: CostumeItem[]; looks: AvatarLooks }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted) return null;
   return createPortal(
-    <aside className="fixed left-[calc(50%+236px)] top-28 z-30 hidden max-h-[calc(100dvh-10rem)] w-[min(360px,calc(50%-260px))] overflow-auto rounded-xl2 shadow-hsk lg:block">
+    <aside className="fixed left-[calc(50%+236px)] top-28 z-30 hidden max-h-[calc(100dvh-10rem)] w-[min(360px,calc(50%-256px))] overflow-auto rounded-xl2 shadow-hsk min-[900px]:block">
       <WornNotes items={items} looks={looks} />
     </aside>,
     document.body,
