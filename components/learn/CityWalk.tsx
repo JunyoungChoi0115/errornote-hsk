@@ -295,6 +295,196 @@ const CITIES: City[] = [
       </g>
     ),
   },
+  {
+    id: "qingdao",
+    zh: "青岛",
+    ko: "칭다오",
+    spot: "五四广场의 붉은 조형물 '五月的风'",
+    sky: ["#a9cdee", "#eaf3f8"],
+    landmark: () => (
+      <g>
+        {/* 멀리 고층 아파트 */}
+        <rect x="430" y="70" width="60" height="136" fill="#e4e1da" />
+        <path d="M430 70 L460 54 L490 70 Z" fill="#c9504a" />
+        <rect x="720" y="56" width="58" height="150" fill="#e9e6df" />
+        <path d="M720 56 L749 40 L778 56 Z" fill="#c9504a" />
+        <Windows x={440} y={84} cols={2} rows={7} w={14} h={10} gx={12} gy={6} fill="#bfc6cf" lit={0} />
+        <Windows x={730} y={70} cols={2} rows={8} w={14} h={10} gx={12} gy={6} fill="#bfc6cf" lit={0} />
+        {/* 五月的风 — 위로 갈수록 작아지며 비틀려 올라가는 붉은 띠 */}
+        <rect x="560" y="186" width="84" height="20" fill="#5a4b46" />
+        {[
+          [604, 178, 58, 9],
+          [590, 162, 56, 9],
+          [616, 146, 52, 9],
+          [592, 130, 46, 8],
+          [612, 114, 40, 8],
+          [596, 99, 32, 7],
+          [608, 85, 24, 6],
+        ].map(([cx, cy, rx, ry], i) => (
+          <g key={i}>
+            <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#c8241f" />
+            <ellipse cx={cx} cy={cy - 3} rx={rx - 6} ry={ry - 4} fill="#e2453a" />
+          </g>
+        ))}
+        <path d="M596 72 L602 44 L608 58 L612 48 L612 72 Z" fill="#d22d26" />
+        {/* 잔디 · 연 */}
+        <rect x="300" y="196" width="600" height="10" fill="#6fa25a" />
+        <path d="M820 40 l10 -6 M850 30 l10 -6 M880 44 l10 -6" stroke="#5a6070" strokeWidth="2" strokeLinecap="round" />
+      </g>
+    ),
+    sides: () => (
+      <g>
+        <rect x="0" y="20" width="170" height="186" fill="#e6dccd" />
+        <path d="M0 20 H170 L150 6 H0 Z" fill="#c9504a" />
+        <Windows x={14} y={34} cols={4} rows={6} w={20} h={16} gx={20} gy={12} fill="#b8c2cc" lit={0.1} />
+        <rect x="170" y="60" width="130" height="146" fill="#d9d2c6" />
+        <Windows x={182} y={74} cols={3} rows={5} w={18} h={14} gx={20} gy={12} fill="#b8c2cc" lit={0.1} />
+        <rect x="920" y="30" width="280" height="176" fill="#e1dccf" />
+        <path d="M920 30 H1200 V16 H936 Z" fill="#c9504a" />
+        <Windows x={936} y={46} cols={6} rows={6} w={22} h={14} gx={22} gy={10} fill="#b8c2cc" lit={0.1} />
+        <rect x="330" y="150" width="8" height="56" fill="#6b4b33" />
+        <circle cx="334" cy="138" r="26" fill="#5f9150" />
+        <rect x="880" y="152" width="8" height="54" fill="#6b4b33" />
+        <circle cx="884" cy="140" r="24" fill="#6fa25a" />
+      </g>
+    ),
+  },
+  {
+    id: "shenzhen",
+    zh: "深圳",
+    ko: "선전",
+    spot: "后海에 솟은 华润大厦 '春笋'",
+    sky: ["#2f5f86", "#e7a98a"],
+    landmark: () => (
+      <g>
+        <path d="M0 150 Q200 120 400 140 Q600 110 800 138 Q1000 118 1200 140 V206 H0 Z" fill="#2f3f4f" opacity="0.6" />
+        {[440, 480, 700, 740, 790].map((x, i) => (
+          <rect key={x} x={x} y={110 - (i % 3) * 18} width="28" height={96 + (i % 3) * 18} fill="#3c4a5c" />
+        ))}
+        {/* 春笋 — 죽순처럼 끝이 뾰족한 탑, 세로 줄이 빛난다 */}
+        <path d="M570 206 C566 150 574 70 602 8 C630 70 638 150 634 206 Z" fill="#c9a46a" />
+        <path d="M570 206 C566 150 574 70 602 8 C630 70 638 150 634 206 Z" fill="url(#cw-pearl)" />
+        {[-24, -16, -8, 0, 8, 16, 24].map((d) => (
+          <path key={d} d={`M${602 + d} 206 C${602 + d * 1.05} 140 ${602 + d * 0.7} 60 602 10`} stroke="#ffe3a6" strokeWidth="1.2" fill="none" opacity="0.9" />
+        ))}
+        {[60, 100, 140, 180].map((y) => (
+          <path key={y} d={`M${602 - (y / 206) * 32} ${y} H${602 + (y / 206) * 32}`} stroke="#ffe3a6" strokeWidth="0.8" opacity="0.6" />
+        ))}
+      </g>
+    ),
+    sides: () => (
+      <g>
+        <rect x="0" y="10" width="200" height="196" fill="#24313f" />
+        <Windows x={12} y={24} cols={6} rows={9} w={18} h={10} gx={12} gy={10} fill="#3a4a5c" lit={0.5} />
+        <rect x="200" y="70" width="120" height="136" fill="#2c3a4a" />
+        <Windows x={210} y={84} cols={4} rows={6} w={16} h={10} gx={12} gy={10} fill="#3a4a5c" lit={0.5} />
+        <rect x="900" y="0" width="300" height="206" fill="#1f2b38" />
+        <Windows x={914} y={14} cols={9} rows={10} w={18} h={10} gx={14} gy={9} fill="#344457" lit={0.55} />
+        <rect x="830" y="90" width="70" height="116" fill="#2a3746" />
+        <Windows x={838} y={100} cols={3} rows={5} w={12} h={10} gx={10} gy={10} fill="#344457" lit={0.5} />
+      </g>
+    ),
+  },
+  {
+    id: "chongqing",
+    zh: "重庆",
+    ko: "충칭",
+    spot: "불 밝힌 밤의 洪崖洞",
+    sky: ["#141a33", "#4a3550"],
+    landmark: () => (
+      <g>
+        {/* 뒤쪽 고층 빌딩 */}
+        <rect x="380" y="20" width="70" height="186" fill="#232338" />
+        <Windows x={388} y={30} cols={3} rows={12} w={12} h={8} gx={10} gy={6} fill="#2f2f48" lit={0.45} />
+        <rect x="780" y="30" width="60" height="176" fill="#262640" />
+        <Windows x={788} y={40} cols={3} rows={11} w={10} h={8} gx={9} gy={6} fill="#2f2f48" lit={0.45} />
+        {/* 洪崖洞 — 처마가 겹겹이 쌓인 吊脚楼, 금빛 불빛 */}
+        {[
+          [602, 196, 210, 26],
+          [602, 166, 186, 26],
+          [600, 136, 160, 26],
+          [604, 106, 132, 26],
+          [602, 76, 100, 26],
+          [602, 48, 64, 24],
+        ].map(([cx, y, w, h], i) => (
+          <g key={i}>
+            <rect x={cx - w / 2 + 6} y={y - h + 6} width={w - 12} height={h - 6} fill="#6b3a1f" />
+            <rect x={cx - w / 2 + 10} y={y - h + 10} width={w - 20} height={h - 14} fill="#ffb84a" opacity="0.85" />
+            {Array.from({ length: Math.floor(w / 22) }, (_, k) => (
+              <rect key={k} x={cx - w / 2 + 14 + k * 22} y={y - h + 10} width="3" height={h - 14} fill="#6b3a1f" />
+            ))}
+            <path d={`M${cx - w / 2 - 6} ${y - h + 6} Q${cx} ${y - h - 4} ${cx + w / 2 + 6} ${y - h + 6} L${cx + w / 2 - 4} ${y - h} H${cx - w / 2 + 4} Z`} fill="#3a2a22" />
+            <path d={`M${cx - w / 2 - 6} ${y - h + 6} H${cx + w / 2 + 6}`} stroke="#ffcf6a" strokeWidth="1.5" />
+          </g>
+        ))}
+        <Sign x={668} y={40} text="洪崖洞" vertical bg="#8a1f1f" fg="#ffd76a" size={13} />
+        {[520, 560, 640, 690].map((x, i) => (
+          <ellipse key={x} cx={x} cy={88 + (i % 2) * 60} rx="5" ry="6" fill="#ff4a3a" />
+        ))}
+      </g>
+    ),
+    sides: () => (
+      <g>
+        <rect x="0" y="0" width="230" height="206" fill="#1d1d30" />
+        <Windows x={12} y={14} cols={6} rows={10} w={18} h={10} gx={18} gy={8} fill="#29293f" lit={0.5} />
+        <Sign x={180} y={90} text="火锅" vertical bg="#d22d26" fg="#fff2c2" size={18} />
+        <rect x="960" y="10" width="240" height="196" fill="#1f1f33" />
+        <Windows x={972} y={22} cols={6} rows={10} w={18} h={10} gx={18} gy={8} fill="#29293f" lit={0.5} />
+        <Sign x={920} y={110} text="小面" vertical bg="#e3a32b" fg="#3a1d00" size={16} />
+        <rect x="860" y="120" width="8" height="86" fill="#3a2a22" />
+        <circle cx="864" cy="104" r="40" fill="#1f4a2e" opacity="0.95" />
+      </g>
+    ),
+  },
+  {
+    id: "taipei",
+    zh: "台北",
+    ko: "타이베이",
+    spot: "간판 거리 너머의 台北101",
+    sky: ["#4b4a92", "#f0a073"],
+    landmark: () => (
+      <g>
+        <path d="M380 206 Q520 120 620 150 Q720 110 840 206 Z" fill="#3b3560" opacity="0.7" />
+        {/* 台北101 — 대나무 마디처럼 8단이 겹쳐 올라간다 */}
+        <rect x="586" y="168" width="32" height="38" fill="#2a3c3a" />
+        {Array.from({ length: 8 }, (_, i) => {
+          const y = 168 - (i + 1) * 17;
+          return (
+            <g key={i}>
+              <path d={`M590 ${y + 17} L584 ${y} H620 L614 ${y + 17} Z`} fill="#2e4642" />
+              <path d={`M584 ${y} H620`} stroke="#ff6a5a" strokeWidth="1.4" />
+            </g>
+          );
+        })}
+        <rect x="594" y="18" width="16" height="16" fill="#2e4642" />
+        <rect x="600" y="0" width="4" height="20" fill="#cfd8d6" />
+        <circle cx="602" cy="2" r="3" fill="#fff7d6" />
+        <circle cx="602" cy="160" r="4" fill="#e3a32b" />
+      </g>
+    ),
+    sides: () => (
+      <g>
+        {/* 빽빽한 세로 간판 거리 */}
+        <rect x="0" y="0" width="340" height="206" fill="#9a6b5a" />
+        <Windows x={10} y={10} cols={7} rows={3} w={20} h={14} gx={26} gy={12} fill="#cdb8a8" lit={0.3} />
+        <Sign x={8} y={60} text="京品中醫" vertical bg="#f6f2e8" fg="#1f1c20" size={15} />
+        <Sign x={44} y={80} text="眼鏡" vertical bg="#1f6b4a" fg="#fff" size={15} />
+        <Sign x={80} y={70} text="牛肉麵" vertical bg="#e3a32b" fg="#3a1d00" size={15} />
+        <Sign x={116} y={90} text="通訊" vertical bg="#c8241f" fg="#fff" size={15} />
+        <Sign x={152} y={64} text="便利商店" vertical bg="#2a6fb5" fg="#fff" size={13} />
+        <Sign x={190} y={96} text="診所" vertical bg="#f2f2f2" fg="#1f6b4a" size={15} />
+        <Sign x={226} y={74} text="珍珠奶茶" vertical bg="#5a3a8a" fg="#ffe2a8" size={13} />
+        <rect x="880" y="0" width="320" height="206" fill="#8f6656" />
+        <Windows x={892} y={10} cols={7} rows={3} w={20} h={14} gx={24} gy={12} fill="#cdb8a8" lit={0.3} />
+        <Sign x={890} y={66} text="小吃" vertical bg="#c8241f" fg="#fff" size={15} />
+        <Sign x={926} y={86} text="書店" vertical bg="#f6f2e8" fg="#1f1c20" size={15} />
+        <Sign x={962} y={60} text="鹽酥雞" vertical bg="#e3a32b" fg="#3a1d00" size={15} />
+        <Sign x={998} y={92} text="眼鏡" vertical bg="#1f3c78" fg="#fff" size={15} />
+        <Sign x={1034} y={70} text="美髮" vertical bg="#e46b9b" fg="#fff" size={15} />
+        <Sign x={1070} y={88} text="夜市" vertical bg="#1f1c20" fg="#ffd76a" size={15} />
+      </g>
+    ),
+  },
 ];
 
 function Street({ city }: { city: City }) {
