@@ -22,7 +22,7 @@
 @font-face { font-family: 'Paperlogy'; font-weight: 900; src: url('/fonts/Paperlogy-9Black.ttf') format('truetype'); font-display: swap; }
 
 /* ---------- TOKENS (scoped) ----------
-   `--font-noto-sc` / `--font-jetbrains` are injected by next/font
+   `--font-noto-sc` / `--font-jetbrains` (예전 next/font 변수) — 지금은 비어 있어 글꼴 이름으로 바로 이어짐
    on the .landing-root element (see page.tsx). */
 .landing-root {
   /* HSK 대비 사이트 디자인으로 교체(2026-11 통합) — 색은 app/hsk-theme.css 의 변수를 그대로 따른다.
