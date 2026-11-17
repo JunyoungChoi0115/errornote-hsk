@@ -119,8 +119,8 @@ export default async function LearnHomePage() {
 
       {active && data && !fa.hiddenKeys.includes("cardnews") && data.cardNews.length > 0 && <CardNewsRail items={data.cardNews} />}
 
-      {/* 바로가기 — 예전처럼 맨 아래, 전체 폭 */}
-      <QuickLinks title={tx("바로가기", "Shortcuts", "快捷入口")} groups={GROUPS} />
+      {/* 바로가기 — 맨 아래 전체 폭. PC·태블릿은 스크롤해도 화면 아래에 붙어 계속 보인다 */}
+      <QuickLinks title={tx("바로가기", "Shortcuts", "快捷入口")} groups={GROUPS} dock />
     </div>
   );
 }

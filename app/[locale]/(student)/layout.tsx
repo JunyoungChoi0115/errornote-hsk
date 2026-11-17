@@ -25,13 +25,8 @@ const SIDE_MAIN: SideItem[] = [
   { href: "/errors", label: ["오류", "Errors", "错误"] },
   { href: "/growth", label: ["성장", "Growth", "成长"] },
 ];
+// 실전 HSK·작문·과제·단어장·사전은 홈 아래 '바로가기' 바(스크롤해도 떠 있음)에 있어서 왼쪽에선 뺐다
 const SIDE_MORE: SideItem[] = [
-  { href: "/hsk", label: ["실전 HSK", "HSK mock test", "HSK 实战"] },
-  { href: "/learn/0", label: ["작문 오류 검사", "Writing check", "作文纠错"] },
-  { href: "/writing-review", label: ["작문 검토", "Writing reviews", "作文批改"] },
-  { href: "/assignments", label: ["과제", "Assignments", "作业"] },
-  { href: "/vocabulary", label: ["단어장", "Wordbook", "生词本"] },
-  { href: "/hsk-dictionary", label: ["단어 사전", "Dictionary", "单词词典"] },
   { href: "/gacha", label: ["아바타 꾸미기", "Avatar", "装扮"] },
 ];
 

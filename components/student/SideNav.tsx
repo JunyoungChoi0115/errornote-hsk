@@ -62,7 +62,7 @@ export default function SideNav({ main, more }: { main: SideItem[]; more: SideIt
         <div className="space-y-0.5">{main.map(item)}</div>
         {more.length > 0 && (
           <div className="space-y-0.5 border-t border-hairline pt-2.5">
-            <p className="px-3 pb-1 text-[11.5px] font-bold text-muted">{tx("바로가기", "Shortcuts", "快捷入口")}</p>
+            <p className="px-3 pb-1 text-[11.5px] font-bold text-muted">{tx("더보기", "More", "更多")}</p>
             {more.map(item)}
           </div>
         )}
