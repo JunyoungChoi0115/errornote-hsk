@@ -46,6 +46,18 @@ const RULE_META: Record<string, { subtype: string; hsk: number; type?: ErrorType
   'xiang-zhihou': { subtype: '표현 자연스러움', hsk: 4, type: 'vocab' },
   'yuanlai-shi': { subtype: '原来 용법', hsk: 4 },
   'yiwei-opinion': { subtype: '以为/觉得 구분', hsk: 3, type: 'vocab' },
+  'shi-hen-adj': { subtype: '형용사술어문 是', hsk: 1 },
+  'lihe-name': { subtype: '이합사', hsk: 3 },
+  'bu-past': { subtype: '不/没 구분', hsk: 1 },
+  'mei-future': { subtype: '不/没 구분', hsk: 1 },
+  'qing-youdian': { subtype: '一点儿/有点儿 어순', hsk: 2 },
+  'zai-past': { subtype: '再/又 구분', hsk: 3 },
+  'you-future': { subtype: '再/又 구분', hsk: 3 },
+  'liang-tiao-wenti': { subtype: '양사', hsk: 2 },
+  'liang-ge-dianying': { subtype: '양사', hsk: 2 },
+  'zai-qu': { subtype: '在 전치사', hsk: 1 },
+  'zai-target': { subtype: '개사 给/对/向', hsk: 2 },
+  'le-times': { subtype: '了/过 구분', hsk: 2 },
 }
 
 /** 규칙 점검으로 만든 카드인지 표시(cot_reasoning 첫 단계) — 검토 화면이 '의심/확정'을 구분할 때 쓴다 */
