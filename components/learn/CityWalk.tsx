@@ -582,7 +582,7 @@ function Torso({ looks, size }: { looks: AvatarLooks; size: number }) {
   const h = (size * 140) / 120; // 아바타 그림 높이
   const from = 0.9; // 옷 띠: 그림 높이의 90%~98%
   const band = 0.08 * h;
-  const ext = size * 0.3; // 늘려 붙일 몸통 길이
+  const ext = size * 0.17; // 늘려 붙일 몸통 길이
   const k = ext / band;
   return (
     <div className="cw-torso" style={{ width: size * 0.72, height: ext }} aria-hidden>
