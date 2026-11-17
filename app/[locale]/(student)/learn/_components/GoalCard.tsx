@@ -123,14 +123,16 @@ export default function GoalCard({ streakDays, gems: initialGems, compact = fals
 
   return (
     <Card className={compact ? "p-3" : "p-4"}>
-      <div className={compact ? "flex flex-col gap-2" : "flex items-center gap-4"}>
-        <GoalRing current={current} total={items.length} size={compact ? 64 : 96} />
+      <div className={compact ? "flex items-center gap-2.5" : "flex items-center gap-4"}>
+        <GoalRing current={current} total={items.length} size={compact ? 52 : 96} />
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-extrabold text-ink">{tx("오늘의 목표", "Today's goal", "今日目标")}</h2>
+          <h2 className={`font-extrabold text-ink ${compact ? "text-[14px]" : "text-base"}`}>{tx("오늘의 목표", "Today's goal", "今日目标")}</h2>
           <p className={`mt-0.5 text-bodytx ${compact ? "text-[12.5px]" : "text-sm"}`}>
             {!state
               ? tx("불러오는 중…", "Loading…", "加载中…")
-              : remaining > 0
+              : remaining > 0 && compact
+                ? tx(`${remaining}가지 남았어요`, `${remaining} left`, `还剩 ${remaining} 项`)
+                : remaining > 0
                 ? tx(`${remaining}가지만 더 하면 목표 달성! (다 채우면 보너스 💎 +10)`, `${remaining} more to hit today's goal! (bonus 💎 +10 for all)`, `再完成 ${remaining} 项就达成目标！（全部完成奖励 💎 +10）`)
                 : tx("오늘 목표를 모두 달성했어요 🎉", "All of today's goals done 🎉", "今日目标全部达成 🎉")}
           </p>
@@ -139,7 +141,7 @@ export default function GoalCard({ streakDays, gems: initialGems, compact = fals
               {toast}
             </p>
           )}
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className={`mt-3 flex flex-wrap items-center gap-2 ${compact ? "hidden" : ""}`}>
             <StatChip type="flame" value={tx(`${streakDays}일`, `${streakDays}d`, `${streakDays}天`)} />
             <Link href="/cards" aria-label={tx(`보석 ${gems}개 — 단어 카드 뽑기`, `${gems} gems — draw word cards`, `宝石 ${gems} 个 — 抽单词卡`)}>
               <StatChip type="gem" value={gems} />
@@ -153,7 +155,7 @@ export default function GoalCard({ streakDays, gems: initialGems, compact = fals
           </div>
         </div>
       </div>
-      {streak && (
+      {streak && !compact && (
         <p className={`mt-3 rounded-lg bg-surface-2 px-3 py-2 text-bodytx ${compact ? "text-[11.5px]" : "text-[12.5px]"}`}>
           🏆 {tx("목표 연속 달성", "Goal streak", "目标连续达成")} <b className="text-ink">{tx(`${streak.days}일`, `${streak.days} days`, `${streak.days} 天`)}</b>
           {(() => {
@@ -170,12 +172,12 @@ export default function GoalCard({ streakDays, gems: initialGems, compact = fals
           })()}
         </p>
       )}
-      <ul className={`mt-3 grid gap-1.5 ${compact ? "" : "sm:grid-cols-3"}`}>
+      <ul className={`grid ${compact ? "mt-2 gap-1" : "mt-3 gap-1.5 sm:grid-cols-3"}`}>
         {items.map((it) => (
           <li key={it.label}>
             <Link
               href={it.href}
-              className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-[13px] ${it.done ? "border-jade/40 bg-jade/10" : "border-hairline bg-raise hover:border-seal"}`}
+              className={`flex items-center gap-2 rounded-lg border px-2.5 text-[13px] ${compact ? "py-1" : "py-2"} ${it.done ? "border-jade/40 bg-jade/10" : "border-hairline bg-raise hover:border-seal"}`}
             >
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${it.done ? "bg-jade text-white" : "border border-line2"}`}
@@ -184,12 +186,13 @@ export default function GoalCard({ streakDays, gems: initialGems, compact = fals
                 {it.done && <Check size={13} />}
               </span>
               <span className="min-w-0">
-                <span className="block truncate font-semibold text-ink">{it.label}</span>
-                <span className="block text-[11.5px] text-muted">
+                <span className={`block truncate font-semibold text-ink ${compact ? "text-[12.5px]" : ""}`}>{it.label}</span>
+                <span className={`block text-[11.5px] text-muted ${compact ? "hidden" : ""}`}>
                   {it.sub}
                   {it.done ? (claimed?.includes(it.key) ? tx(" · 💎 받음", " · 💎 claimed", " · 💎 已领取") : "") : " · 💎 +10"}
                 </span>
               </span>
+              {compact && it.key !== "writing" && !it.done && <span className="ml-auto shrink-0 text-[11px] tabular-nums text-muted">{it.sub}</span>}
             </Link>
           </li>
         ))}
