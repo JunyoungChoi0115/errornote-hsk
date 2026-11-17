@@ -545,16 +545,16 @@ const SKIRTS = ["#c96b4a", "#5b6fa8", "#8a6aa0", "#3f7d6a", "#b0485a"];
 function Lower({ female, tone }: { female: boolean; tone: number }) {
   const pants = ["#3b3a48", "#4a5a78", "#5b4a3e", "#2f4a44"][tone % 4];
   return (
-    <svg viewBox="0 0 86 62" className="cw-lower" aria-hidden>
+    <svg viewBox="0 0 86 66" className="cw-lower" aria-hidden>
       {female ? (
         <>
           <g className="cw-leg1">
-            <rect x="28" y="22" width="11" height="30" rx="5" fill="#f3d2bd" />
-            <rect x="24" y="49" width="17" height="9" rx="4.5" fill="#c84a3a" />
+            <rect x="28" y="22" width="11" height="38" rx="5" fill="#f3d2bd" />
+            <rect x="24" y="57" width="17" height="9" rx="4.5" fill="#c84a3a" />
           </g>
           <g className="cw-leg2">
-            <rect x="47" y="22" width="11" height="30" rx="5" fill="#efc9b2" />
-            <rect x="45" y="49" width="17" height="9" rx="4.5" fill="#c84a3a" />
+            <rect x="47" y="22" width="11" height="38" rx="5" fill="#efc9b2" />
+            <rect x="45" y="57" width="17" height="9" rx="4.5" fill="#c84a3a" />
           </g>
           <path d="M15 0 H71 L82 32 Q43 37 4 32 Z" fill={SKIRTS[tone % SKIRTS.length]} />
           <path d="M15 1.5 H71" stroke="rgba(0,0,0,.15)" strokeWidth="3" />
@@ -562,18 +562,34 @@ function Lower({ female, tone }: { female: boolean; tone: number }) {
       ) : (
         <>
           <g className="cw-leg1">
-            <rect x="17" y="4" width="24" height="46" rx="7" fill={pants} />
-            <rect x="15" y="47" width="27" height="10" rx="5" fill="#2a2522" />
+            <rect x="17" y="4" width="24" height="50" rx="7" fill={pants} />
+            <rect x="15" y="51" width="27" height="10" rx="5" fill="#2a2522" />
           </g>
           <g className="cw-leg2">
-            <rect x="45" y="4" width="24" height="46" rx="7" fill={pants} />
-            <rect x="44" y="47" width="27" height="10" rx="5" fill="#2a2522" />
+            <rect x="45" y="4" width="24" height="50" rx="7" fill={pants} />
+            <rect x="44" y="51" width="27" height="10" rx="5" fill="#2a2522" />
           </g>
           <rect x="14" y="0" width="58" height="12" rx="3" fill={pants} />
           <rect x="14" y="0" width="58" height="4" fill="rgba(0,0,0,.18)" />
         </>
       )}
     </svg>
+  );
+}
+
+/** 상반신 아래(허리까지) — 아바타 그림 맨 아래 옷 띠를 세로로 늘려 같은 옷이 이어지게 */
+function Torso({ looks, size }: { looks: AvatarLooks; size: number }) {
+  const h = (size * 140) / 120; // 아바타 그림 높이
+  const from = 0.9; // 옷 띠: 그림 높이의 90%~98%
+  const band = 0.08 * h;
+  const ext = size * 0.3; // 늘려 붙일 몸통 길이
+  const k = ext / band;
+  return (
+    <div className="cw-torso" style={{ width: size * 0.72, height: ext }} aria-hidden>
+      <div style={{ position: "absolute", left: -size * 0.14, top: 0, width: size, height: h, transformOrigin: "0 0", transform: `scaleY(${k}) translateY(${-from * h}px)` }}>
+        <ChineseAvatar looks={looks} size={size} animated={false} bare title="" />
+      </div>
+    </div>
   );
 }
 
@@ -587,6 +603,7 @@ function Walker({ looks, size, dur, delay, left, me, lane, say, extra, tone = 0 
         <div className="cw-upper">
           <ChineseAvatar looks={looks} size={size} animated={false} bare title={me ? "내 아바타" : "다른 학생 아바타"} />
         </div>
+        <Torso looks={looks} size={size} />
         <div style={{ width: size * 0.72 }}>
           <Lower female={looks.gender !== "male"} tone={tone} />
         </div>
