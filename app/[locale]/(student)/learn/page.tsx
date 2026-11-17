@@ -91,7 +91,7 @@ export default async function LearnHomePage() {
       {/* 1줄: 핵심 학습(사자성어·신조어·문법 카드) + 今日热词(요즘 중국 신조어)를 나란히 — 태블릿·휴대폰은 위아래 */}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-5">
         <div className="min-w-0">
-          <StudyShowcase />
+          <StudyShowcase part="words" />
         </div>
         {active && data && (
           <div className="mt-5 lg:mt-0">
@@ -100,15 +100,22 @@ export default async function LearnHomePage() {
         )}
       </div>
 
-      {/* 2줄: 오늘의 작문 + 오늘의 목표 (실전 HSK 는 /hsk 로 따로 — 바로가기) */}
-      {active && data ? (
-        <div className="grid gap-5 md:grid-cols-2 md:items-start">
-          <DailyWritingCard />
-          <GoalCard streakDays={data.streakDays} gems={data.gems} />
+      {/* 2줄: 오늘의 문법(슬라이드) + 오늘의 작문·목표 — 태블릿·휴대폰은 위아래 */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-5">
+        <div className="min-w-0">
+          <StudyShowcase part="grammar" />
         </div>
-      ) : (
-        <LearnEmptyState />
-      )}
+        <div className="mt-5 space-y-5 lg:mt-0">
+          {active && data ? (
+            <>
+              <DailyWritingCard />
+              <GoalCard streakDays={data.streakDays} gems={data.gems} />
+            </>
+          ) : (
+            <LearnEmptyState />
+          )}
+        </div>
+      </div>
 
       {active && data && !fa.hiddenKeys.includes("cardnews") && data.cardNews.length > 0 && <CardNewsRail items={data.cardNews} />}
 

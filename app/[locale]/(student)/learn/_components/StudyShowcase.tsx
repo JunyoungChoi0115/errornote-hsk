@@ -288,7 +288,8 @@ function GrammarSlide({ r, i, n }: { r: GrammarRule; i: number; n: number }) {
   );
 }
 
-export default function StudyShowcase() {
+/** part="words": 사자성어·신조어 탭 카드 / part="grammar": 오늘의 문법 슬라이드 + 문법 노트 8편(홈에서 따로 놓는다) */
+export default function StudyShowcase({ part = "words" }: { part?: "words" | "grammar" }) {
   const tx = txFor(useLocale());
   const { data } = useHskData("idiom", "trend", "grammar");
   const [last, setLast] = useState<number | null>(null);
@@ -302,7 +303,7 @@ export default function StudyShowcase() {
   useEffect(() => {
     try {
       const t = window.localStorage.getItem(TAB_KEY);
-      if (t === "idiom" || t === "trend" || t === "grammar") setTabState(t);
+      if (t === "idiom" || t === "trend") setTabState(t);
       const v = window.localStorage.getItem(GRAMMAR_LAST_KEY);
       if (v != null) setLast(Number(v));
     } catch {
@@ -333,7 +334,9 @@ export default function StudyShowcase() {
   const skeleton = <div className="aspect-[5/4] w-full animate-pulse rounded-xl3 bg-surface-2" aria-hidden />;
 
   return (
-    <section aria-labelledby="core-study-title" className="space-y-3">
+    <section aria-labelledby={part === "words" ? "core-study-title" : undefined} aria-label={part === "grammar" ? tx("오늘의 문법", "Grammar of the day", "今日语法") : undefined} className="space-y-3">
+      {part === "words" && (
+        <>
       <div className="flex items-baseline justify-between gap-2">
         <h2 id="core-study-title" className="text-[15px] font-extrabold text-ink">
           {tx("핵심 학습", "Core study", "核心学习")}
@@ -346,7 +349,6 @@ export default function StudyShowcase() {
           [
             ["idiom", tx("사자성어", "Idioms", "成语"), "#3f6fc0"],
             ["trend", tx("신조어", "Buzzwords", "新词"), "#d4502f"],
-            ["grammar", tx("문법", "Grammar", "语法"), "var(--jade)"],
           ] as const
         ).map(([k, label, c]) => (
           <button
@@ -362,8 +364,10 @@ export default function StudyShowcase() {
           </button>
         ))}
       </div>
+        </>
+      )}
 
-      {tab === "idiom" && (
+      {part === "words" && tab === "idiom" && (
         <div role="tabpanel">
           {head(<Library size={15} aria-hidden />, tx("오늘의 사자성어", "Idioms of the day", "今日成语"), "/idioms", tx("100선 전체", "All 100", "全部 100 条"), "#3f6fc0")}
           {idioms.length ? (
@@ -373,7 +377,7 @@ export default function StudyShowcase() {
           )}
         </div>
       )}
-      {tab === "trend" && (
+      {part === "words" && tab === "trend" && (
         <div role="tabpanel">
           {head(<Flame size={15} aria-hidden />, tx("오늘의 신조어", "Buzzwords of the day", "今日新词"), "/trends", tx(`${data ? data.trend.length : ""}개 전체`, "Browse all", "全部新词"), "#d4502f")}
           {trends.length ? (
@@ -383,7 +387,7 @@ export default function StudyShowcase() {
           )}
         </div>
       )}
-      {tab === "grammar" && (
+      {part === "grammar" && (
         <div role="tabpanel" className="space-y-3">
           {head(<BookOpenText size={15} aria-hidden />, tx("오늘의 문법", "Grammar of the day", "今日语法"), "/grammar", tx("문법 노트", "Grammar notes", "语法笔记"), "var(--jade)")}
           <AutoDeck key="grammar" label={tx("오늘의 문법 카드", "Grammar cards", "今日语法卡片")} accent="var(--jade)" slides={rules.map((r, i) => <GrammarSlide key={r.id} r={r} i={i} n={rules.length} />)} />
