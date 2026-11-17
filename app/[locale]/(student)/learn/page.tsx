@@ -103,21 +103,23 @@ export default async function LearnHomePage() {
         )}
       </div>
 
-      {/* 2줄: 오늘의 문법(슬라이드) + 오늘의 작문·목표 — 태블릿·휴대폰은 위아래 */}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-5">
+      {/* 2줄: 오늘의 작문(넓게) — 휴대폰은 그 아래 오늘의 목표(PC·태블릿은 왼쪽 메뉴 위로 간다) */}
+      {active && data ? (
+        <div className="space-y-5">
+          <DailyWritingCard />
+          <HomeGoal streakDays={data.streakDays} gems={data.gems} />
+        </div>
+      ) : (
+        <LearnEmptyState />
+      )}
+
+      {/* 3줄: 오늘의 문법(카드뉴스) + 오른쪽 문법 노트 8편 */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-5">
         <div className="min-w-0">
           <StudyShowcase part="grammar" />
         </div>
-        <div className="mt-5 space-y-5 lg:mt-0">
-          {active && data ? (
-            <>
-              <DailyWritingCard />
-              {/* 오늘의 목표 — PC·태블릿은 왼쪽 메뉴 바로 아래, 휴대폰은 여기 */}
-              <HomeGoal streakDays={data.streakDays} gems={data.gems} />
-            </>
-          ) : (
-            <LearnEmptyState />
-          )}
+        <div className="mt-5 lg:mt-0">
+          <StudyShowcase part="grammarNote" />
         </div>
       </div>
 

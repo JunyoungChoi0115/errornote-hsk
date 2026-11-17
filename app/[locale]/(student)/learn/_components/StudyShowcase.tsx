@@ -320,7 +320,7 @@ function GrammarDeck({ r }: { r: GrammarRule }) {
 }
 
 /** part="words": 사자성어·신조어 탭 카드 / part="grammar": 오늘의 문법 슬라이드 + 문법 노트 8편(홈에서 따로 놓는다) */
-export default function StudyShowcase({ part = "words" }: { part?: "words" | "grammar" }) {
+export default function StudyShowcase({ part = "words" }: { part?: "words" | "grammar" | "grammarNote" }) {
   const tx = txFor(useLocale());
   const { data } = useHskData("idiom", "trend", "grammar");
   const [last, setLast] = useState<number | null>(null);
@@ -365,7 +365,7 @@ export default function StudyShowcase({ part = "words" }: { part?: "words" | "gr
   const skeleton = <div className="aspect-[5/4] w-full animate-pulse rounded-xl3 bg-surface-2" aria-hidden />;
 
   return (
-    <section aria-labelledby={part === "words" ? "core-study-title" : undefined} aria-label={part === "grammar" ? tx("오늘의 문법", "Grammar of the day", "今日语法") : undefined} className="space-y-3">
+    <section aria-labelledby={part === "words" ? "core-study-title" : undefined} aria-label={part === "grammar" ? tx("오늘의 문법", "Grammar of the day", "今日语法") : part === "grammarNote" ? tx("문법 노트", "Grammar notes", "语法笔记") : undefined} className={part === "grammarNote" ? "h-full" : "space-y-3"}>
       {part === "words" && (
         <>
       <div className="flex items-baseline justify-between gap-2">
@@ -419,38 +419,40 @@ export default function StudyShowcase({ part = "words" }: { part?: "words" | "gr
         </div>
       )}
       {part === "grammar" && (
-        <div role="tabpanel" className="space-y-3">
+        <div className="space-y-3">
           {head(<BookOpenText size={15} aria-hidden />, tx("오늘의 문법", "Grammar of the day", "今日语法"), "/grammar", tx("문법 노트", "Grammar notes", "语法笔记"), "var(--jade)")}
           {rule && <GrammarDeck r={rule} />}
 
-          {/* 문법 노트 — 8편 목록 + 이어 읽기 */}
-          <div className="hsk-card p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-jade-dark">
-                <BookOpenText size={15} aria-hidden /> {tx("문법 노트 · 문장성분 8편", "Grammar notes · 8 lessons", "语法笔记 · 8 篇")}
-              </h3>
-              <Link href={last != null ? `/grammar#g${last}` : "/grammar"} className="inline-flex items-center gap-1 rounded-full bg-jade px-3 py-1 text-[12.5px] font-bold text-white">
-                {last != null ? tx(`${last + 1}편 이어 읽기`, "Continue", "继续阅读") : tx("처음부터 읽기", "Start reading", "开始阅读")} <ArrowRight size={13} aria-hidden />
-              </Link>
-            </div>
-            {articles.length ? (
-              <ol className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                {articles.slice(0, 8).map((a, i) => (
-                  <li key={a.title}>
-                    <Link
-                      href={`/grammar#g${i}`}
-                      className={`flex h-full items-center gap-2 rounded-xl2 border px-2.5 py-2 text-[12.5px] transition-colors hover:border-jade ${last === i ? "border-jade bg-jade-soft font-bold text-ink" : "border-hairline bg-surface text-bodytx"}`}
-                    >
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-jade/15 text-[11px] font-bold tabular-nums text-jade-dark">{i + 1}</span>
-                      <span className="min-w-0 truncate">{a.title.split(" — ")[0]}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <div className="mt-3 h-20 animate-pulse rounded-xl2 bg-ivory" aria-hidden />
-            )}
+        </div>
+      )}
+      {/* 문법 노트 — 8편 목록 + 이어 읽기 (홈에서 오늘의 문법 오른쪽 칸) */}
+      {part === "grammarNote" && (
+        <div className="hsk-card flex h-full flex-col p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-jade-dark">
+              <BookOpenText size={15} aria-hidden /> {tx("문법 노트 · 문장성분 8편", "Grammar notes · 8 lessons", "语法笔记 · 8 篇")}
+            </h3>
+            <Link href={last != null ? `/grammar#g${last}` : "/grammar"} className="inline-flex items-center gap-1 rounded-full bg-jade px-3 py-1 text-[12.5px] font-bold text-white">
+              {last != null ? tx(`${last + 1}편 이어 읽기`, "Continue", "继续阅读") : tx("처음부터 읽기", "Start reading", "开始阅读")} <ArrowRight size={13} aria-hidden />
+            </Link>
           </div>
+          {articles.length ? (
+            <ol className="mt-3 grid flex-1 grid-cols-2 content-start gap-1.5">
+              {articles.slice(0, 8).map((a, i) => (
+                <li key={a.title}>
+                  <Link
+                    href={`/grammar#g${i}`}
+                    className={`flex h-full items-center gap-2 rounded-xl2 border px-2.5 py-2 text-[12.5px] transition-colors hover:border-jade ${last === i ? "border-jade bg-jade-soft font-bold text-ink" : "border-hairline bg-surface text-bodytx"}`}
+                  >
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-jade/15 text-[11px] font-bold tabular-nums text-jade-dark">{i + 1}</span>
+                    <span className="min-w-0 truncate">{a.title.split(" — ")[0]}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <div className="mt-3 h-20 animate-pulse rounded-xl2 bg-ivory" aria-hidden />
+          )}
         </div>
       )}
       {sheet && <WordSheet word={sheet} pool={sheet.kind === "idiom" ? idiomPool : trendPool} onClose={() => setSheet(null)} />}
