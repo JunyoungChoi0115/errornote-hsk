@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "@/i18n/routing";
 import ChineseAvatar, { type AvatarLooks } from "@/components/avatar/ChineseAvatar";
 import { useAvatar } from "@/components/avatar/use-avatar";
+import { useHskData } from "@/lib/hsk-practice/data";
 
 type City = {
   id: string;
@@ -325,35 +326,49 @@ function Street({ city }: { city: City }) {
   );
 }
 
-/* ── 걷는 사람(아바타 상반신 + 다리) ── */
-function Walker({ looks, size, dur, delay, left, me, lane }: { looks: AvatarLooks; size: number; dur: number; delay: number; left: boolean; me?: boolean; lane: number }) {
+/* ── 걷는 사람(아바타 상반신만, 걸음에 맞춰 살짝 흔들림) + 말풍선 ── */
+type Say = { z: string; h: string; k: string };
+
+function Bubble({ say }: { say: Say }) {
+  // 신조어 부분만 굵게
+  const at = say.z.indexOf(say.h);
+  return (
+    <span className="cw-say" role="status" title={say.k}>
+      <span lang="zh" className="font-cn">
+        {at >= 0 ? (
+          <>
+            {say.z.slice(0, at)}
+            <b className="text-seal">{say.h}</b>
+            {say.z.slice(at + say.h.length)}
+          </>
+        ) : (
+          say.z
+        )}
+      </span>
+      <span className="cw-say-ko">{say.k}</span>
+    </span>
+  );
+}
+
+function Walker({ looks, size, dur, delay, left, me, lane, say, extra }: { looks: AvatarLooks; size: number; dur: number; delay: number; left: boolean; me?: boolean; lane: number; say?: Say | null; extra?: boolean }) {
   const body = (
-    <div className={`cw-walker ${left ? "cw-left" : ""}`} style={{ width: size }}>
-      <div className="cw-bob">
-        {me && <span className="cw-me">나</span>}
+    <div className="cw-walker" style={{ width: size }}>
+      {say && <Bubble say={say} />}
+      {me && !say && <span className="cw-me">나</span>}
+      <div className={`cw-bob ${left ? "cw-left" : ""}`}>
         <ChineseAvatar looks={looks} size={size} animated={false} bare title={me ? "내 아바타" : "다른 학생 아바타"} />
-        <svg viewBox="0 0 40 24" width={size * 0.5} height={size * 0.3} className="cw-legs" aria-hidden>
-          <g className="cw-leg1">
-            <rect x="11" y="0" width="7" height="18" rx="3" fill="#3b3a48" />
-            <rect x="9" y="17" width="11" height="5" rx="2.5" fill="#1e1c22" />
-          </g>
-          <g className="cw-leg2">
-            <rect x="22" y="0" width="7" height="18" rx="3" fill="#33323f" />
-            <rect x="20" y="17" width="11" height="5" rx="2.5" fill="#1e1c22" />
-          </g>
-        </svg>
       </div>
     </div>
   );
   return (
     <div
-      className="cw-track"
+      className={`cw-track${extra ? " cw-extra" : ""}`}
       style={{
         animationDuration: `${dur}s`,
         animationDelay: `${-delay}s`,
         animationDirection: left ? "reverse" : "normal",
-        bottom: lane === 0 ? "11%" : "3%",
-        zIndex: lane === 0 ? 1 : 2,
+        bottom: lane === 0 ? "9%" : "0%",
+        zIndex: say ? 5 : lane === 0 ? 1 : 2,
       }}
     >
       {me ? (
@@ -384,6 +399,9 @@ function dayIndex(n: number) {
 
 export default function CityWalk() {
   const { state: av } = useAvatar();
+  const { data: hsk } = useHskData("trend");
+  // 지금 말하는 사람(걷는 사람 번호, -1 = 나)과 대사
+  const [talk, setTalk] = useState<{ who: number; say: Say } | null>(null);
   const [others, setOthers] = useState<AvatarLooks[] | null>(null);
   const [ci, setCi] = useState(() => dayIndex(CITIES.length));
 
@@ -408,6 +426,42 @@ export default function CityWalk() {
     return list.slice(0, 6);
   }, [others]);
 
+  // 몇 초마다 두 사람을 골라 신조어 대화(조사해 둔 신조어 예문 대화)를 주고받는다
+  const lines = useMemo(() => {
+    const out: { h: string; k: string; d: { z: string; k: string }[] }[] = [];
+    for (const t of hsk?.trend ?? []) {
+      const d = (t.d ?? []).filter((x) => x.z.length <= 22).slice(0, 3);
+      if (d.length >= 2 && /[\u4e00-\u9fff]/.test(t.h)) out.push({ h: t.h, k: t.k, d: d.map((x) => ({ z: x.z, k: x.k })) });
+    }
+    return out;
+  }, [hsk]);
+  useEffect(() => {
+    if (!lines.length || !others) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let alive = true;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    // 좁은 화면에선 4명만 걷는다(나머지는 숨김) — 말하는 사람도 그 안에서
+    const narrow = window.matchMedia?.("(max-width: 640px)").matches;
+    const n = Math.min(narrow ? 4 : 6, Math.max(others.length, 5));
+    const round = () => {
+      if (!alive) return;
+      const conv = lines[Math.floor(Math.random() * lines.length)];
+      const a = Math.floor(Math.random() * n);
+      // 가끔은 내 아바타도 끼어든다
+      const b = Math.random() < 0.3 ? -1 : (a + 1 + Math.floor(Math.random() * (n - 1))) % n;
+      conv.d.forEach((line, i) => {
+        timers.push(setTimeout(() => alive && setTalk({ who: i % 2 ? b : a, say: { z: line.z, h: conv.h, k: line.k } }), i * 2800));
+      });
+      timers.push(setTimeout(() => alive && setTalk(null), conv.d.length * 2800));
+      timers.push(setTimeout(round, conv.d.length * 2800 + 3500));
+    };
+    timers.push(setTimeout(round, 1500));
+    return () => {
+      alive = false;
+      timers.forEach(clearTimeout);
+    };
+  }, [lines, others]);
+
   const next = () => {
     const n = (ci + 1) % CITIES.length;
     setCi(n);
@@ -429,9 +483,9 @@ export default function CityWalk() {
       </button>
       {others &&
         crowd.map((l, i) => (
-          <Walker key={i} looks={l} size={i % 2 ? 50 : 56} dur={34 + ((i * 7) % 18)} delay={(i * 13) % 40} left={i % 2 === 1} lane={i % 2} />
+          <Walker key={i} looks={l} size={i % 2 ? 54 : 60} dur={34 + ((i * 7) % 18)} delay={(i * 13) % 40} left={i % 2 === 1} lane={i % 2} say={talk?.who === i ? talk.say : null} extra={i >= 4} />
         ))}
-      {av?.looks && <Walker me looks={av.looks} size={64} dur={46} delay={8} left={false} lane={1} />}
+      {av?.looks && <Walker me looks={av.looks} size={66} dur={46} delay={8} left={false} lane={1} say={talk?.who === -1 ? talk.say : null} />}
     </section>
   );
 }
