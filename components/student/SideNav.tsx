@@ -46,7 +46,7 @@ export default function SideNav({ main, more }: { main: SideItem[]; more: SideIt
         href={it.href}
         aria-current={active ? "page" : undefined}
         className={`flex items-center gap-2.5 rounded-xl2 px-3 py-2 text-[14px] font-semibold transition-colors ${
-          active ? "bg-seal-soft text-seal" : "text-bodytx hover:bg-surface hover:text-ink"
+          active ? "bg-seal-soft text-seal" : "text-ink hover:bg-surface-2"
         }`}
       >
         <Icon size={18} strokeWidth={active ? 2.4 : 2} aria-hidden />
@@ -56,10 +56,10 @@ export default function SideNav({ main, more }: { main: SideItem[]; more: SideIt
   };
   return (
     <nav aria-label={tx("주요 메뉴", "Main menu", "主菜单")} className="hidden w-[172px] flex-none md:block lg:w-[196px]">
-      <div className="sticky top-[76px] space-y-4 pt-4">
+      <div className="sticky top-[76px] mt-4 space-y-3 rounded-xl3 border border-hairline bg-surface/95 p-2 shadow-hsk backdrop-blur">
         <div className="space-y-0.5">{main.map(item)}</div>
         {more.length > 0 && (
-          <div className="space-y-0.5 border-t border-hairline pt-3">
+          <div className="space-y-0.5 border-t border-hairline pt-2.5">
             <p className="px-3 pb-1 text-[11.5px] font-bold text-muted">{tx("바로가기", "Shortcuts", "快捷入口")}</p>
             {more.map(item)}
           </div>
