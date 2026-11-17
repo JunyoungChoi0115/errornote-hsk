@@ -5,7 +5,9 @@ import { Bell } from "lucide-react";
 import { createServerClient } from "@/lib/supabase";
 import { getAuthContext, getCurrentUser } from "@/lib/auth";
 import StudentSoundShell from "@/components/gamification/StudentSoundShell";
-import StudentShellWidth from "@/components/student/StudentShellWidth";
+import StudentShellWidth, { DeskContent } from "@/components/student/StudentShellWidth";
+import SideNav, { type SideItem } from "@/components/student/SideNav";
+import ViewModeToggle from "@/components/student/ViewModeToggle";
 import ProfileMenu from "@/components/student-ui/ProfileMenu";
 import SelectionWordbook from "@/components/hsk-practice/SelectionWordbook";
 import Companion from "@/components/gamification/Companion";
@@ -14,7 +16,23 @@ import CompanionGlyph from "@/components/gamification/CompanionGlyph";
 import { companionStage, companionEmoji } from "@/lib/companion";
 import { BottomNav, StatChip } from "@/components/student-ui";
 import FeatureGate from "@/components/admin/FeatureGate";
-import { getFeatureAccess } from "@/lib/feature-access";
+import { getFeatureAccess, visibleLinks } from "@/lib/feature-access";
+
+const SIDE_MAIN: SideItem[] = [
+  { href: "/learn", label: ["학습", "Learn", "学习"] },
+  { href: "/hsk-study", label: ["단어", "Words", "单词"] },
+  { href: "/hsk-practice", label: ["문제", "Quiz", "练习题"] },
+  { href: "/errors", label: ["오류", "Errors", "错误"] },
+  { href: "/growth", label: ["성장", "Growth", "成长"] },
+];
+const SIDE_MORE: SideItem[] = [
+  { href: "/learn/0", label: ["작문 오류 검사", "Writing check", "作文纠错"] },
+  { href: "/writing-review", label: ["작문 검토", "Writing reviews", "作文批改"] },
+  { href: "/assignments", label: ["과제", "Assignments", "作业"] },
+  { href: "/vocabulary", label: ["단어장", "Wordbook", "生词本"] },
+  { href: "/hsk-dictionary", label: ["단어 사전", "Dictionary", "单词词典"] },
+  { href: "/gacha", label: ["아바타 꾸미기", "Avatar", "装扮"] },
+];
 
 interface GameStats {
   level: 1 | 2 | 3 | 4;
@@ -91,7 +109,7 @@ export default async function StudentLayout({
       streakDays={stats?.streak_days ?? null}
       earnedBadgeIds={earnedBadgeIds}
     >
-      <div className="min-h-dvh text-ink">
+      <div className="student-shell min-h-dvh text-ink">
         <StudentShellWidth>
           <header className="sticky top-0 z-30 flex items-center gap-2 hsk-glass border-b border-hairline px-4 py-3">
             {/* 로고 → 첫 화면(소개 페이지). 로그인 상태는 유지되고, 소개 페이지의 '로그인'을 누르면 바로 학습 홈으로 */}
@@ -111,6 +129,7 @@ export default async function StudentLayout({
               ariaLabel={t("ariaLabel")}
             />
             <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+              <ViewModeToggle />
               <StatChip type="flame" value={stats?.streak_days ?? 0} />
               <Link
                 href="/notifications/inbox"
@@ -137,11 +156,14 @@ export default async function StudentLayout({
               </a>
             </div>
           )}
-          <main className="flex-1 px-4 pb-[90px] pt-4">
-            <FeatureGate hiddenRoutes={fa.hiddenRoutes} adminOnlyRoutes={fa.adminOnlyRoutes} isAdmin={fa.unlocked} canUnlock={fa.isAdmin && !fa.unlocked}>
-              {children}
-            </FeatureGate>
-          </main>
+          <div className="flex flex-1 md:gap-6 md:px-5">
+            <SideNav main={visibleLinks(SIDE_MAIN, fa.hiddenRoutes)} more={visibleLinks(SIDE_MORE, fa.hiddenRoutes)} />
+            <main className="min-w-0 flex-1 px-4 pb-[90px] pt-4 md:px-0 md:pb-12 md:pt-5">
+              <FeatureGate hiddenRoutes={fa.hiddenRoutes} adminOnlyRoutes={fa.adminOnlyRoutes} isAdmin={fa.unlocked} canUnlock={fa.isAdmin && !fa.unlocked}>
+                <DeskContent>{children}</DeskContent>
+              </FeatureGate>
+            </main>
+          </div>
 
           <BottomNav />
           {/* 어디서든 중국어를 드래그하면 뜻·병음 팝업 + 내 단어장에 담기 */}

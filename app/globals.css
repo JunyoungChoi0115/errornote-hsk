@@ -5,6 +5,17 @@
 @source "../app";
 @source "../components";
 
+/* ── 보기 모드(PC·태블릿 ↔ 모바일로 보기) ───────────────────────────────────
+   학생 화면은 넓은 화면에서 PC 배치로 그린다. 헤더의 '📱 모바일로 보기'를 켜면
+   <html data-view="mobile"> 이 붙고, 학생 셸(.student-shell) 안에서는 sm/md/lg/xl 반응형이
+   꺼져 휴대폰과 똑같은 420px 화면이 된다. 교수자 화면 등 셸 밖은 영향 없음.
+   vw-md 는 보기 모드와 상관없이 실제 화면 폭만 본다(전환 버튼처럼 항상 보여야 하는 것). */
+@custom-variant sm { @media (width >= 40rem) { &:where(:not(html[data-view="mobile"] .student-shell *)) { @slot; } } }
+@custom-variant md { @media (width >= 48rem) { &:where(:not(html[data-view="mobile"] .student-shell *)) { @slot; } } }
+@custom-variant lg { @media (width >= 64rem) { &:where(:not(html[data-view="mobile"] .student-shell *)) { @slot; } } }
+@custom-variant xl { @media (width >= 80rem) { &:where(:not(html[data-view="mobile"] .student-shell *)) { @slot; } } }
+@custom-variant vw-md { @media (width >= 48rem) { @slot; } }
+
 /* ───────────────────────────────────────────────────────────────────────────
    디자인 토큰 — HSK 대비 사이트(hskpractice100) 디자인으로 교체 (2026-11 통합)
    실제 색 값은 app/hsk-theme.css 의 :root / 다크 테마 변수(--paper, --ink, --seal …)에

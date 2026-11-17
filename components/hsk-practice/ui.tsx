@@ -68,7 +68,7 @@ export function Seg<T extends string>({
           aria-checked={o.value === value}
           disabled={o.disabled}
           onClick={() => onChange(o.value)}
-          className={`flex-1 rounded-lg px-2 py-1.5 text-[13px] font-semibold transition-colors disabled:opacity-40 ${
+          className={`flex-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-[13px] font-semibold transition-colors disabled:opacity-40 ${
             o.value === value ? "bg-surface text-ink shadow-sm" : "text-bodytx hover:text-ink"
           }`}
         >

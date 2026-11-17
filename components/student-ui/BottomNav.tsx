@@ -27,7 +27,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label={tx("주요 메뉴", "Main menu", "主菜单")}
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex h-[74px] w-full max-w-[420px] items-stretch hsk-glass border-t border-hairline"
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex h-[74px] w-full max-w-[420px] items-stretch hsk-glass border-t border-hairline md:hidden"
     >
       {ITEMS.map((it) => {
         const active = pathname === it.href || pathname.startsWith(`${it.href}/`);

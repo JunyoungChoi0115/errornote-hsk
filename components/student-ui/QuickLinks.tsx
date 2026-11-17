@@ -1,0 +1,66 @@
+import type { LucideIcon } from "lucide-react";
+import { Link } from "@/i18n/routing";
+
+type Tone = "blue" | "jade" | "terra" | "gold";
+const TONE: Record<Tone, string> = {
+  blue: "bg-blue-soft text-blue",
+  jade: "bg-jade-soft text-jade-dark",
+  terra: "bg-terra-soft text-terra-dark",
+  gold: "bg-gold-soft text-gold-dark",
+};
+
+export interface QuickLink {
+  href: string;
+  icon: LucideIcon;
+  title: string;
+  /** 마우스를 올리면 보이는 짧은 설명 */
+  desc?: string;
+  badge?: string;
+  tone?: Tone;
+}
+export interface QuickGroup {
+  title: string;
+  links: QuickLink[];
+}
+
+/**
+ * 홈 바로가기 — 예전엔 기능마다 큰 카드(16장)였던 것을 성격별 묶음 안의 작은 타일로 합쳤다.
+ * 휴대폰 3칸, PC 오른쪽 열에서도 3칸.
+ */
+export default function QuickLinks({ title, groups }: { title?: string; groups: QuickGroup[] }) {
+  const shown = groups.filter((g) => g.links.length);
+  if (!shown.length) return null;
+  return (
+    <section className="rounded-xl3 border border-hairline bg-surface p-4">
+      {title && <h2 className="mb-3 text-sm font-bold text-ink">{title}</h2>}
+      <div className="space-y-3.5">
+        {shown.map((g) => (
+          <div key={g.title}>
+            <p className="mb-1.5 text-[11.5px] font-bold text-muted">{g.title}</p>
+            <div className={`grid gap-1.5 ${g.links.length % 4 === 0 ? "grid-cols-4" : "grid-cols-3"}`}>
+              {g.links.map((l) => {
+                const Icon = l.icon;
+                return (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    title={l.desc}
+                    className="relative flex flex-col items-center gap-1 rounded-xl2 px-1 py-2.5 text-center hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/60"
+                  >
+                    <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${TONE[l.tone ?? "blue"]}`}>
+                      <Icon size={18} aria-hidden />
+                    </span>
+                    <span className="text-[12px] font-semibold leading-tight text-ink">{l.title}</span>
+                    {l.badge && (
+                      <span className="absolute right-1 top-1 rounded-full bg-seal px-1.5 text-[10px] font-bold leading-[16px] text-white">{l.badge}</span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

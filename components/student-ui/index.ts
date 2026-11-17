@@ -9,3 +9,5 @@ export { default as HeroCard } from "./HeroCard";
 export { default as MiniCard } from "./MiniCard";
 export { default as HubGrid } from "./HubGrid";
 export type { HubLink } from "./HubGrid";
+export { default as QuickLinks } from "./QuickLinks";
+export type { QuickLink, QuickGroup } from "./QuickLinks";

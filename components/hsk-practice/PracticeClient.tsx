@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/routing";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { useHskProgress, useWordbook } from "@/lib/hsk-practice/use-progress";
-import { featuredGroups, featuredLabel, INCLUDE_EXAM_ITEMS, MODE_FIXED_LEVEL, MOCK_MODES, orderedGroups, QLABEL_KO, regularGroups, STAT_MODES, type ModeGroup } from "@/lib/hsk-practice/constants";
+import { featuredGroups, featuredLabel, INCLUDE_EXAM_ITEMS, MODE_FIXED_LEVEL, MOCK_MODES, orderedGroups, QLABEL_KO, STAT_MODES, type ModeGroup } from "@/lib/hsk-practice/constants";
 import {
   buildWordbookQuiz,
   modeCount,
@@ -29,11 +29,7 @@ import { LoadState, Notice, PageHead, Seg } from "./ui";
 
 type Run = { kind: "picked"; ids: string[] } | { kind: "mode"; mode: QuizMode } | { kind: "mock"; n: number } | { kind: "custom"; n: number } | { kind: "review" } | { kind: "wb" };
 
-const LENGTHS: { value: "10" | "20" | "all"; label: string }[] = [
-  { value: "10", label: "10문제" },
-  { value: "20", label: "20문제" },
-  { value: "all", label: "전체" },
-];
+const COUNTS = ["5", "10", "20", "30"] as const;
 
 const LEVELS: { value: LevelFilter; label: string }[] = [
   { value: "all", label: "전체" },
@@ -47,14 +43,11 @@ export default function PracticeClient() {
   const { progress, error: progErr, update } = useHskProgress();
   const wordbook = useWordbook();
   const [level, setLevel] = useState<LevelFilter>("all");
-  // 유형 하나를 풀 때 한 번에 풀 문제 수
-  const [qlen, setQlen] = useState<"10" | "20" | "all">("10");
+  // 한 번에 풀 문항 수(바로 풀기·문제지·PDF 공통)
+  const [qn, setQn] = useState<(typeof COUNTS)[number]>("10");
   const lvOf = (m: QuizMode): LevelFilter => MODE_FIXED_LEVEL[m] ?? level;
   const [picks, setPicks] = useState<Set<QuizMode>>(new Set());
   const [run, setRun] = useState<{ run: Run; items: QuizItem[]; key: number } | null>(null);
-  // PDF 문제지: 고른 유형·문항 수
-  const [pdfPicks, setPdfPicks] = useState<Set<QuizMode>>(new Set());
-  const [pdfCount, setPdfCount] = useState("10");
   // 문항 직접 고르기(→ PDF 또는 바로 풀기)
   const [pickHow, setPickHow] = useState<"random" | "pick">("random");
   const [pickedIds, setPickedIds] = useState<string[]>([]);
@@ -87,9 +80,10 @@ export default function PracticeClient() {
   const begin = (r: Run) => {
     let items: QuizItem[] = [];
     if (r.kind === "picked") items = resolveItems(bank, r.ids);
-    else if (r.kind === "mode") items = startModeQuiz(bank, progress, r.mode, lvOf(r.mode), qlen === "all" ? undefined : Number(qlen));
+    else if (r.kind === "mode") items = startModeQuiz(bank, progress, r.mode, lvOf(r.mode), Number(qn));
     else if (r.kind === "mock") items = startMockQuiz(bank, level, r.n);
-    else if (r.kind === "custom") items = startMixedQuiz(bank, [...picks], level, r.n);
+    // 유형 하나만 골랐으면 그 유형의 '틀린 문제 먼저' 순서를 살린다
+    else if (r.kind === "custom") items = picks.size === 1 ? startModeQuiz(bank, progress, [...picks][0], lvOf([...picks][0]), r.n) : startMixedQuiz(bank, [...picks], level, r.n);
     else if (r.kind === "review") items = startReviewQuiz(progress);
     else items = buildWordbookQuiz(words, wordbook.items ?? [], 10);
     if (!items.length) return;
@@ -114,7 +108,7 @@ export default function PracticeClient() {
   // 고른 조건으로 문항 뽑기 — 직접 고르기면 고른 문항, 아니면 유형·문항 수로 무작위
   const drawItems = () => {
     if (pickHow === "pick") return pickedIds.length ? groupByPassage(resolveItems(bank, pickedIds)) : [];
-    return groupByPassage(startMixedQuiz(bank, [...pdfPicks], level, Number(pdfCount)));
+    return groupByPassage(startMixedQuiz(bank, [...picks].filter((m) => m !== "listen"), level, Number(qn)));
   };
   const makeSheet = () => {
     const items = drawItems();
@@ -157,7 +151,7 @@ export default function PracticeClient() {
 
   if (run) {
     const title =
-      run.run.kind === "picked" ? "고른 문항 풀기" : run.run.kind === "mock" ? "실전 모의고사" : run.run.kind === "review" ? "틀린 문제 복습" : run.run.kind === "wb" ? "단어장 퀴즈" : "연습";
+      run.run.kind === "picked" ? "고른 문항 풀기" : run.run.kind === "mock" ? "실전 모의고사" : run.run.kind === "review" ? "틀린 문제 복습" : run.run.kind === "wb" ? "단어장 퀴즈" : run.run.kind === "custom" && picks.size === 1 ? `${QLABEL_KO[[...picks][0]] ?? "유형"} 연습` : "연습";
     return (
       <QuizRunner
         key={run.key}
@@ -176,7 +170,7 @@ export default function PracticeClient() {
   const count = (m: QuizMode) => modeCount(bank, m, lvOf(m));
   const mockPool = MOCK_MODES.reduce((s, m) => s + count(m), 0);
   const customPool = [...picks].reduce((s, m) => s + count(m), 0);
-  const pdfPool = [...pdfPicks].reduce((s, m) => s + count(m), 0);
+  const sheetPool = [...picks].filter((m) => m !== "listen").reduce((s, m) => s + count(m), 0);
   const totalReview = reviewIds(progress).length;
   const wbCount = wordbook.items?.length ?? 0;
 
@@ -221,7 +215,7 @@ export default function PracticeClient() {
                       {m.zh}
                     </span>
                     <span className="block text-[12px] leading-snug text-bodytx">{m.ko}</span>
-                    <span className="block text-[11.5px] text-muted">{n ? (qlen !== "all" && n > Number(qlen) ? `${n}문항 중 ${qlen}문제씩` : `${n}문항`) : "문항 없음"}</span>
+                    <span className="block text-[11.5px] text-muted">{n ? (n > Number(qn) ? `${n}문항 중 ${qn}문제씩` : `${n}문항`) : "문항 없음"}</span>
                   </span>
                 </button>
               );
@@ -230,25 +224,26 @@ export default function PracticeClient() {
         </section>
   );
 
+  const toggle = (m: QuizMode) =>
+    setPicks((s) => {
+      const next = new Set(s);
+      if (next.has(m)) next.delete(m);
+      else next.add(m);
+      return next;
+    });
+  const nPlay = Math.min(Number(qn), customPool);
+  const nSheet = Math.min(Number(qn), sheetPool);
+
   return (
     <div className="space-y-4">
       <PageHead
         eyebrow="练习 · 문제 풀이"
         title="HSK 유형별 문제"
-        sub="급수를 고르고 유형을 골라 풀어요. 한번 틀린 문제는 같은 유형을 풀 때 앞쪽에 🔁 복습으로 다시 나와요."
+        sub="유형을 고르고 문항 수를 정해 풀어요. 한번 틀린 문제는 같은 유형을 풀 때 앞쪽에 🔁 복습으로 다시 나와요."
       />
       {progErr && <Notice>{progErr}</Notice>}
 
       <ClassAssignments bank={bank} active={null} onActive={setClassActive} />
-
-      <div>
-        <p className="mb-1.5 text-[12px] font-semibold text-muted">급수 선택</p>
-        <Seg label="급수" options={LEVELS} value={level} onChange={setLevel} />
-      </div>
-      <div>
-        <p className="mb-1.5 text-[12px] font-semibold text-muted">한 번에 풀 문제 수 (유형을 누르면 이만큼 골고루 뽑아요)</p>
-        <Seg label="문제 수" options={LENGTHS} value={qlen} onChange={setQlen} />
-      </div>
 
       {/* 수업 과제로 추가된 문제 — 최신순으로 맨 위에 */}
       {FEATURED.length > 0 && (
@@ -260,239 +255,194 @@ export default function PracticeClient() {
         </div>
       )}
 
-      {totalReview > 0 && (
-        <button
-          type="button"
-          onClick={() => begin({ kind: "review" })}
-          className="card-pop flex w-full items-center gap-3 rounded-xl2 border border-seal-soft bg-seal-soft/60 p-4 text-left"
-        >
-          <span className="text-2xl" aria-hidden>
-            🔁
-          </span>
-          <span className="min-w-0 flex-1">
-            <b className="block text-ink">틀렸던 문제 {totalReview}개 복습하기</b>
-            <span className="text-[12.5px] text-bodytx">여러 유형을 섞어서 약점만 다시 풀어요</span>
-          </span>
-          <span className="font-semibold text-seal">시작 →</span>
-        </button>
-      )}
-
-      <section className="hsk-card accent p-4">
-        <p className="flex items-center gap-2">
-          <span aria-hidden>🎯</span>
-          <b className="text-ink">실전 모의고사</b>
-        </p>
-        <p className="mt-0.5 text-[12.5px] text-bodytx">听力·阅读·词语·排序 등 여러 유형을 무작위로 섞어 한 번에 풀어요 (현재 급수 기준)</p>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {[15, 30, 45].map((n) => (
-            <button key={n} type="button" disabled={mockPool < n} onClick={() => begin({ kind: "mock", n })} className="hsk-btn ghost py-2.5 text-[14px]">
-              {n}문항
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="rounded-xl3 border border-hairline bg-surface p-4">
-        <p className="flex items-center gap-2">
-          <span aria-hidden>📒</span>
-          <b className="text-ink">내 단어장 퀴즈</b>
-        </p>
-        <p className="mt-0.5 text-[12.5px] text-bodytx">
-          단어장에 담은 {wbCount}개 단어로 뜻 맞추기·단어 맞추기·빈칸 문제를 만들어요.{" "}
-          <Link href="/vocabulary" className="underline underline-offset-2">
-            단어장 보기
-          </Link>
-        </p>
-        <button type="button" disabled={wbCount === 0} onClick={() => begin({ kind: "wb" })} className="hsk-btn ghost mt-3 w-full py-2.5 text-[14px]">
-          {wbCount ? "10문항 풀기" : "담은 단어가 없어요"}
-        </button>
-      </section>
-
-      <section className="rounded-xl3 border border-hairline bg-surface p-4">
-        <p className="flex items-center gap-2">
-          <span aria-hidden>📄</span>
-          <b className="text-ink">문제지 풀기 · 결과 PDF로 교수님께 제출</b>
-        </p>
-        <p className="mt-0.5 text-[12.5px] text-bodytx">
-          유형을 골라 무작위로 뽑거나 문항을 직접 골라 한 화면에서 온라인으로 풀어요. 다 풀면 고른 답·정답·해설이 담긴 결과지가 나오고, PDF로 저장하거나 교수님께 제출할 수 있어요. 종이에 풀고 싶으면 빈 문제지 PDF도 받을 수 있어요. (듣기 유형은 제외)
-        </p>
-        <div className="mt-3">
-          <Seg
-            label="뽑는 방식"
-            options={[
-              { value: "random", label: "유형 골라 무작위" },
-              { value: "pick", label: "문항 직접 고르기" },
-            ]}
-            value={pickHow}
-            onChange={setPickHow}
-          />
-        </div>
-        {pickHow === "pick" ? (
-          <div className="mt-3">
-            <QuestionPicker bank={bank} level={level} selected={pickedIds} onChange={setPickedIds} />
-            <button type="button" disabled={!pickedIds.length} onClick={startSolve} className="hsk-btn mt-3 w-full py-3 text-[14px]">
-              {pickedIds.length ? `온라인으로 풀기 (${pickedIds.length}문항)` : "문항을 하나 이상 체크하세요"}
-            </button>
-            <button type="button" disabled={!pickedIds.length} onClick={makeSheet} className="hsk-btn ghost mt-2 w-full py-2.5 text-[13px]">
-              빈 문제지 PDF로 받기 (종이에 풀기)
+      {/* PC·태블릿: 왼쪽 문제 고르기 / 오른쪽 빠른 시작·정답률. 휴대폰: 차례대로 */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        {/* 문제 고르기 — 예전 '유형 카드 목록 · 유형 골라서 풀기 · 문제지 만들기' 세 군데를 하나로 */}
+        <section className="min-w-0 rounded-xl3 border border-hairline bg-surface p-4 md:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-2">
+              <span aria-hidden>🧩</span>
+              <b className="text-ink">문제 고르기</b>
+            </p>
+            <Seg label="급수" options={LEVELS} value={level} onChange={setLevel} />
+          </div>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[12.5px] text-bodytx">{pickHow === "pick" ? "풀고 싶은 문항을 직접 체크해요." : "유형을 하나 이상 눌러 고르세요. 여러 개를 고르면 섞어서 나와요."}</p>
+            <button
+              type="button"
+              onClick={() => setPickHow(pickHow === "pick" ? "random" : "pick")}
+              className="text-[12.5px] font-semibold text-seal underline underline-offset-2"
+            >
+              {pickHow === "pick" ? "← 유형으로 고르기" : "문항 직접 고르기 →"}
             </button>
           </div>
-        ) : (
-        <>
-        <div className="mt-3 space-y-3">
-          {orderedGroups().map((g) => (
-            <div key={g.label}>
-              <p className="mb-1.5 text-[11.5px] font-bold text-muted">{g.label}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {g.modes
-                  .filter((m) => m.mode !== "listen")
-                  .map((m) => {
-                    const n = count(m.mode);
-                    const on = pdfPicks.has(m.mode);
-                    return (
-                      <button
-                        key={m.mode}
-                        type="button"
-                        aria-pressed={on}
-                        disabled={!n}
-                        onClick={() =>
-                          setPdfPicks((s) => {
-                            const next = new Set(s);
-                            if (next.has(m.mode)) next.delete(m.mode);
-                            else next.add(m.mode);
-                            return next;
-                          })
-                        }
-                        className="hsk-chip disabled:opacity-40"
-                      >
-                        <span lang="zh" className="mr-1 font-cn-sans">
-                          {m.k}
-                        </span>
-                        {QLABEL_KO[m.mode]}
-                      </button>
-                    );
-                  })}
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3">
-          <p className="mb-1.5 text-[12px] font-semibold text-muted">문항 수</p>
-          <Seg
-            label="문항 수"
-            options={["10", "20", "30"].map((v) => ({ value: v, label: `${v}문항`, disabled: pdfPool < Number(v) }))}
-            value={pdfCount}
-            onChange={setPdfCount}
-          />
-        </div>
-        <button type="button" disabled={!pdfPicks.size || pdfPool < 1} onClick={startSolve} className="hsk-btn mt-3 w-full py-3 text-[14px]">
-          {pdfPicks.size ? `온라인으로 풀기 (${Math.min(Number(pdfCount), pdfPool)}문항)` : "유형을 하나 이상 고르세요"}
-        </button>
-        <button type="button" disabled={!pdfPicks.size || pdfPool < 1} onClick={makeSheet} className="hsk-btn ghost mt-2 w-full py-2.5 text-[13px]">
-          빈 문제지 PDF로 받기 (종이에 풀기)
-        </button>
-        {pdfPicks.size > 0 && pdfPool < Number(pdfCount) && (
-          <p className="mt-1.5 text-[12px] text-muted">고른 유형에서 출제 가능한 문항이 {pdfPool}개라 {pdfPool}문항으로 만들어요.</p>
-        )}
-        </>
-        )}
-      </section>
 
-      <section className="rounded-xl3 border border-hairline bg-surface p-4">
-        <p className="flex items-center gap-2">
-          <span aria-hidden>🧩</span>
-          <b className="text-ink">유형 골라서 풀기</b>
-        </p>
-        <p className="mt-0.5 text-[12.5px] text-bodytx">원하는 유형만 체크하고 5·10·15문항씩 풀어요</p>
-        <div className="mt-3 space-y-3">
-          {orderedGroups().map((g) => (
-            <div key={g.label}>
-              <p className="mb-1.5 text-[11.5px] font-bold text-muted">{g.label}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {g.modes.map((m) => {
-                  const n = count(m.mode);
-                  const on = picks.has(m.mode);
-                  return (
-                    <button
-                      key={m.mode}
-                      type="button"
-                      aria-pressed={on}
-                      disabled={!n}
-                      onClick={() =>
-                        setPicks((s) => {
-                          const next = new Set(s);
-                          if (next.has(m.mode)) next.delete(m.mode);
-                          else next.add(m.mode);
-                          return next;
-                        })
-                      }
-                      className="hsk-chip disabled:opacity-40"
-                    >
-                      <span lang="zh" className="mr-1 font-cn-sans">
-                        {m.k}
-                      </span>
-                      {QLABEL_KO[m.mode]}
+          {pickHow === "pick" ? (
+            <div className="mt-3">
+              <QuestionPicker bank={bank} level={level} selected={pickedIds} onChange={setPickedIds} />
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <button type="button" disabled={!pickedIds.length} onClick={() => begin({ kind: "picked", ids: pickedIds })} className="hsk-btn py-3 text-[14px]">
+                  {pickedIds.length ? `바로 풀기 (${pickedIds.length}문항)` : "문항을 하나 이상 체크하세요"}
+                </button>
+                <button type="button" disabled={!pickedIds.length} onClick={startSolve} className="hsk-btn ghost py-3 text-[14px]">
+                  문제지로 풀고 제출
+                </button>
+              </div>
+              <button type="button" disabled={!pickedIds.length} onClick={makeSheet} className="mt-2 w-full text-[12.5px] font-semibold text-muted underline underline-offset-2 disabled:opacity-40">
+                빈 문제지 PDF로 받기 (종이에 풀기)
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="mt-3 space-y-3">
+                {orderedGroups().map((g) => (
+                  <div key={g.label}>
+                    <p className="mb-1.5 text-[11.5px] font-bold text-muted" title={g.desc}>
+                      {g.label}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {g.modes.map((m) => {
+                        const n = count(m.mode);
+                        const on = picks.has(m.mode);
+                        const rc = reviewIds(progress, m.mode).length;
+                        return (
+                          <button
+                            key={m.mode}
+                            type="button"
+                            aria-pressed={on}
+                            disabled={!n}
+                            onClick={() => toggle(m.mode)}
+                            title={`${m.zh} · ${n}문항`}
+                            className="hsk-chip disabled:opacity-40"
+                          >
+                            <span lang="zh" className="mr-1 font-cn-sans">
+                              {m.k}
+                            </span>
+                            {QLABEL_KO[m.mode]}
+                            {rc > 0 && <span className="ml-1 rounded-full bg-seal-soft px-1.5 text-[10.5px] font-bold text-seal">🔁{rc}</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-4 border-t border-hairline pt-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[12px] font-semibold text-muted">문항 수</span>
+                  <Seg label="문항 수" options={COUNTS.map((v) => ({ value: v, label: `${v}문항` }))} value={qn} onChange={setQn} />
+                  {picks.size > 0 && (
+                    <button type="button" onClick={() => setPicks(new Set())} className="ml-auto text-[12px] text-muted underline underline-offset-2">
+                      선택 해제
                     </button>
-                  );
-                })}
+                  )}
+                </div>
+                <p className="mt-2 text-[12px] text-muted">
+                  {picks.size ? `${picks.size}개 유형 선택 · 출제 가능 ${customPool}문항` : "유형을 고르면 여기서 바로 시작해요."}
+                </p>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <button type="button" disabled={!picks.size || customPool < 1} onClick={() => begin({ kind: "custom", n: Number(qn) })} className="hsk-btn py-3 text-[14px]">
+                    {picks.size ? `바로 풀기 (${nPlay}문항)` : "유형을 하나 이상 고르세요"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!picks.size || sheetPool < 1}
+                    onClick={startSolve}
+                    title="한 화면에서 풀고 채점 → 결과지 PDF 저장·교수님께 제출 (듣기 제외)"
+                    className="hsk-btn ghost py-3 text-[14px]"
+                  >
+                    문제지로 풀고 제출{picks.size && sheetPool ? ` (${nSheet})` : ""}
+                  </button>
+                </div>
+                <button type="button" disabled={!picks.size || sheetPool < 1} onClick={makeSheet} className="mt-2 w-full text-[12.5px] font-semibold text-muted underline underline-offset-2 disabled:opacity-40">
+                  빈 문제지 PDF로 받기 (종이에 풀기 · 듣기 제외)
+                </button>
               </div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {[5, 10, 15].map((n) => (
-            <button key={n} type="button" disabled={customPool < n} onClick={() => begin({ kind: "custom", n })} className="hsk-btn ghost py-2.5 text-[14px]">
-              {n}문항
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-[12px] text-muted">
-          {picks.size ? `선택 ${picks.size}개 유형 · 출제 가능 ${customPool}문항` : "위에서 유형을 하나 이상 선택하세요."}
-        </p>
-      </section>
+            </>
+          )}
+        </section>
 
-      {regularGroups().map((g) => renderGroup(g))}
-
-      <section className="rounded-xl3 border border-hairline bg-surface p-4">
-        <h2 className="text-base text-ink">유형별 정답률</h2>
-        {!totalSeen ? (
-          <p className="mt-1 text-[12.5px] text-bodytx">아직 푼 문제가 없어요. 유형을 하나 골라 풀어보면 정답률과 자주 틀리는 유형이 쌓여요.</p>
-        ) : (
-          <>
-            <p className="mt-1 text-[13px] text-bodytx">
-              전체 정답률 <b className="text-ink">{Math.round((totalCorrect / totalSeen) * 100)}%</b> · {totalCorrect}/{totalSeen}문항
-            </p>
-            {weakest && weakest.seen >= 3 && (
-              <p className="mt-0.5 text-[12.5px] text-bodytx">
-                가장 자주 틀리는 유형은 <b className="text-seal">{QLABEL_KO[weakest.m]}</b>이에요 (정답률 {weakest.pct}%).
-              </p>
+        <aside className="mt-4 space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 lg:mt-0 lg:block lg:space-y-4">
+          {/* 빠른 시작 — 틀린 문제 복습 · 실전 모의고사 · 단어장 퀴즈 */}
+          <section className="rounded-xl3 border border-hairline bg-surface p-4">
+            <p className="mb-2 text-[13px] font-bold text-ink">⚡ 빠른 시작</p>
+            {totalReview > 0 && (
+              <button
+                type="button"
+                onClick={() => begin({ kind: "review" })}
+                className="card-pop mb-2 flex w-full items-center gap-2.5 rounded-xl2 border border-seal-soft bg-seal-soft/60 p-3 text-left"
+              >
+                <span className="text-xl" aria-hidden>
+                  🔁
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b className="block text-[14px] text-ink">틀렸던 문제 {totalReview}개 복습</b>
+                  <span className="text-[12px] text-bodytx">여러 유형을 섞어 약점만 다시</span>
+                </span>
+              </button>
             )}
-            <ul className="mt-3 space-y-1.5">
-              {stats.map((s) => (
-                <li key={s.m} className="flex items-center gap-2 text-[12.5px]">
-                  <span className="w-[7.5em] flex-none truncate text-bodytx">{QLABEL_KO[s.m]}</span>
-                  <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-2">
-                    <i
-                      className="block h-full rounded-full"
-                      style={{ width: `${s.pct ?? 0}%`, background: s.pct == null ? "transparent" : s.pct < 60 ? "var(--seal)" : "var(--jade)" }}
-                    />
-                  </span>
-                  <span className="w-[6.5em] flex-none text-right font-mono text-[11.5px] text-muted">
-                    {s.seen ? `${s.pct}% (${s.correct}/${s.seen})` : "—"}
-                  </span>
-                </li>
+            <p className="mt-1 text-[12.5px] font-semibold text-ink">🎯 실전 모의고사 <span className="font-normal text-muted">· 여러 유형 섞기</span></p>
+            <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+              {[15, 30, 45].map((n) => (
+                <button key={n} type="button" disabled={mockPool < n} onClick={() => begin({ kind: "mock", n })} className="hsk-btn ghost py-2 text-[13px]">
+                  {n}문항
+                </button>
               ))}
-            </ul>
-          </>
-        )}
-      </section>
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <p className="text-[12.5px] font-semibold text-ink">
+                📒 단어장 퀴즈 <span className="font-normal text-muted">· 담은 단어 {wbCount}개</span>
+              </p>
+              <button type="button" disabled={wbCount === 0} onClick={() => begin({ kind: "wb" })} className="hsk-btn ghost px-3 py-1.5 text-[12.5px]">
+                {wbCount ? "10문항" : "없음"}
+              </button>
+            </div>
+            <Link href="/vocabulary" className="mt-1 inline-block text-[12px] text-muted underline underline-offset-2">
+              단어장 보기
+            </Link>
+          </section>
 
-      <p className="text-[12px] leading-relaxed text-muted">
-        답을 고르면 해설이 나오고, 词语选择에서는 모든 보기의 뜻도 함께 나와요. 听力理解는 🔊 버튼으로 다시 들을 수 있어요.
-        {INCLUDE_EXAM_ITEMS
-          ? " 기출 지문 외에 새로 만든 문항은 '오리지널' 배지로 구분돼요."
-          : " 저작권 보호를 위해 오리지널·수업 변형 문항만 출제돼요."}
-      </p>
+          <section className="rounded-xl3 border border-hairline bg-surface p-4">
+            <h2 className="text-base text-ink">유형별 정답률</h2>
+            {!totalSeen ? (
+              <p className="mt-1 text-[12.5px] text-bodytx">아직 푼 문제가 없어요. 유형을 하나 골라 풀어보면 정답률과 자주 틀리는 유형이 쌓여요.</p>
+            ) : (
+              <>
+                <p className="mt-1 text-[13px] text-bodytx">
+                  전체 정답률 <b className="text-ink">{Math.round((totalCorrect / totalSeen) * 100)}%</b> · {totalCorrect}/{totalSeen}문항
+                </p>
+                {weakest && weakest.seen >= 3 && (
+                  <p className="mt-0.5 text-[12.5px] text-bodytx">
+                    가장 자주 틀리는 유형은 <b className="text-seal">{QLABEL_KO[weakest.m]}</b>이에요 (정답률 {weakest.pct}%).
+                  </p>
+                )}
+                {/* 푼 유형만 — 안 푼 유형까지 줄줄이 나오던 것을 줄였다 */}
+                <ul className="mt-3 space-y-1.5">
+                  {attempted.map((s) => (
+                    <li key={s.m} className="flex items-center gap-2 text-[12.5px]">
+                      <span className="w-[7.5em] flex-none truncate text-bodytx">{QLABEL_KO[s.m]}</span>
+                      <span className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-2">
+                        <i className="block h-full rounded-full" style={{ width: `${s.pct ?? 0}%`, background: (s.pct ?? 0) < 60 ? "var(--seal)" : "var(--jade)" }} />
+                      </span>
+                      <span className="w-[6.5em] flex-none text-right font-mono text-[11.5px] text-muted">
+                        {s.pct}% ({s.correct}/{s.seen})
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+
+          <p className="text-[12px] leading-relaxed text-muted">
+            답을 고르면 해설이 나오고, 词语选择에서는 모든 보기의 뜻도 함께 나와요. 听力理解는 🔊 버튼으로 다시 들을 수 있어요.
+            {INCLUDE_EXAM_ITEMS
+              ? " 기출 지문 외에 새로 만든 문항은 '오리지널' 배지로 구분돼요."
+              : " 저작권 보호를 위해 오리지널·수업 변형 문항만 출제돼요."}
+          </p>
+        </aside>
+      </div>
     </div>
   );
 }

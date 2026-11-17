@@ -84,6 +84,12 @@ export default async function RootLayout({
       <head>
         {/* 테마·계절을 첫 페인트 전에 적용(깜빡임 방지) */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* 학생 화면 보기 모드(📱 모바일로 보기)를 첫 페인트 전에 적용 */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{if(localStorage.getItem('en-view')==='mobile')document.documentElement.dataset.view='mobile'}catch(e){}",
+          }}
+        />
         {/* HSK 대비 사이트와 같은 글꼴 묶음. 대형 CJK 스타일시트가 첫 페인트를 막지 않도록
             media="print" 로 받아 로드 후 all 로 승격한다. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
