@@ -120,34 +120,19 @@ function AutoDeck({ label, slides, accent, pause = false }: { label: string; sli
             </div>
           ))}
         </div>
-        {slides.length > 1 && (
-          <>
-            <button
-              type="button"
-              aria-label="이전 카드"
-              onClick={() => {
-                touch();
-                go((idx - 1 + slides.length) % slides.length);
-              }}
-              className="absolute left-1.5 top-[30%] z-10 flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface/90 text-ink shadow-hsk hover:bg-surface"
-            >
-              <ChevronLeft size={18} aria-hidden />
-            </button>
-            <button
-              type="button"
-              aria-label="다음 카드"
-              onClick={() => {
-                touch();
-                go((idx + 1) % slides.length);
-              }}
-              className="absolute right-1.5 top-[30%] z-10 flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface/90 text-ink shadow-hsk hover:bg-surface"
-            >
-              <ChevronRight size={18} aria-hidden />
-            </button>
-          </>
-        )}
       </div>
       <div className="mt-2 flex items-center gap-1.5">
+        <button
+          type="button"
+          aria-label="이전 카드"
+          onClick={() => {
+            touch();
+            go((idx - 1 + slides.length) % slides.length);
+          }}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-ink hover:bg-surface-2"
+        >
+          <ChevronLeft size={15} aria-hidden />
+        </button>
         {slides.map((_, i) => (
           <button
             key={i}
@@ -160,6 +145,17 @@ function AutoDeck({ label, slides, accent, pause = false }: { label: string; sli
             {i === idx && <span key={`${idx}-${running}`} className="cn-dot-fill absolute inset-0 rounded-full" style={{ background: accent }} />}
           </button>
         ))}
+        <button
+          type="button"
+          aria-label="다음 카드"
+          onClick={() => {
+            touch();
+            go((idx + 1) % slides.length);
+          }}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-hairline bg-surface text-ink hover:bg-surface-2"
+        >
+          <ChevronRight size={15} aria-hidden />
+        </button>
         <button
           type="button"
           onClick={() => setStopped((v) => !v)}
