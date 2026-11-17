@@ -94,8 +94,10 @@ export default async function StudentLayout({
       <div className="min-h-dvh text-ink">
         <StudentShellWidth>
           <header className="sticky top-0 z-30 flex items-center gap-2 hsk-glass border-b border-hairline px-4 py-3">
+            {/* 로고 → 첫 화면(소개 페이지). 로그인 상태는 유지되고, 소개 페이지의 '로그인'을 누르면 바로 학습 홈으로 */}
             <Link
-              href="/learn"
+              href="/"
+              title="첫 화면으로"
               className="text-base font-extrabold tracking-tight text-ink"
             >
               error<span className="text-blue">note</span>
