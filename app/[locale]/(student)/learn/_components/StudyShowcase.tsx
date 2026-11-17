@@ -40,7 +40,7 @@ function todays<T>(a: T[], salt: number, n: number): T[] {
 const plain = (html?: string) => (html ?? "").replace(/<[^>]+>/g, "");
 
 /** 자동으로 옆으로 넘어가는 카드 묶음. 손가락으로 밀거나 마우스를 올리면 멈추고, 화면 밖이면 쉬어 간다. */
-function AutoDeck({ label, slides, accent, pause = false }: { label: string; slides: ReactNode[]; accent: string; pause?: boolean }) {
+function AutoDeck({ label, slides, accent, pause = false, manual = false, single = false }: { label: string; slides: ReactNode[]; accent: string; pause?: boolean; /** 자동으로 넘기지 않음 */ manual?: boolean; /** 넓은 화면에서도 1장씩 */ single?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [idx, setIdx] = useState(0);
   const [hold, setHold] = useState(false); // 사용자가 만지는 중
@@ -81,7 +81,7 @@ function AutoDeck({ label, slides, accent, pause = false }: { label: string; sli
     const s = el.querySelectorAll<HTMLElement>("[data-i]")[i];
     el.scrollTo({ left: s ? s.offsetLeft - el.offsetLeft : i * el.clientWidth, behavior: reduced ? "auto" : "smooth" });
   };
-  const running = seen && !hold && !stopped && !pause && !reduced && slides.length > 1;
+  const running = !manual && seen && !hold && !stopped && !pause && !reduced && slides.length > 1;
 
   useEffect(() => {
     if (!running) return;
@@ -112,10 +112,10 @@ function AutoDeck({ label, slides, accent, pause = false }: { label: string; sli
       onBlur={() => setHold(false)}
     >
       <div className="relative">
-        {/* 휴대폰 1장, PC·태블릿은 2장씩 보인다 */}
+        {/* 휴대폰 1장, 태블릿 2장, PC(今日热词와 반반 나눠 쓰는 칸)는 1장씩 */}
         <div ref={box} className="hsk-hsnap rounded-xl3" style={{ gap: 0 }}>
           {slides.map((s, i) => (
-            <div key={i} data-i={i} aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} className="min-w-0 md:basis-1/2! md:snap-start! md:px-1.5 md:first:pl-0 md:last:pr-0">
+            <div key={i} data-i={i} aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} className={single ? "min-w-0" : "min-w-0 md:basis-1/2! md:snap-start! md:px-1.5 md:first:pl-0 md:last:pr-0 lg:basis-full! lg:px-0!"}>
               {s}
             </div>
           ))}
@@ -156,6 +156,7 @@ function AutoDeck({ label, slides, accent, pause = false }: { label: string; sli
         >
           <ChevronRight size={15} aria-hidden />
         </button>
+        {!manual && (
         <button
           type="button"
           onClick={() => setStopped((v) => !v)}
@@ -164,6 +165,7 @@ function AutoDeck({ label, slides, accent, pause = false }: { label: string; sli
         >
           {stopped ? <Play size={12} aria-hidden /> : <Pause size={12} aria-hidden />}
         </button>
+        )}
       </div>
     </div>
   );
@@ -256,36 +258,65 @@ function TrendSlide({ t, i, n, hook, tx, onOpen }: { t: TrendItem; i: number; n:
   );
 }
 
-function GrammarSlide({ r, i, n }: { r: GrammarRule; i: number; n: number }) {
-  const unit = CONCEPT_UNITS[r.unit]?.title ?? "문법";
+/** 오늘의 문법 — 하루에 유형 하나. 가로로 긴 카드뉴스 4장(표지 → 틀린 문장·이유 → 바른 문장 → 개념)을 손으로 넘긴다. */
+function GrammarDeck({ r }: { r: GrammarRule }) {
+  const unit = CONCEPT_UNITS[r.unit];
   const [ok, ...rest] = r.fix.split(/\s*\(✗\s*/);
   const wrong = rest.join("").replace(/\)\s*$/, "");
-  return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl3 border border-hairline bg-surface">
-      <div className="relative flex aspect-[5/3] w-full flex-col justify-center bg-gradient-to-br from-jade-soft via-surface-2 to-gold-soft px-5">
-        <span className="absolute left-2.5 top-2.5 rounded-full bg-jade px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">📐 {unit}</span>
-        <span className="absolute right-2.5 top-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">
-          {i + 1}/{n}
-        </span>
-        <p className="text-[12px] font-bold text-jade-dark">{r.level === "error" ? "한국인이 자주 틀려요" : "더 자연스럽게"}</p>
-        <p className="mt-1 text-[21px] font-extrabold leading-snug text-ink">{r.title}</p>
-        {wrong && (
-          <p lang="zh" className="mt-2 font-cn text-[15px] text-seal line-through decoration-seal/60">
-            ✗ {wrong}
-          </p>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col space-y-1.5 p-3.5">
-        <p className="line-clamp-3 text-[13.5px] leading-snug text-bodytx">{r.why}</p>
-        <p lang="zh" className="border-l-2 border-jade pl-2 font-cn text-[13px] text-ink">
-          ✓ {ok}
-        </p>
-        <Link href="/grammar" className="mt-auto inline-flex items-center gap-1 pt-1 text-[12.5px] font-bold text-jade-dark">
-          문법 노트에서 더 보기 <ArrowRight size={13} aria-hidden />
-        </Link>
-      </div>
+  const frame = (n: number, body: ReactNode) => (
+    <div className="relative flex h-full min-h-[230px] flex-col justify-center overflow-hidden rounded-xl3 border border-hairline bg-gradient-to-br from-jade-soft via-surface to-gold-soft px-6 pb-6 pt-12 md:min-h-[250px] md:px-10">
+      <span className="absolute left-3 top-3 rounded-full bg-jade px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">📐 {unit?.title ?? "문법"}</span>
+      <span className="absolute right-3 top-3 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">{n}/4</span>
+      {body}
     </div>
   );
+  const slides = [
+    frame(
+      1,
+      <>
+        <p className="text-[12.5px] font-bold text-jade-dark">{r.level === "error" ? "한국인이 자주 틀려요" : "더 자연스럽게 써 봐요"}</p>
+        <p className="mt-1 text-[24px] font-extrabold leading-snug text-ink md:text-[28px]">{r.title}</p>
+        <p className="mt-3 text-[12.5px] text-muted">› 를 눌러 넘겨 보세요</p>
+      </>,
+    ),
+    frame(
+      2,
+      <>
+        <p className="text-[12.5px] font-bold text-seal">✗ 이렇게 쓰면 어색해요</p>
+        {wrong ? (
+          <p lang="zh" className="mt-1 font-cn text-[22px] text-seal line-through decoration-seal/50">{wrong}</p>
+        ) : null}
+        <p className="mt-2 max-w-[60ch] text-[14.5px] leading-relaxed text-ink">{r.why}</p>
+      </>,
+    ),
+    frame(
+      3,
+      <>
+        <p className="text-[12.5px] font-bold text-jade-dark">✓ 이렇게 고쳐요</p>
+        <p lang="zh" className="mt-1 font-cn text-[20px] leading-relaxed text-ink md:text-[22px]">{ok}</p>
+      </>,
+    ),
+    frame(
+      4,
+      <>
+        <p className="text-[12.5px] font-bold text-jade-dark">📘 개념 정리 · {unit?.title ?? "문법"}</p>
+        {unit ? (
+          <div className="grammar-concept mt-1 max-w-[70ch] text-[13.5px] leading-relaxed text-ink [&_.fa-ex]:mt-2 [&_.fa-ex]:rounded-lg [&_.fa-ex]:bg-surface/80 [&_.fa-ex]:px-3 [&_.fa-ex]:py-1.5 [&_.k]:text-[12.5px] [&_.k]:text-bodytx [&_.z]:font-cn" dangerouslySetInnerHTML={{ __html: unit.html }} />
+        ) : null}
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+          {unit?.modes?.[0] && (
+            <Link href={`/hsk-practice?start=${unit.modes[0]}`} className="inline-flex items-center gap-1 text-[13px] font-bold text-jade-dark">
+              이 유형 문제 풀기 <ArrowRight size={13} aria-hidden />
+            </Link>
+          )}
+          <Link href="/grammar" className="inline-flex items-center gap-1 text-[13px] font-bold text-bodytx">
+            문법 노트 <ArrowRight size={13} aria-hidden />
+          </Link>
+        </div>
+      </>,
+    ),
+  ];
+  return <AutoDeck label="오늘의 문법 카드뉴스" accent="var(--jade)" manual single slides={slides} />;
 }
 
 /** part="words": 사자성어·신조어 탭 카드 / part="grammar": 오늘의 문법 슬라이드 + 문법 노트 8편(홈에서 따로 놓는다) */
@@ -315,7 +346,7 @@ export default function StudyShowcase({ part = "words" }: { part?: "words" | "gr
   const trends = useMemo(() => todays((data?.trend ?? []).filter((t) => t.k && t.h.length <= 8 && /[一-鿿]/.test(t.h)), 29, PER_DAY), [data]);
   const articles = data?.grammar.articles ?? [];
   const hooks = useMemo(() => todays(XHS_HOOKS, 5, PER_DAY), []);
-  const rules = useMemo(() => todays(GRAMMAR_RULES.filter((r) => r.id !== "punct"), 47, PER_DAY), []);
+  const rule = useMemo(() => todays(GRAMMAR_RULES.filter((r) => r.id !== "punct"), 47, 1)[0], []);
   // 카드를 누르면 뜨는 설명·연습 창 — 오답 보기는 같은 종류 전체에서 뽑는다
   const [sheet, setSheet] = useState<SheetWord | null>(null);
   const idiomPool = useMemo<SheetWord[]>(() => (data?.idiom ?? []).map((item) => ({ kind: "idiom", item })), [data]);
@@ -390,7 +421,7 @@ export default function StudyShowcase({ part = "words" }: { part?: "words" | "gr
       {part === "grammar" && (
         <div role="tabpanel" className="space-y-3">
           {head(<BookOpenText size={15} aria-hidden />, tx("오늘의 문법", "Grammar of the day", "今日语法"), "/grammar", tx("문법 노트", "Grammar notes", "语法笔记"), "var(--jade)")}
-          <AutoDeck key="grammar" label={tx("오늘의 문법 카드", "Grammar cards", "今日语法卡片")} accent="var(--jade)" slides={rules.map((r, i) => <GrammarSlide key={r.id} r={r} i={i} n={rules.length} />)} />
+          {rule && <GrammarDeck r={rule} />}
 
           {/* 문법 노트 — 8편 목록 + 이어 읽기 */}
           <div className="hsk-card p-4">

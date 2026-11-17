@@ -88,8 +88,8 @@ export default async function LearnHomePage() {
 
       {user && <DueAssignmentsCard userId={user.id} />}
 
-      {/* 1줄: 핵심 학습(사자성어·신조어·문법 카드) + 今日热词(요즘 중국 신조어)를 나란히 — 태블릿·휴대폰은 위아래 */}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-5">
+      {/* 1줄: 핵심 학습(사자성어·신조어 카드) + 今日热词(요즘 중국 신조어)를 1:1 로 나란히 — 태블릿·휴대폰은 위아래 */}
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
         <div className="min-w-0">
           <StudyShowcase part="words" />
         </div>
