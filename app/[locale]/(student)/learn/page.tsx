@@ -1,4 +1,4 @@
-import { BookA, BookOpen, Bookmark, Target, Sparkles, PenLine, Layers, PencilLine, ClipboardList, Search, CalendarDays, Mic } from "lucide-react";
+import { BookA, BookOpen, Bookmark, Target, Sparkles, PenLine, Layers, PencilLine, ClipboardList, Search, CalendarDays, Mic, SpellCheck, MessagesSquare } from "lucide-react";
 import { HubGrid, type HubLink } from "@/components/student-ui";
 import { loadLearnData } from "@/lib/student-dashboard";
 import { getCurrentUser } from "@/lib/auth";
@@ -25,6 +25,8 @@ import DailyWritingCard from "@/components/hsk-practice/DailyWritingCard";
 const studyLinks = (tx: Tx): HubLink[] => [
   { href: "/hsk-study", icon: Layers, title: tx("단어 카드", "Word cards", "单词卡"), desc: tx("HSK 5·6급 간격 반복", "HSK 5–6 spaced repetition", "HSK 5·6级间隔重复"), tone: "blue" },
   { href: "/hsk-practice", icon: PencilLine, title: tx("HSK 문제", "HSK quiz", "HSK 练习题"), desc: tx("유형별·모의고사", "By type · mock exam", "分题型·模拟考试"), tone: "blue" },
+  { href: "/learn/0", icon: SpellCheck, title: tx("작문 오류 검사", "Writing check", "作文纠错"), desc: tx("쓰고 점검 → 교수님·친구 검토", "Check, then ask for a review", "检查后请老师·同学批改"), tone: "terra" },
+  { href: "/writing-review", icon: MessagesSquare, title: tx("작문 검토", "Writing reviews", "作文批改"), desc: tx("요청한 검토·검토해 줄 글", "Your requests · to review", "我的请求·待批改"), tone: "terra" },
   { href: "/assignments", icon: ClipboardList, title: tx("과제", "Assignments", "作业"), desc: tx("교수님이 낸 과제·HSK 문제", "From your professor · HSK sets", "老师布置的作业·HSK 题"), tone: "gold" },
   { href: "/graded-reading", icon: BookOpen, title: tx("맞춤 리딩", "Graded reading", "定制阅读"), desc: tx("내 약점 문법 지문", "Texts on your weak grammar", "针对弱点语法的短文"), tone: "jade" },
   { href: "/handwriting", icon: PenLine, title: tx("한자 쓰기", "Handwriting", "汉字书写"), desc: tx("획순 따라쓰기 연습", "Stroke-order practice", "笔顺跟写练习"), tone: "jade" },

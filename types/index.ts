@@ -30,6 +30,8 @@ export interface AnalysisResponse {
   session_id?: string
   /** 이번 제출로 화석화 임계(3회+)에 도달한 error_subtype 경고 목록. */
   fossilization_warnings?: FossilizationWarning[]
+  /** 점검 방식 — ai: Claude 분석 / rule: 무료 모드 규칙 기반 점검(의심, 검토로 확정) */
+  check_mode?: 'ai' | 'rule'
 }
 
 export interface IclExample {

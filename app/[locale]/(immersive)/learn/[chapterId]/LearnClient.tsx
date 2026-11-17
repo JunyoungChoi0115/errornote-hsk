@@ -7,6 +7,7 @@ import DocumentEditor from "@/components/learn/DocumentEditor";
 import AnnotatedText from "@/components/learn/AnnotatedText";
 import ErrorPanel from "@/components/learn/ErrorPanel";
 import TutorChat from "@/components/learn/TutorChat";
+import ReviewRequestPanel from "@/components/learn/ReviewRequestPanel";
 import { useSound } from "@/components/gamification/SoundManager";
 import { fetchOrEnqueue, isQueuedSentinel } from "@/lib/offline-queue";
 import type {
@@ -26,6 +27,8 @@ interface Props {
   entryMode?: WorkspaceEntryMode;
   hskContext?: HskEntryContext;
   hotwordContext?: HotwordEntryContext;
+  /** AI(Claude) 키가 있는지 — 없으면 규칙 점검 + 교수자·동료 검토 요청(채팅 대신) */
+  aiOn?: boolean;
 }
 
 // 각 패널 공통 — HSK 화면과 같은 카드(둥근 테두리+그림자)로, 뒤로 계절 배경이 비치게.
@@ -38,12 +41,13 @@ export default function LearnClient({
   entryMode,
   hskContext,
   hotwordContext,
+  aiOn = true,
 }: Props) {
   const t = useTranslations("pages.student.learn");
   const chapterNumber = Number(chapterId);
   const { play } = useSound();
   // 입장 모드면 AI가 첫 문제/단어를 제시하는 채팅부터 보여준다(모바일 기본 탭).
-  const [tab, setTab] = useState<Tab>(entryMode ? "chat" : "doc");
+  const [tab, setTab] = useState<Tab>(entryMode && aiOn ? "chat" : "doc");
   const [draft, setDraft] = useState("");
   const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
@@ -171,6 +175,11 @@ export default function LearnClient({
                   {t("editAgain")}
                 </button>
               </div>
+              {analysis.check_mode === "rule" && (
+                <p className="border-b border-hairline bg-gold/15 px-4 py-2 text-[12.5px] leading-relaxed text-bodytx">
+                  🔎 무료 규칙 점검 결과예요 — 표시된 곳은 <b>의심</b>이에요. 정확한 확인은 교수님·친구에게 검토를 요청하세요.
+                </p>
+              )}
               <div className="min-h-0 flex-1 overflow-auto">
                 <AnnotatedText
                   annotatedText={analysis.annotated_text}
@@ -224,13 +233,17 @@ export default function LearnClient({
         <section
           className={`${tab === "chat" ? "flex" : "hidden"} ${PANE} lg:col-start-2 lg:row-start-2`}
         >
-          <TutorChat
-            focusedError={focusedError}
-            chapterNumber={chapterNumber}
-            entryMode={entryMode}
-            hskContext={hskContext}
-            hotwordContext={hotwordContext}
-          />
+          {aiOn ? (
+            <TutorChat
+              focusedError={focusedError}
+              chapterNumber={chapterNumber}
+              entryMode={entryMode}
+              hskContext={hskContext}
+              hotwordContext={hotwordContext}
+            />
+          ) : (
+            <ReviewRequestPanel sessionId={analysis?.session_id ?? null} />
+          )}
         </section>
       </div>
 
@@ -283,7 +296,7 @@ export default function LearnClient({
           [
             { id: "doc", label: t("tabs.document") },
             { id: "errors", label: t("tabs.errors") },
-            { id: "chat", label: t("tabs.chat") },
+            { id: "chat", label: aiOn ? t("tabs.chat") : "검토 요청" },
           ] as const
         ).map((tab2) => (
           <button

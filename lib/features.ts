@@ -41,7 +41,7 @@ export const FEATURES: FeatureDef[] = [
   { key: 'data-export', label: '데이터 내보내기', routes: ['/data-export'], state: 'ready' },
 
   // ── 미비·보수 필요 ──
-  { key: 'error-check', label: 'AI 작문 오류 검사', routes: [], state: 'wip', note: 'AI 키가 필요해 무료 모드에선 동작하지 않아요(도구 탭 카드만 숨김).' },
+  { key: 'error-check', label: '작문 오류 검사 + 교수자·동료 검토', routes: ['/writing-review'], state: 'ready', note: '무료 모드: 규칙 기반 점검(의심) → 교수님·같은 반 친구가 확정·수정·추가(2026-11-17).' },
   { key: 'quick-ask', label: '빠른 질문', routes: ['/quick-ask'], state: 'wip', note: 'AI 키 필요 — 무료 모드에선 안내문만 나와요.' },
   { key: 'translate', label: '번역 비교', routes: ['/translate'], state: 'wip', note: 'AI·번역 API 키 필요.' },
   { key: 'analyze-url', label: '기사 URL 분석', routes: ['/analyze-url'], state: 'wip', note: 'AI 키 필요.' },
@@ -66,6 +66,7 @@ export const FEATURES: FeatureDef[] = [
   { audience: 'professor', key: 'p-classes', label: '수업 관리 (반 만들기·초대 코드·학생 명단)', routes: ['/classes'], state: 'ready' },
   { audience: 'professor', key: 'p-hsk-assign', label: 'HSK 문제 배포·제출 확인', routes: ['/hsk-assign'], state: 'ready' },
   { audience: 'professor', key: 'p-inbox', label: '알림함', routes: ['/inbox'], state: 'ready' },
+  { audience: 'professor', key: 'p-writing-review', label: '작문 검토(학생 요청)', routes: ['/writing-review'], state: 'ready' },
   // ── 미비·보수 필요 ──
   { audience: 'professor', key: 'p-assignments', label: '작문 과제', routes: ['/classes/*/assignments'], state: 'wip', note: '학생 제출을 AI가 채점하는 구조라 무료 모드에선 채점이 안 돼요. HSK 문제 배포로 대신 쓰는 중.' },
   { audience: 'professor', key: 'p-rubrics', label: '루브릭', routes: ['/classes/*/rubrics'], state: 'wip', note: '루브릭 평가가 AI에 의존해요.' },

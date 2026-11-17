@@ -25,6 +25,11 @@ vi.mock('@/lib/analysis', () => ({
   analyzeDraft: vi.fn()
 }))
 
+// 이 테스트는 AI 분석 경로를 검증한다(무료 모드 규칙 점검 경로는 lib/rule-analysis)
+vi.mock('@/lib/ai-available', () => ({
+  isAiConfigured: () => true
+}))
+
 vi.mock('@/lib/sessions', () => ({
   createSession: vi.fn()
 }))

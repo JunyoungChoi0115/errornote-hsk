@@ -2668,6 +2668,40 @@ export type Database = {
           },
         ]
       }
+      writing_reviews: {
+        Row: {
+          id: string
+          session_id: string
+          student_id: string
+          class_id: string | null
+          reviewer_id: string
+          reviewer_kind: 'professor' | 'peer'
+          request_note: string | null
+          status: 'requested' | 'reviewed'
+          review_comment: string | null
+          reviewed_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          session_id: string
+          student_id: string
+          class_id?: string | null
+          reviewer_id: string
+          reviewer_kind: 'professor' | 'peer'
+          request_note?: string | null
+          status?: 'requested' | 'reviewed'
+          review_comment?: string | null
+          reviewed_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          status?: 'requested' | 'reviewed'
+          review_comment?: string | null
+          reviewed_at?: string | null
+        }
+        Relationships: []
+      }
       hsk_answer_overrides: {
         Row: {
           id: string

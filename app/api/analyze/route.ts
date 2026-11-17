@@ -11,6 +11,7 @@ import { recordDexEncounter } from '@/lib/error-dex'
 import { addLeaguePoints, LEAGUE_POINTS_PER_SUBMISSION } from '@/lib/league'
 import type { AnalyzeRequest, AnalysisResponse, FossilizationWarning, IclExample } from '@/types'
 import { isAiConfigured } from '@/lib/ai-available'
+import { ruleAnalyze } from '@/lib/rule-analysis'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -21,13 +22,8 @@ const MAX_DRAFT_LENGTH = 8000
 type AnalyzeBody = Omit<AnalyzeRequest, 'studentId'>
 
 export async function POST(req: Request) {
-  // 무료 모드(AI 키 없음): 분석 대신 안내
-  if (!isAiConfigured()) {
-    return NextResponse.json(
-      { error: 'AI 분석은 지금 꺼져 있어요(무료 모드). 작문은 저장해 두고, HSK 문제·단어·오답 복습을 이용해 주세요.', code: 'ai_off' },
-      { status: 503 },
-    )
-  }
+  // 무료 모드(AI 키 없음): Claude 대신 규칙 기반 점검으로 같은 모양의 결과를 만든다(의심 → 교수자·동료 검토로 확정)
+  const aiOn = isAiConfigured()
   let body: Partial<AnalyzeBody>
   try {
     body = (await req.json()) as Partial<AnalyzeBody>
@@ -66,15 +62,17 @@ export async function POST(req: Request) {
       ...(chapterCfg?.iclExamples ?? [])
     ]
 
-    const analysis = await analyzeDraft({
-      studentId: auth.userId,
-      classId: body.classId,
-      chapterNumber: body.chapterNumber,
-      draftText,
-      corpus: body.corpus,
-      iclExamples: mergedIcl.length > 0 ? mergedIcl : undefined,
-      chapterFocus: mergedFocus || undefined
-    })
+    const analysis = aiOn
+      ? await analyzeDraft({
+          studentId: auth.userId,
+          classId: body.classId,
+          chapterNumber: body.chapterNumber,
+          draftText,
+          corpus: body.corpus,
+          iclExamples: mergedIcl.length > 0 ? mergedIcl : undefined,
+          chapterFocus: mergedFocus || undefined
+        })
+      : ruleAnalyze(draftText)
 
     // 영속화 — 세션 → 오류 카드. 하나라도 실패하면 500 으로 노출한다.
     const sessionId = await createSession({
@@ -129,7 +127,8 @@ export async function POST(req: Request) {
     const response: AnalysisResponse = {
       ...analysis,
       session_id: sessionId,
-      fossilization_warnings: fossilization_warnings.length > 0 ? fossilization_warnings : undefined
+      fossilization_warnings: fossilization_warnings.length > 0 ? fossilization_warnings : undefined,
+      check_mode: aiOn ? 'ai' : 'rule'
     }
     return NextResponse.json(response)
   } catch (err) {

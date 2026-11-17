@@ -9,6 +9,7 @@ import type {
   WorkspaceEntryMode,
 } from "@/types";
 import LearnClient from "./LearnClient";
+import { isAiConfigured } from "@/lib/ai-available";
 
 interface EnrollmentRow {
   class_id: string;
@@ -123,6 +124,7 @@ export default async function LearnPage(props: {
       entryMode={entry.entryMode}
       hskContext={entry.hskContext}
       hotwordContext={entry.hotwordContext}
+      aiOn={isAiConfigured()}
     />
   );
 }

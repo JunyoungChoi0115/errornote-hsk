@@ -40,6 +40,8 @@ const STUDENT_PREFIXES = [
   '/trends',
   '/grammar',
   '/friends',
+  // 작문 검토(교수자·동료) — 교수도 열 수 있다(학생 화면 미리보기와 같은 규칙)
+  '/writing-review',
   // '/hsk-admin' 은 교수 계정 운영자도 열 수 있게 가드에서 뺐다(API 가 hsk_admins 로 막는다).
 ]
 
