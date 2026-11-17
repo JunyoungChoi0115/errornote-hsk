@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase'
 import { createInAppNotification } from '@/lib/in-app-notifications'
 import { REVIEW_STEP, REVIEW_SUBTYPES, type ReviewCard, type ReviewDetail } from '@/lib/writing-review'
 import { RULE_STEP } from '@/lib/rule-analysis'
-import type { Json } from '@/types/database'
+import type { Database, Json } from '@/types/database'
 
 export const runtime = 'nodejs'
 
@@ -143,14 +143,14 @@ export async function PATCH(req: Request, ctx: Ctx) {
       continue
     }
     const prev = steps(ownMap.get(e.id) as Json).filter((s) => s.step !== REVIEW_STEP)
-    const patch: Record<string, unknown> = { cot_reasoning: [{ step: REVIEW_STEP, content: who }, ...prev] as unknown as Json }
+    const patch: Database['public']['Tables']['error_cards']['Update'] = { cot_reasoning: [{ step: REVIEW_STEP, content: who }, ...prev] as unknown as Json }
     if (e.action === 'edit') {
       const span = clip(e.error_span, 200)
       const sub = clip(e.error_subtype, 60)
       if (span) patch.error_span = span
       if (sub) {
         patch.error_subtype = sub
-        patch.error_type = typeOf(sub)
+        patch.error_type = typeOf(sub) as 'grammar' | 'vocab'
       }
       patch.correction = clip(e.correction, 500) || null
       patch.explanation = clip(e.explanation, 1000) || null
