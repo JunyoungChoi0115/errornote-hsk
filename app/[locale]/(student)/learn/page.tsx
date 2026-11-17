@@ -1,4 +1,4 @@
-import { BookA, BookOpen, Bookmark, Target, Sparkles, PenLine, ClipboardList, Search, CalendarDays, Mic, SpellCheck, MessagesSquare, Users } from "lucide-react";
+import { BookA, BookOpen, Trophy, Bookmark, Sparkles, PenLine, ClipboardList, Search, CalendarDays, Mic, SpellCheck, MessagesSquare, Users } from "lucide-react";
 import { QuickLinks, type QuickGroup } from "@/components/student-ui";
 import { loadLearnData } from "@/lib/student-dashboard";
 import { getCurrentUser } from "@/lib/auth";
@@ -7,7 +7,6 @@ import { txFor, type Tx } from "@/lib/ui-i18n";
 import CardNewsRail from "./_components/CardNewsRail";
 import GoalCard from "./_components/GoalCard";
 import TrendWordCard from "./_components/TrendWordCard";
-import HskEntryCard from "./_components/HskEntryCard";
 import LearnEmptyState from "./_components/LearnEmptyState";
 import DueAssignmentsCard from "./_components/DueAssignmentsCard";
 import StudyShowcase from "./_components/StudyShowcase";
@@ -36,12 +35,12 @@ const quickGroups = (tx: Tx, tasks: Tasks): QuickGroup[] => [
   {
     title: tx("연습", "Practice", "练习"),
     links: [
+      { href: "/hsk", icon: Trophy, title: tx("실전 HSK", "HSK mock test", "HSK 实战"), desc: tx("급수·영역 골라 실전처럼", "Pick level & area, test mode", "选级别·领域，实战练习"), tone: "blue" },
       { href: "/assignments", icon: ClipboardList, title: tx("과제", "Assignments", "作业"), desc: tx("교수님이 낸 과제·HSK 문제", "From your professor", "老师布置的作业"), tone: "gold", badge: tasks?.assignmentDueInDays != null ? `D-${tasks.assignmentDueInDays}` : undefined },
       { href: "/graded-reading", icon: BookOpen, title: tx("맞춤 리딩", "Reading", "定制阅读"), desc: tx("내 약점 문법 지문", "Texts on your weak grammar", "针对弱点语法的短文"), tone: "jade" },
       { href: "/handwriting", icon: PenLine, title: tx("한자 쓰기", "Handwriting", "汉字书写"), desc: tx("획순 따라쓰기", "Stroke order", "笔顺跟写"), tone: "jade" },
       { href: "/pronunciation", icon: Mic, title: tx("발음 연습", "Pronunciation", "发音练习"), desc: tx("따라 읽고 성조 피드백", "Tone feedback", "声调反馈"), tone: "terra" },
       { href: "/weekly-suggestions", icon: Sparkles, title: tx("주간 추천", "Weekly picks", "每周推荐"), desc: tx("이번 주 맞춤 학습", "This week's plan", "本周定制学习"), tone: "gold" },
-      { href: "/goals", icon: Target, title: tx("목표", "Goals", "目标"), desc: tx("학습 목표 관리", "Manage goals", "管理目标"), tone: "jade" },
     ],
   },
   {
@@ -89,15 +88,15 @@ export default async function LearnHomePage() {
 
       {user && <DueAssignmentsCard userId={user.id} />}
 
-      {/* PC(1024px~): 왼쪽 넓은 열(핵심 학습·실전 HSK·今日热词) + 오른쪽 열(오늘 목표·오늘의 작문·바로가기).
-          태블릿·휴대폰: 한 줄로 차례대로 쌓인다. */}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+      {/* PC(1024px~): 왼쪽 넓은 열(핵심 학습 → 오늘의 작문·今日热词 한 줄) + 오른쪽 열(오늘 목표·바로가기).
+          태블릿·휴대폰: 한 줄로 차례대로 쌓인다. 실전 HSK 는 /hsk 로 따로 뺐다(바로가기). */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-5">
-          {/* 핵심 학습 — 사자성어 · 신조어 · 문법 노트 */}
+          {/* 핵심 학습 — 사자성어 · 신조어 · 문법 탭 */}
           <StudyShowcase />
           {active && data ? (
-            <div className="grid gap-5 md:grid-cols-2 md:items-start lg:grid-cols-1 xl:grid-cols-2">
-              <HskEntryCard chapterId={data.today.chapterId} />
+            <div className="grid gap-5 md:grid-cols-2 md:items-start">
+              <DailyWritingCard />
               <TrendWordCard />
             </div>
           ) : (
@@ -106,13 +105,8 @@ export default async function LearnHomePage() {
         </div>
 
         <aside className="mt-5 space-y-4 lg:mt-0">
-          {active && data && (
-            <>
-              {/* 오늘의 목표: 작문 1편 · HSK 문제 10문항 · 단어 카드 10장 (무료 학습 기준) */}
-              <GoalCard streakDays={data.streakDays} gems={data.gems} />
-              <DailyWritingCard />
-            </>
-          )}
+          {/* 오늘의 목표: 작문 1편 · HSK 문제 10문항 · 단어 카드 10장 (무료 학습 기준) */}
+          {active && data && <GoalCard streakDays={data.streakDays} gems={data.gems} />}
           <QuickLinks title={tx("바로가기", "Shortcuts", "快捷入口")} groups={GROUPS} />
           {active && data && !fa.hiddenKeys.includes("cardnews") && data.cardNews.length > 0 && <CardNewsRail items={data.cardNews} />}
         </aside>

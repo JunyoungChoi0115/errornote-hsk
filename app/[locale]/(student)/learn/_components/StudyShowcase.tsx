@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, BookOpenText, Flame, Library, Pause, Play } from "lucide-react";
+import { ArrowRight, BookOpenText, ChevronLeft, ChevronRight, Flame, Library, Pause, Play } from "lucide-react";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { txFor } from "@/lib/ui-i18n";
@@ -11,11 +11,15 @@ import type { IdiomItem, TrendItem } from "@/lib/hsk-practice/types";
 import IdiomArt from "@/components/learn/art/IdiomArt";
 import TrendArt from "@/components/learn/art/TrendArt";
 import WordSheet, { type SheetWord } from "@/components/learn/WordSheet";
+import { GRAMMAR_RULES, type GrammarRule } from "@/lib/hsk-practice/grammar-check";
+import { CONCEPT_UNITS } from "@/lib/hsk-practice/concepts";
 
-// 홈 '핵심 학습' — 사자성어·신조어를 그림이 있는 카드뉴스로 오늘 5장씩 자동으로 넘겨 보여 주고,
-// 문법 노트는 8편 목록(이어 읽기)으로 보여 준다.
+// 홈 '핵심 학습' — [사자성어 | 신조어 | 문법] 탭. 탭마다 오늘의 카드 5장을 자동으로 넘겨 보여 주고(‹ › 로 직접 넘기기도),
+// 문법 탭은 '한국인이 자주 틀리는 문법'(작문 검사 규칙) 카드 + 문법 노트 8편 목록(이어 읽기).
 
 export const GRAMMAR_LAST_KEY = "en-grammar-last-v1";
+const TAB_KEY = "en-showcase-tab-v1";
+type Tab = "idiom" | "trend" | "grammar";
 const PER_DAY = 5;
 const SLIDE_MS = 5000;
 
@@ -49,23 +53,33 @@ function AutoDeck({ label, slides, accent, pause = false }: { label: string; sli
     setReduced(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
     const el = box.current;
     if (!el) return;
+    // 지금 보이는 카드 중 맨 왼쪽 것을 현재 카드로(PC·태블릿은 2장씩 보인다)
+    const vis = new Set<number>();
     const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && setIdx(Number((e.target as HTMLElement).dataset.i))),
+      (es) => {
+        es.forEach((e) => {
+          const n = Number((e.target as HTMLElement).dataset.i);
+          if (e.isIntersecting) vis.add(n);
+          else vis.delete(n);
+        });
+        if (vis.size) setIdx(Math.min(...vis));
+      },
       { root: el, threshold: 0.6 },
     );
     el.querySelectorAll("[data-i]").forEach((s) => io.observe(s));
-    const vis = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 });
-    vis.observe(el);
+    const onScreen = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 });
+    onScreen.observe(el);
     return () => {
       io.disconnect();
-      vis.disconnect();
+      onScreen.disconnect();
     };
   }, [slides.length]);
 
   const go = (i: number) => {
     const el = box.current;
     if (!el) return;
-    el.scrollTo({ left: i * el.clientWidth, behavior: reduced ? "auto" : "smooth" });
+    const s = el.querySelectorAll<HTMLElement>("[data-i]")[i];
+    el.scrollTo({ left: s ? s.offsetLeft - el.offsetLeft : i * el.clientWidth, behavior: reduced ? "auto" : "smooth" });
   };
   const running = seen && !hold && !stopped && !pause && !reduced && slides.length > 1;
 
@@ -97,12 +111,41 @@ function AutoDeck({ label, slides, accent, pause = false }: { label: string; sli
       onFocus={() => setHold(true)}
       onBlur={() => setHold(false)}
     >
-      <div ref={box} className="hsk-hsnap rounded-xl3" style={{ gap: 0 }}>
-        {slides.map((s, i) => (
-          <div key={i} data-i={i} aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} className="min-w-0">
-            {s}
-          </div>
-        ))}
+      <div className="relative">
+        {/* 휴대폰 1장, PC·태블릿은 2장씩 보인다 */}
+        <div ref={box} className="hsk-hsnap rounded-xl3" style={{ gap: 0 }}>
+          {slides.map((s, i) => (
+            <div key={i} data-i={i} aria-roledescription="slide" aria-label={`${i + 1} / ${slides.length}`} className="min-w-0 md:basis-1/2! md:snap-start! md:px-1.5 md:first:pl-0 md:last:pr-0">
+              {s}
+            </div>
+          ))}
+        </div>
+        {slides.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="이전 카드"
+              onClick={() => {
+                touch();
+                go((idx - 1 + slides.length) % slides.length);
+              }}
+              className="absolute left-1.5 top-[30%] z-10 flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface/90 text-ink shadow-hsk hover:bg-surface"
+            >
+              <ChevronLeft size={18} aria-hidden />
+            </button>
+            <button
+              type="button"
+              aria-label="다음 카드"
+              onClick={() => {
+                touch();
+                go((idx + 1) % slides.length);
+              }}
+              className="absolute right-1.5 top-[30%] z-10 flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-surface/90 text-ink shadow-hsk hover:bg-surface"
+            >
+              <ChevronRight size={18} aria-hidden />
+            </button>
+          </>
+        )}
       </div>
       <div className="mt-2 flex items-center gap-1.5">
         {slides.map((_, i) => (
@@ -217,12 +260,53 @@ function TrendSlide({ t, i, n, hook, tx, onOpen }: { t: TrendItem; i: number; n:
   );
 }
 
+function GrammarSlide({ r, i, n }: { r: GrammarRule; i: number; n: number }) {
+  const unit = CONCEPT_UNITS[r.unit]?.title ?? "문법";
+  const [ok, ...rest] = r.fix.split(/\s*\(✗\s*/);
+  const wrong = rest.join("").replace(/\)\s*$/, "");
+  return (
+    <div className="flex h-full flex-col overflow-hidden rounded-xl3 border border-hairline bg-surface">
+      <div className="relative flex aspect-[5/3] w-full flex-col justify-center bg-gradient-to-br from-jade-soft via-surface-2 to-gold-soft px-5">
+        <span className="absolute left-2.5 top-2.5 rounded-full bg-jade px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">📐 {unit}</span>
+        <span className="absolute right-2.5 top-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">
+          {i + 1}/{n}
+        </span>
+        <p className="text-[12px] font-bold text-jade-dark">{r.level === "error" ? "한국인이 자주 틀려요" : "더 자연스럽게"}</p>
+        <p className="mt-1 text-[21px] font-extrabold leading-snug text-ink">{r.title}</p>
+        {wrong && (
+          <p lang="zh" className="mt-2 font-cn text-[15px] text-seal line-through decoration-seal/60">
+            ✗ {wrong}
+          </p>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col space-y-1.5 p-3.5">
+        <p className="line-clamp-3 text-[13.5px] leading-snug text-bodytx">{r.why}</p>
+        <p lang="zh" className="border-l-2 border-jade pl-2 font-cn text-[13px] text-ink">
+          ✓ {ok}
+        </p>
+        <Link href="/grammar" className="mt-auto inline-flex items-center gap-1 pt-1 text-[12.5px] font-bold text-jade-dark">
+          문법 노트에서 더 보기 <ArrowRight size={13} aria-hidden />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export default function StudyShowcase() {
   const tx = txFor(useLocale());
   const { data } = useHskData("idiom", "trend", "grammar");
   const [last, setLast] = useState<number | null>(null);
+  const [tab, setTabState] = useState<Tab>("idiom");
+  const setTab = (t: Tab) => {
+    setTabState(t);
+    try {
+      window.localStorage.setItem(TAB_KEY, t);
+    } catch {}
+  };
   useEffect(() => {
     try {
+      const t = window.localStorage.getItem(TAB_KEY);
+      if (t === "idiom" || t === "trend" || t === "grammar") setTabState(t);
       const v = window.localStorage.getItem(GRAMMAR_LAST_KEY);
       if (v != null) setLast(Number(v));
     } catch {
@@ -234,6 +318,7 @@ export default function StudyShowcase() {
   const trends = useMemo(() => todays((data?.trend ?? []).filter((t) => t.k && t.h.length <= 8 && /[一-鿿]/.test(t.h)), 29, PER_DAY), [data]);
   const articles = data?.grammar.articles ?? [];
   const hooks = useMemo(() => todays(XHS_HOOKS, 5, PER_DAY), []);
+  const rules = useMemo(() => todays(GRAMMAR_RULES.filter((r) => r.id !== "punct"), 47, PER_DAY), []);
   // 카드를 누르면 뜨는 설명·연습 창 — 오답 보기는 같은 종류 전체에서 뽑는다
   const [sheet, setSheet] = useState<SheetWord | null>(null);
   const idiomPool = useMemo<SheetWord[]>(() => (data?.idiom ?? []).map((item) => ({ kind: "idiom", item })), [data]);
@@ -260,53 +345,83 @@ export default function StudyShowcase() {
         <p className="text-[12px] text-muted">{tx("오늘의 카드뉴스 · 매일 바뀌어요", "Today's cards · new every day", "今日卡片 · 每天更新")}</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div>
-          {head(<Library size={15} aria-hidden />, tx("오늘의 사자성어", "Idioms of the day", "今日成语"), "/idioms", tx("100선 전체", "All 100", "全部 100 条"), "#3f6fc0")}
-          {idioms.length ? (
-            <AutoDeck label={tx("오늘의 사자성어 카드뉴스", "Idiom cards", "今日成语卡片")} accent="#3f6fc0" pause={!!sheet} slides={idioms.map((it, i) => <IdiomSlide key={it.h} it={it} i={i} n={idioms.length} tx={tx} onOpen={() => setSheet({ kind: "idiom", item: it })} />)} />
-          ) : (
-            skeleton
-          )}
-        </div>
-        <div>
-          {head(<Flame size={15} aria-hidden />, tx("오늘의 신조어", "Buzzwords of the day", "今日新词"), "/trends", tx(`${data ? data.trend.length : ""}개 전체`, "Browse all", "全部新词"), "#d4502f")}
-          {trends.length ? (
-            <AutoDeck label={tx("오늘의 신조어 카드뉴스", "Buzzword cards", "今日新词卡片")} accent="#d4502f" pause={!!sheet} slides={trends.map((t, i) => <TrendSlide key={t.h} t={t} i={i} n={trends.length} hook={hooks[i] ?? ""} tx={tx} onOpen={() => setSheet({ kind: "trend", item: t })} />)} />
-          ) : (
-            skeleton
-          )}
-        </div>
+      <div role="tablist" aria-label={tx("핵심 학습 종류", "Study type", "学习类型")} className="flex gap-1 rounded-full border border-hairline bg-surface p-1">
+        {(
+          [
+            ["idiom", tx("사자성어", "Idioms", "成语"), "#3f6fc0"],
+            ["trend", tx("신조어", "Buzzwords", "新词"), "#d4502f"],
+            ["grammar", tx("문법", "Grammar", "语法"), "var(--jade)"],
+          ] as const
+        ).map(([k, label, c]) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={`flex-1 rounded-full py-1.5 text-[13px] font-bold transition-colors ${tab === k ? "text-white shadow-sm" : "text-bodytx hover:text-ink"}`}
+            style={tab === k ? { background: c } : undefined}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
-      {/* 문법 노트 — 8편 가로 목록 + 이어 읽기 */}
-      <div className="hsk-card p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-jade-dark">
-            <BookOpenText size={15} aria-hidden /> {tx("문법 노트 · 문장성분 8편", "Grammar notes · 8 lessons", "语法笔记 · 8 篇")}
-          </h3>
-          <Link href={last != null ? `/grammar#g${last}` : "/grammar"} className="inline-flex items-center gap-1 rounded-full bg-jade px-3 py-1 text-[12.5px] font-bold text-white">
-            {last != null ? tx(`${last + 1}편 이어 읽기`, "Continue", "继续阅读") : tx("처음부터 읽기", "Start reading", "开始阅读")} <ArrowRight size={13} aria-hidden />
-          </Link>
+      {tab === "idiom" && (
+        <div role="tabpanel">
+          {head(<Library size={15} aria-hidden />, tx("오늘의 사자성어", "Idioms of the day", "今日成语"), "/idioms", tx("100선 전체", "All 100", "全部 100 条"), "#3f6fc0")}
+          {idioms.length ? (
+            <AutoDeck key="idiom" label={tx("오늘의 사자성어 카드뉴스", "Idiom cards", "今日成语卡片")} accent="#3f6fc0" pause={!!sheet} slides={idioms.map((it, i) => <IdiomSlide key={it.h} it={it} i={i} n={idioms.length} tx={tx} onOpen={() => setSheet({ kind: "idiom", item: it })} />)} />
+          ) : (
+            skeleton
+          )}
         </div>
-        {articles.length ? (
-          <ol className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-            {articles.slice(0, 8).map((a, i) => (
-              <li key={a.title}>
-                <Link
-                  href={`/grammar#g${i}`}
-                  className={`flex h-full items-center gap-2 rounded-xl2 border px-2.5 py-2 text-[12.5px] transition-colors hover:border-jade ${last === i ? "border-jade bg-jade-soft font-bold text-ink" : "border-hairline bg-surface text-bodytx"}`}
-                >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-jade/15 text-[11px] font-bold tabular-nums text-jade-dark">{i + 1}</span>
-                  <span className="min-w-0 truncate">{a.title.split(" — ")[0]}</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <div className="mt-3 h-20 animate-pulse rounded-xl2 bg-ivory" aria-hidden />
-        )}
-      </div>
+      )}
+      {tab === "trend" && (
+        <div role="tabpanel">
+          {head(<Flame size={15} aria-hidden />, tx("오늘의 신조어", "Buzzwords of the day", "今日新词"), "/trends", tx(`${data ? data.trend.length : ""}개 전체`, "Browse all", "全部新词"), "#d4502f")}
+          {trends.length ? (
+            <AutoDeck key="trend" label={tx("오늘의 신조어 카드뉴스", "Buzzword cards", "今日新词卡片")} accent="#d4502f" pause={!!sheet} slides={trends.map((t, i) => <TrendSlide key={t.h} t={t} i={i} n={trends.length} hook={hooks[i] ?? ""} tx={tx} onOpen={() => setSheet({ kind: "trend", item: t })} />)} />
+          ) : (
+            skeleton
+          )}
+        </div>
+      )}
+      {tab === "grammar" && (
+        <div role="tabpanel" className="space-y-3">
+          {head(<BookOpenText size={15} aria-hidden />, tx("오늘의 문법", "Grammar of the day", "今日语法"), "/grammar", tx("문법 노트", "Grammar notes", "语法笔记"), "var(--jade)")}
+          <AutoDeck key="grammar" label={tx("오늘의 문법 카드", "Grammar cards", "今日语法卡片")} accent="var(--jade)" slides={rules.map((r, i) => <GrammarSlide key={r.id} r={r} i={i} n={rules.length} />)} />
+
+          {/* 문법 노트 — 8편 목록 + 이어 읽기 */}
+          <div className="hsk-card p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-jade-dark">
+                <BookOpenText size={15} aria-hidden /> {tx("문법 노트 · 문장성분 8편", "Grammar notes · 8 lessons", "语法笔记 · 8 篇")}
+              </h3>
+              <Link href={last != null ? `/grammar#g${last}` : "/grammar"} className="inline-flex items-center gap-1 rounded-full bg-jade px-3 py-1 text-[12.5px] font-bold text-white">
+                {last != null ? tx(`${last + 1}편 이어 읽기`, "Continue", "继续阅读") : tx("처음부터 읽기", "Start reading", "开始阅读")} <ArrowRight size={13} aria-hidden />
+              </Link>
+            </div>
+            {articles.length ? (
+              <ol className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                {articles.slice(0, 8).map((a, i) => (
+                  <li key={a.title}>
+                    <Link
+                      href={`/grammar#g${i}`}
+                      className={`flex h-full items-center gap-2 rounded-xl2 border px-2.5 py-2 text-[12.5px] transition-colors hover:border-jade ${last === i ? "border-jade bg-jade-soft font-bold text-ink" : "border-hairline bg-surface text-bodytx"}`}
+                    >
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-jade/15 text-[11px] font-bold tabular-nums text-jade-dark">{i + 1}</span>
+                      <span className="min-w-0 truncate">{a.title.split(" — ")[0]}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div className="mt-3 h-20 animate-pulse rounded-xl2 bg-ivory" aria-hidden />
+            )}
+          </div>
+        </div>
+      )}
       {sheet && <WordSheet word={sheet} pool={sheet.kind === "idiom" ? idiomPool : trendPool} onClose={() => setSheet(null)} />}
     </section>
   );

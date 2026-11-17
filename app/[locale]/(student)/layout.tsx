@@ -26,6 +26,7 @@ const SIDE_MAIN: SideItem[] = [
   { href: "/growth", label: ["성장", "Growth", "成长"] },
 ];
 const SIDE_MORE: SideItem[] = [
+  { href: "/hsk", label: ["실전 HSK", "HSK mock test", "HSK 实战"] },
   { href: "/learn/0", label: ["작문 오류 검사", "Writing check", "作文纠错"] },
   { href: "/writing-review", label: ["작문 검토", "Writing reviews", "作文批改"] },
   { href: "/assignments", label: ["과제", "Assignments", "作业"] },

@@ -13,6 +13,7 @@ import {
   Shirt,
   SpellCheck,
   TrendingUp,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,6 +25,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/hsk-practice": PencilLine,
   "/errors": AlertCircle,
   "/growth": TrendingUp,
+  "/hsk": Trophy,
   "/learn/0": SpellCheck,
   "/writing-review": MessagesSquare,
   "/assignments": ClipboardList,
