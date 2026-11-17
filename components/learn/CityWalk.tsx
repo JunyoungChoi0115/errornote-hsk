@@ -540,13 +540,56 @@ function Bubble({ say }: { say: Say }) {
   );
 }
 
-function Walker({ looks, size, dur, delay, left, me, lane, say, extra }: { looks: AvatarLooks; size: number; dur: number; delay: number; left: boolean; me?: boolean; lane: number; say?: Say | null; extra?: boolean }) {
+/** 하반신 — 남자는 바지, 여자는 치마. 단순한 옷 + 걷는 다리 */
+const SKIRTS = ["#c96b4a", "#5b6fa8", "#8a6aa0", "#3f7d6a", "#b0485a"];
+function Lower({ female, tone }: { female: boolean; tone: number }) {
+  const pants = ["#3b3a48", "#4a5a78", "#5b4a3e", "#2f4a44"][tone % 4];
+  return (
+    <svg viewBox="0 0 86 62" className="cw-lower" aria-hidden>
+      {female ? (
+        <>
+          <g className="cw-leg1">
+            <rect x="28" y="22" width="11" height="30" rx="5" fill="#f3d2bd" />
+            <rect x="24" y="49" width="17" height="9" rx="4.5" fill="#c84a3a" />
+          </g>
+          <g className="cw-leg2">
+            <rect x="47" y="22" width="11" height="30" rx="5" fill="#efc9b2" />
+            <rect x="45" y="49" width="17" height="9" rx="4.5" fill="#c84a3a" />
+          </g>
+          <path d="M15 0 H71 L82 32 Q43 37 4 32 Z" fill={SKIRTS[tone % SKIRTS.length]} />
+          <path d="M15 1.5 H71" stroke="rgba(0,0,0,.15)" strokeWidth="3" />
+        </>
+      ) : (
+        <>
+          <g className="cw-leg1">
+            <rect x="17" y="4" width="24" height="46" rx="7" fill={pants} />
+            <rect x="15" y="47" width="27" height="10" rx="5" fill="#2a2522" />
+          </g>
+          <g className="cw-leg2">
+            <rect x="45" y="4" width="24" height="46" rx="7" fill={pants} />
+            <rect x="44" y="47" width="27" height="10" rx="5" fill="#2a2522" />
+          </g>
+          <rect x="14" y="0" width="58" height="12" rx="3" fill={pants} />
+          <rect x="14" y="0" width="58" height="4" fill="rgba(0,0,0,.18)" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function Walker({ looks, size, dur, delay, left, me, lane, say, extra, tone = 0 }: { looks: AvatarLooks; size: number; dur: number; delay: number; left: boolean; me?: boolean; lane: number; say?: Say | null; extra?: boolean; tone?: number }) {
   const body = (
     <div className="cw-walker" style={{ width: size }}>
       {say && <Bubble say={say} />}
       {me && !say && <span className="cw-me">나</span>}
       <div className={`cw-bob ${left ? "cw-left" : ""}`}>
-        <ChineseAvatar looks={looks} size={size} animated={false} bare title={me ? "내 아바타" : "다른 학생 아바타"} />
+        {/* 머리가 큰 2등신 — 상반신 그림의 어깨를 둥글게 깎고 아래에 바지·치마를 붙인다 */}
+        <div className="cw-upper">
+          <ChineseAvatar looks={looks} size={size} animated={false} bare title={me ? "내 아바타" : "다른 학생 아바타"} />
+        </div>
+        <div style={{ width: size * 0.72 }}>
+          <Lower female={looks.gender !== "male"} tone={tone} />
+        </div>
       </div>
     </div>
   );
@@ -673,9 +716,9 @@ export default function CityWalk() {
       </button>
       {others &&
         crowd.map((l, i) => (
-          <Walker key={i} looks={l} size={i % 2 ? 54 : 60} dur={34 + ((i * 7) % 18)} delay={(i * 13) % 40} left={i % 2 === 1} lane={i % 2} say={talk?.who === i ? talk.say : null} extra={i >= 4} />
+          <Walker key={i} looks={l} size={i % 2 ? 44 : 48} dur={34 + ((i * 7) % 18)} delay={(i * 13) % 40} left={i % 2 === 1} lane={i % 2} say={talk?.who === i ? talk.say : null} extra={i >= 4} tone={i} />
         ))}
-      {av?.looks && <Walker me looks={av.looks} size={66} dur={46} delay={8} left={false} lane={1} say={talk?.who === -1 ? talk.say : null} />}
+      {av?.looks && <Walker me looks={av.looks} size={52} dur={46} delay={8} left={false} lane={1} say={talk?.who === -1 ? talk.say : null} />}
     </section>
   );
 }

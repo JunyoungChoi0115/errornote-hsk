@@ -423,7 +423,13 @@
 .cw-track { position: absolute; left: 0; width: 100%; pointer-events: none; animation-name: cw-walk; animation-timing-function: linear; animation-iteration-count: infinite; }
 .cw-track a, .cw-track .cw-walker { pointer-events: auto; }
 .cw-walker { position: relative; display: flex; flex-direction: column; align-items: center; }
-.cw-bob { animation: cw-step 0.7s ease-in-out infinite; transform-origin: 50% 100%; }
+.cw-bob { display: flex; flex-direction: column; align-items: center; animation: cw-step 0.7s ease-in-out infinite; transform-origin: 50% 100%; }
+/* 상반신 그림의 어깨를 둥글게 깎아 몸통을 좁힌다(머리는 그대로) */
+.cw-upper { line-height: 0; clip-path: polygon(0 0, 100% 0, 100% 58%, 90% 66%, 86% 100%, 14% 100%, 10% 66%, 0 58%); }
+.cw-lower { display: block; width: 100%; height: auto; margin-top: -2px; overflow: visible; }
+.cw-leg1 { transform-box: fill-box; transform-origin: 50% 0; animation: cw-leg 0.7s ease-in-out infinite; }
+.cw-leg2 { transform-box: fill-box; transform-origin: 50% 0; animation: cw-leg 0.7s ease-in-out infinite reverse; }
+@keyframes cw-leg { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(-14deg); } }
 .cw-bob.cw-left { scale: -1 1; }
 .cw-me { position: absolute; top: -16px; left: 50%; translate: -50% 0; padding: 0 8px; border-radius: 999px; background: var(--seal); color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; box-shadow: 0 2px 6px rgba(0,0,0,.15); white-space: nowrap; }
 .cw-say { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; width: max-content; max-width: 190px; padding: 6px 10px; border-radius: 14px; background: #fff; color: #2d2a32; font-size: 13px; line-height: 1.35; box-shadow: 0 4px 14px rgba(0,0,0,.14); animation: cw-pop .25s ease-out; z-index: 6; }
@@ -432,8 +438,8 @@
 @media (max-width: 640px) { .cw-extra { display: none; } }
 @keyframes cw-walk { from { transform: translateX(-90px); } to { transform: translateX(calc(100% + 30px)); } }
 /* 상반신만 — 걸음에 맞춰 위아래로 통통, 좌우로 살짝 기울어짐 */
-@keyframes cw-step { 0%, 100% { translate: 0 0; rotate: -2deg; } 25% { translate: 0 -3px; rotate: 0deg; } 50% { translate: 0 0; rotate: 2deg; } 75% { translate: 0 -3px; rotate: 0deg; } }
+@keyframes cw-step { 0%, 100% { translate: 0 0; rotate: -1.5deg; } 25% { translate: 0 -2px; rotate: 0deg; } 50% { translate: 0 0; rotate: 1.5deg; } 75% { translate: 0 -2px; rotate: 0deg; } }
 @keyframes cw-pop { from { opacity: 0; translate: -50% 4px; } to { opacity: 1; translate: -50% 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .cw-track, .cw-bob, .cw-say { animation: none; }
+  .cw-track, .cw-bob, .cw-say, .cw-leg1, .cw-leg2 { animation: none; }
 }
