@@ -140,6 +140,13 @@ export const MODE_GROUPS: ModeGroup[] = [
     desc: 'HSK 5급 · 결과·방향·가능·정도·상태·수량보어를 고르게 섞었어요. 보기 고르기뿐 아니라 O/X 판단, 직접 쓰기, 낱말 배열 문제도 나와요. 해설 앞 [ ]에 어떤 보어인지 적혀 있어요.',
     modes: [{ mode: 'buyu6', k: '补', zh: '补语综合', ko: 'HSK 5급 · 보어 종합 (선택·OX·쓰기·배열)' }],
   },
+  {
+    label: '连动句 · 연동문',
+    addedAt: '2026-11-20',
+    tag: '수업 과제',
+    desc: 'HSK 5급 · 한 사람이 동작을 잇는 문장. 목적(去/来+장소+할 일)·수단(坐·骑·用)·방식(동사1着+동사2)·순서(동사1了+就)·有/没有·긍정+부정, 그리고 了·过가 어느 동사에 붙는지까지 25문항. 해설 앞 [ ]에 관계가 적혀 있어요.',
+    modes: [{ mode: 'liandong', k: '连', zh: '连动句', ko: 'HSK 5급 · 연동문 (선택·OX·쓰기·배열)' }],
+  },
 ]
 
 /** 과제 표시 기한 — 추가한 주의 일요일 밤(한국 시간)까지. 일요일에 추가하면 그다음 일요일. */
@@ -178,33 +185,34 @@ export function featuredLabel(g: ModeGroup): string {
 export const MOCK_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'order', 'build']
 
 /** 정답률 통계에 보여줄 유형 */
-export const STAT_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'liang', 'qpass', 'gaishu', 'buyu', 'qtrans', 'pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'buyu6']
+export const STAT_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'liang', 'qpass', 'gaishu', 'buyu', 'qtrans', 'pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'buyu6', 'liandong']
 
 export const QLABEL: Record<string, string> = {
   fill: '词语选择', cloze: '选词填空', bing: '病句判断', read: '阅读理解', listen: '听力理解', order: '排序题', build: '完成句子',
   liang: '양사 호응', qpass: '지문 빈칸(수량)', gaishu: '어림수·숫자 읽기', buyu: '수량보어(동량·시량)', qtrans: '수량 표현 번역',
   pandan: '판단문', cunxian: '존현문', yiwen: '의문문', xingrong: '형용사 술어문', chongdie: '중첩', lihe: '이합동사', bei: '被자문', ba: '把자문',
-  buyu6: '보어 종합',
+  buyu6: '보어 종합', liandong: '연동문',
   wbmean: '단어장 · 뜻 맞추기', wbword: '단어장 · 단어 맞추기', wbfill: '단어장 · 빈칸/회화',
 }
 
 /** 급수가 정해진 유형(급수 선택과 관계없이 이 급수로 출제) */
-export const MODE_FIXED_LEVEL: Partial<Record<string, '4' | '5' | '6'>> = { buyu6: '5' }
+export const MODE_FIXED_LEVEL: Partial<Record<string, '4' | '5' | '6'>> = { buyu6: '5', liandong: '5' }
 
 /** 종합 유형 안 세부 유형 이름 */
 export const SUB_LABEL: Record<string, string> = {
   jieguo: '결과보어', quxiang: '방향보어', keneng: '가능보어', chengdu: '정도보어', qingtai: '상태보어', buyu: '수량보어',
+  mudi: '목적', shouduan: '수단·도구', fangshi: '방식(着)', shunxu: '순서(了…就)', you: '有·没有', fouding: '긍정+부정', lepos: '了·过 위치',
 }
 
 export const QLABEL_KO: Record<string, string> = {
   listen: '듣기 이해', read: '독해 이해', fill: '어휘 선택', cloze: '빈칸 채우기', bing: '오류 문장 판별', order: '문장 순서 배열', build: '어순 배열',
   liang: '양사 호응', qpass: '지문 빈칸(수량)', gaishu: '어림수·숫자 읽기', buyu: '수량보어(동량·시량)', qtrans: '수량 표현 번역',
   pandan: '판단문', cunxian: '존현문', yiwen: '의문문', xingrong: '형용사 술어문', chongdie: '중첩', lihe: '이합동사', bei: '被자문', ba: '把자문',
-  buyu6: '보어 종합',
+  buyu6: '보어 종합', liandong: '연동문',
 }
 
 /** 급수별 배지를 보여주는 문법 특화 유형 */
-export const LEVEL_BADGE_MODES: QuizMode[] = ['pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'buyu6']
+export const LEVEL_BADGE_MODES: QuizMode[] = ['pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'buyu6', 'liandong']
 
 /** 하루 학습량 선택지 */
 export const NPD_OPTS = [15, 30, 45, 60] as const

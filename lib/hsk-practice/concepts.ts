@@ -67,6 +67,16 @@ export const CONCEPT_UNITS: Record<string, ConceptUnit> = {
     articles: [6],
     modes: ['buyu6', 'buyu'],
   },
+  liandong: {
+    id: 'liandong',
+    title: '연동문 (한 사람이 동작을 잇는 문장)',
+    html:
+      '<p>주어 하나가 동작 두 개를 <b>일어난 순서대로</b> 늘어놓아요. 한국어 연결어미(-러 가다, -를 타고, -면서, -고 나서)를 보고 관계를 정한 뒤 동사를 놓아요. 목적: <b>去/来+장소+할 일</b>(×买衣服去商场) · 수단: 坐·骑·用+명사+동사 · 방식: 동사1<b>着</b>+동사2 · 순서: 동사1<b>了</b>+就+동사2 · 有/没有+명사+동사. 목적 관계의 了·过는 <b>뒤 동사</b>에 붙어요.</p>' +
+      ex('我<b>去</b>商场<b>买了</b>一件衣服。', '백화점에 가서 옷을 한 벌 샀다. (×去了商场买)') +
+      ex('他<b>站着</b>吃早饭。 / 我下<b>了</b>班<b>就</b>回家。', '서서 아침을 먹는다 / 퇴근하고 바로 집에 간다') +
+      ex('我<b>没有</b>钱<b>买</b>车。 / 他<b>坐着不动</b>。', '차를 살 돈이 없다 / 앉은 채 꼼짝하지 않는다'),
+    modes: ['liandong'],
+  },
   liang: {
     id: 'liang',
     title: '양사와 수량 표현',
@@ -159,7 +169,7 @@ export const CONCEPT_UNITS: Record<string, ConceptUnit> = {
 export const AREA_UNITS: Record<ConceptArea, string[]> = {
   listening: ['listen'],
   reading: ['readstrat', 'vocab', 'bing', 'components', 'liang', 'pandan', 'cunxian', 'yiwen'],
-  writing: ['components', 'complements', 'ba', 'bei', 'buyu', 'lihe', 'chongdie', 'xingrong', 'liang'],
+  writing: ['components', 'liandong', 'complements', 'ba', 'bei', 'buyu', 'lihe', 'chongdie', 'xingrong', 'liang'],
 }
 
 function shuffle<T>(a: T[]): T[] {
