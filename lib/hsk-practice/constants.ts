@@ -144,8 +144,8 @@ export const MODE_GROUPS: ModeGroup[] = [
     label: '连动句 · 연동문',
     addedAt: '2026-11-20',
     tag: '수업 과제',
-    desc: 'HSK 5급 실전형 50문항 · 书写 완성하기(낱말 덩어리 배열), 选词填空, 글 내용 일치, 有语病 판별, 한→중 번역 고르기. 목적(去/来·开会来讨论)·수단(凭·靠·通过·利用)·방식(着)·순서(了…就·一…就)·有/没有·了·过 위치를 다뤄요. 해설 앞 [ ]에 관계가 적혀 있어요.',
-    modes: [{ mode: 'liandong', k: '连', zh: '连动句', ko: 'HSK 5급 실전형 · 연동문 (완성하기·选词填空·有语病)' }],
+    desc: 'HSK 5급 실전형 72문항 · 독해 지문 6편(내용 일치·내용과 맞지 않는 것·구조 파악), 书写 완성하기, 选词填空, 有语病 판별, 한→중 번역 고르기. 목적(去/来·开会来讨论)·수단(凭·靠·通过·利用)·방식(着)·순서(了…就)·有/没有·了·过 위치를 다뤄요. 해설 앞 [ ]에 관계가 적혀 있어요.',
+    modes: [{ mode: 'liandong', k: '连', zh: '连动句', ko: 'HSK 5급 실전형 · 연동문 (독해 지문·완성하기·有语病)' }],
   },
 ]
 
@@ -201,7 +201,7 @@ export const MODE_FIXED_LEVEL: Partial<Record<string, '4' | '5' | '6'>> = { buyu
 /** 종합 유형 안 세부 유형 이름 */
 export const SUB_LABEL: Record<string, string> = {
   jieguo: '결과보어', quxiang: '방향보어', keneng: '가능보어', chengdu: '정도보어', qingtai: '상태보어', buyu: '수량보어',
-  mudi: '목적', shouduan: '수단·도구', fangshi: '방식(着)', shunxu: '순서(了…就)', you: '有·没有', fouding: '긍정+부정', lepos: '了·过 위치',
+  mudi: '목적', shouduan: '수단·도구', fangshi: '방식(着)', shunxu: '순서(了…就)', you: '有·没有', fouding: '긍정+부정', lepos: '了·过 위치', reading: '독해 지문',
 }
 
 export const QLABEL_KO: Record<string, string> = {

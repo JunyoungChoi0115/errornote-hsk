@@ -26,7 +26,7 @@ export interface HskDataMap {
 export type HskDataName = keyof HskDataMap
 
 // 데이터를 바꾸면 이 값을 올려 브라우저 캐시를 무효화한다.
-const DATA_VERSION = '2026-11-20c'
+const DATA_VERSION = '2026-11-20d'
 
 const cache = new Map<HskDataName, Promise<unknown>>()
 
