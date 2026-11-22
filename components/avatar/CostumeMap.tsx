@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Lock } from "lucide-react";
 import { CHINA_PROVINCES, CHINA_VIEWBOX } from "./china-map-data";
 import { ALL_REGIONS_BONUS, ALL_REGIONS_ID, COSTUME_REGIONS, regionReward, type CostumeRegion } from "@/lib/costume-regions";
@@ -11,6 +11,30 @@ import { publishAvatar, type AvatarState } from "./use-avatar";
 // 세트를 다 모으면 보석 보상을 받는다. 모든 지역을 채우면 '중국 일주' 보너스.
 
 // 붙어 있는 도시 이름이 겹치지 않게 자리 조정(기본: 점 위 가운데)
+// 지역 요약 — 지도 위에 마우스를 올리면(휴대폰은 누르면) 나온다
+const DESC: Record<string, string> = {
+  beijing: "중국의 수도. 자금성·만리장성이 있고, 경극과 탕후루로 유명한 정치·문화의 중심지.",
+  tianjin: "베이징 옆 항구 도시. 꽈배기 과자 '마화(麻花)'와 만담(相声)의 고장.",
+  harbin: "동북 헤이룽장성의 '얼음 도시'. 겨울 빙등제와 러시아풍 거리(중앙대가)가 유명해요.",
+  qingdao: "산둥반도의 바닷가 도시. 독일 조차지 시절 건물과 칭다오 맥주로 알려져 있어요.",
+  shanghai: "중국 최대의 경제 도시. 와이탄의 근대 건축과 1930년대 치파오·모던 문화의 무대.",
+  suzhou: "'동양의 베니스'라 불리는 운하 도시. 고전 정원(园林)과 비단·자수로 유명해요.",
+  hangzhou: "시후(西湖)가 있는 저장성의 성도. 룽징차와 우산, 남송의 수도였던 역사.",
+  wuhan: "창장(长江)과 한수이가 만나는 중부의 교통 요지. 아침 국수 러간몐(热干面)이 대표 음식.",
+  xian: "주·진·한·당 등 13개 왕조의 수도였던 고도(古都). 병마용과 러우자모(肉夹馍)의 도시.",
+  chengdu: "쓰촨성의 성도. 판다, 마라 요리, 천극(川剧) 변검(变脸)으로 유명한 여유로운 도시.",
+  chongqing: "산과 강 위에 세워진 '산성(山城)'. 훠궈(火锅)와 입체적인 야경으로 알려져 있어요.",
+  guangzhou: "광둥성의 성도이자 남방 무역의 관문. 딤섬(早茶)과 광둥어, 샹윈사(香云纱) 비단의 고장.",
+  hongkong: "동서양 문화가 섞인 국제 도시. 광둥어를 쓰고, 차찬텡의 파인애플빵·밀크티가 명물.",
+  macau: "포르투갈 식민지 시절의 유럽풍 거리가 남은 특별행정구. 에그타르트로 유명해요.",
+  guilin: "광시좡족자치구의 산수 도시. '桂林山水甲天下' — 카르스트 봉우리와 리강(漓江) 풍경.",
+  guizhou: "산이 많은 서남부 지역. 먀오족의 화려한 은 장식(银饰)과 자수 의상이 유명해요.",
+  yunnan: "25개 소수민족이 사는 서남부. 다이족의 물 축제(泼水节)와 리장·다리 고성.",
+  tibet: "'세계의 지붕' 칭짱고원. 포탈라궁과 티베트 불교, 장족의 두꺼운 전통 의상 '추바'.",
+  xinjiang: "중국 서북 끝, 실크로드의 오아시스. 위구르족의 아틀라스 비단과 도파 모자.",
+  mongol: "북쪽 초원 지대. 몽골족의 유목 문화와 전통 의상 '델', 나담 축제로 알려져 있어요.",
+};
+
 const LABEL: Record<string, { dx: number; dy: number; a: "start" | "middle" | "end" }> = {
   beijing: { dx: -5, dy: 0, a: "end" },
   tianjin: { dx: 5, dy: 3, a: "start" },
@@ -26,6 +50,12 @@ const LABEL: Record<string, { dx: number; dy: number; a: "start" | "middle" | "e
 export default function CostumeMap({ state }: { state: AvatarState }) {
   const [claimed, setClaimed] = useState<Set<string> | null>(null);
   const [sel, setSel] = useState<string | null>(null);
+  // 마우스를 올린 지역과 말풍선 위치(지도 상자 기준 px)
+  const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
+  const onHover = (id: string) => (e: MouseEvent<SVGElement>) => {
+    const box = (e.currentTarget.ownerSVGElement ?? (e.currentTarget as unknown as SVGSVGElement)).parentElement!.getBoundingClientRect();
+    setHover({ id, x: e.clientX - box.left, y: e.clientY - box.top });
+  };
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -106,22 +136,29 @@ export default function CostumeMap({ state }: { state: AvatarState }) {
                 strokeWidth={0.7}
                 strokeLinejoin="round"
                 onClick={r ? () => setSel(r.id) : undefined}
+                onMouseMove={r ? onHover(r.id) : undefined}
+                onMouseLeave={r ? () => setHover(null) : undefined}
                 className={r ? "cursor-pointer" : undefined}
               >
-                <title>{p.name}</title>
+                {!r && <title>{p.name}</title>}
               </path>
             );
           })}
-          {/* 선택한 지역 테두리 */}
+          {/* 마우스를 올린 지역은 살짝, 클릭한 지역은 주황색으로 칠한다 */}
+          {hover &&
+            hover.id !== sel &&
+            CHINA_PROVINCES.filter((p) => COSTUME_REGIONS.find((r) => r.id === hover.id)?.provinces.includes(p.id)).map((p) => (
+              <path key={`hov-${p.id}`} d={p.d} fill="#f08a24" fillOpacity={0.35} stroke="#e0701a" strokeWidth={0.9} pointerEvents="none" />
+            ))}
           {region &&
             CHINA_PROVINCES.filter((p) => region.provinces.includes(p.id)).map((p) => (
-              <path key={`sel-${p.id}`} d={p.d} fill="none" stroke="#1b201e" strokeWidth={1.4} pointerEvents="none" />
+              <path key={`sel-${p.id}`} d={p.d} fill="#f07a1a" fillOpacity={0.85} stroke="#c2410c" strokeWidth={1.3} strokeLinejoin="round" pointerEvents="none" />
             ))}
           {COSTUME_REGIONS.map((r) => {
             const p = prog.get(r.id)!;
             const on = sel === r.id;
             return (
-              <g key={r.id} onClick={() => setSel(r.id)} className="cursor-pointer" role="button" aria-label={`${r.name} ${p.have}/${p.total}`}>
+              <g key={r.id} onClick={() => setSel(r.id)} onMouseMove={onHover(r.id)} onMouseLeave={() => setHover(null)} className="cursor-pointer" role="button" aria-label={`${r.name} ${p.have}/${p.total}`}>
                 <circle cx={r.pin[0]} cy={r.pin[1]} r={on ? 4.2 : 3.2} fill={p.done ? "#f2c230" : "#ffffff"} stroke={p.done ? "#a8841a" : "#cf4335"} strokeWidth={1.1} />
                 {p.done && (
                   <path d={`M${r.pin[0] - 1.6} ${r.pin[1]} l1.2 1.3 l2.2 -2.6`} fill="none" stroke="#7a5a10" strokeWidth={0.9} strokeLinecap="round" />
@@ -144,6 +181,30 @@ export default function CostumeMap({ state }: { state: AvatarState }) {
             );
           })}
         </svg>
+        {/* 지역 요약 말풍선(마우스) */}
+        {hover &&
+          (() => {
+            const r = COSTUME_REGIONS.find((x) => x.id === hover.id);
+            if (!r) return null;
+            const pr = prog.get(r.id)!;
+            const left = hover.x > 260 ? hover.x - 232 : hover.x + 14;
+            return (
+              <div
+                className="pointer-events-none absolute z-10 w-[220px] rounded-xl2 border border-hairline bg-surface/95 p-2.5 text-left shadow-hsk backdrop-blur"
+                style={{ left: Math.max(0, left), top: Math.max(0, hover.y - 20) }}
+                role="tooltip"
+              >
+                <p className="text-[13px] font-bold text-ink">
+                  {r.name} <span lang="zh" className="font-cn text-[12px] text-bodytx">{r.name_zh}</span>
+                  <span className="ml-1 text-[11.5px] text-seal">
+                    {pr.have}/{pr.total}
+                  </span>
+                </p>
+                <p className="mt-1 text-[12px] leading-snug text-bodytx">{DESC[r.id]}</p>
+                <p className="mt-1 text-[11px] text-muted">클릭하면 의상 세트를 볼 수 있어요</p>
+              </div>
+            );
+          })()}
       </div>
 
       {region ? (
@@ -155,6 +216,7 @@ export default function CostumeMap({ state }: { state: AvatarState }) {
                 {prog.get(region.id)!.have}/{prog.get(region.id)!.total}
               </span>
             </p>
+            <p className="w-full text-[12.5px] leading-snug text-bodytx">{DESC[region.id]}</p>
             {prog.get(region.id)!.done ? (
               claimed?.has(region.id) ? (
                 <span className="rounded-full bg-gold/25 px-2.5 py-1 text-[12px] font-bold text-gold-dark">완성 · 보상 받음</span>
