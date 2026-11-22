@@ -243,20 +243,20 @@ export default function AvatarStudio({ cost }: { cost: number }) {
         {list.map((it) => {
           const on = looks[tab] === it.code;
           return (
-            <li key={it.code}>
+            <li key={it.code} className="group relative">
               <button
                 type="button"
-                disabled={!it.owned}
+                // 잠긴 의상도 마우스·눌러서 설명은 보이게(disabled 면 브라우저가 마우스 올림을 무시한다)
+                aria-disabled={!it.owned}
                 onClick={() => {
                   setNoteCode(it.code);
-                  void put(tab, on ? null : it.code);
+                  if (it.owned) void put(tab, on ? null : it.code);
                 }}
                 onMouseEnter={() => {
                   setNoteCode(it.code);
                   if (it.owned) setPreview({ ...looks, [tab]: it.code });
                 }}
                 onMouseLeave={() => setPreview(null)}
-                title={COSTUME_NOTE[it.code]}
                 className={`flex h-full w-full flex-col items-center gap-1 rounded-xl2 border p-2.5 text-center transition-transform active:scale-95 ${
                   on ? "border-seal bg-surface-2" : it.owned ? "border-hairline bg-surface hover:border-seal" : "border-dashed border-line2 bg-surface-2/60"
                 }`}
@@ -276,11 +276,24 @@ export default function AvatarStudio({ cost }: { cost: number }) {
                   <span className={`rounded px-1.5 text-[10.5px] font-bold ${RARITY[it.rarity].cls}`}>{on ? "입는 중" : RARITY[it.rarity].label}</span>
                 </span>
               </button>
+              {/* 마우스를 올리면 칸 안에 설명이 덮여 나온다 */}
+              {COSTUME_NOTE[it.code] && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 flex flex-col justify-center gap-1 overflow-hidden rounded-xl2 border border-seal/50 bg-surface/95 p-2.5 text-left opacity-0 shadow-hsk transition-opacity duration-150 group-hover:opacity-100"
+                >
+                  <p className="text-[12.5px] font-bold leading-snug text-ink">
+                    {!it.owned && "🔒 "}
+                    {it.name_ko}
+                  </p>
+                  <p className="line-clamp-6 text-[11.5px] leading-snug text-bodytx">{COSTUME_NOTE[it.code]}</p>
+                </div>
+              )}
             </li>
           );
         })}
       </ul>
-      <p className="text-[11.5px] text-muted">카드를 누르거나 마우스를 올리면 목록 위 상자에 의상 설명이 떠요. 가진 의상을 누르면 입고, 한 번 더 누르면 벗어요. 🎬 표시는 중화권 영화·드라마에서 따온 컬렉션이에요.</p>
+      <p className="text-[11.5px] text-muted">카드에 마우스를 올리면 그 칸에, 누르면 목록 위 상자에 의상 설명이 떠요. 가진 의상을 누르면 입고, 한 번 더 누르면 벗어요. 🎬 표시는 중화권 영화·드라마에서 따온 컬렉션이에요.</p>
     </div>
   );
 }
