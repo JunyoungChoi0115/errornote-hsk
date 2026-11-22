@@ -49,7 +49,8 @@ export default function PracticeClient() {
   const [picks, setPicks] = useState<Set<QuizMode>>(new Set());
   const [run, setRun] = useState<{ run: Run; items: QuizItem[]; key: number } | null>(null);
   // 문항 직접 고르기(→ PDF 또는 바로 풀기)
-  const [pickHow, setPickHow] = useState<"random" | "pick">("random");
+  // random: 유형으로 고르기 · any: 🎲 랜덤 출제(급수·문항 수만, 모든 유형에서) · pick: 문항 직접 고르기
+  const [pickHow, setPickHow] = useState<"random" | "any" | "pick">("random");
   const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [sheet, setSheet] = useState<QuizItem[] | null>(null);
   // 온라인 문제지(한 화면 풀이 → 채점 → 결과지 PDF·교수님께 제출)
@@ -77,13 +78,26 @@ export default function PracticeClient() {
   if (!data || !progress || !words) return <LoadState error={error} />;
   const bank = data.questions;
 
+  // 지금 고른 유형 — 🎲 랜덤 출제면 이 급수에서 문항이 있는 모든 유형
+  const chosenModes = (): QuizMode[] =>
+    pickHow === "any"
+      ? STAT_MODES.filter((m) => {
+          const fixed = MODE_FIXED_LEVEL[m]; // 5급 전용 유형(보어 종합·연동문)은 그 급수를 골랐을 때만
+          if (fixed && level !== "all" && level !== fixed) return false;
+          return modeCount(bank, m, lvOf(m)) > 0;
+        })
+      : [...picks];
+
   const begin = (r: Run) => {
     let items: QuizItem[] = [];
     if (r.kind === "picked") items = resolveItems(bank, r.ids);
     else if (r.kind === "mode") items = startModeQuiz(bank, progress, r.mode, lvOf(r.mode), Number(qn));
     else if (r.kind === "mock") items = startMockQuiz(bank, level, r.n);
     // 유형 하나만 골랐으면 그 유형의 '틀린 문제 먼저' 순서를 살린다
-    else if (r.kind === "custom") items = picks.size === 1 ? startModeQuiz(bank, progress, [...picks][0], lvOf([...picks][0]), r.n) : startMixedQuiz(bank, [...picks], level, r.n);
+    else if (r.kind === "custom") {
+      const cm = chosenModes();
+      items = cm.length === 1 ? startModeQuiz(bank, progress, cm[0], lvOf(cm[0]), r.n) : startMixedQuiz(bank, cm, level, r.n);
+    }
     else if (r.kind === "review") items = startReviewQuiz(progress);
     else items = buildWordbookQuiz(words, wordbook.items ?? [], 10);
     if (!items.length) return;
@@ -108,7 +122,7 @@ export default function PracticeClient() {
   // 고른 조건으로 문항 뽑기 — 직접 고르기면 고른 문항, 아니면 유형·문항 수로 무작위
   const drawItems = () => {
     if (pickHow === "pick") return pickedIds.length ? groupByPassage(resolveItems(bank, pickedIds)) : [];
-    return groupByPassage(startMixedQuiz(bank, [...picks].filter((m) => m !== "listen"), level, Number(qn)));
+    return groupByPassage(startMixedQuiz(bank, chosenModes().filter((m) => m !== "listen"), level, Number(qn)));
   };
   const makeSheet = () => {
     const items = drawItems();
@@ -151,7 +165,7 @@ export default function PracticeClient() {
 
   if (run) {
     const title =
-      run.run.kind === "picked" ? "고른 문항 풀기" : run.run.kind === "mock" ? "실전 모의고사" : run.run.kind === "review" ? "틀린 문제 복습" : run.run.kind === "wb" ? "단어장 퀴즈" : run.run.kind === "custom" && picks.size === 1 ? `${QLABEL_KO[[...picks][0]] ?? "유형"} 연습` : "연습";
+      run.run.kind === "picked" ? "고른 문항 풀기" : run.run.kind === "mock" ? "실전 모의고사" : run.run.kind === "review" ? "틀린 문제 복습" : run.run.kind === "wb" ? "단어장 퀴즈" : run.run.kind === "custom" && pickHow === "any" ? "🎲 랜덤 출제" : run.run.kind === "custom" && picks.size === 1 ? `${QLABEL_KO[[...picks][0]] ?? "유형"} 연습` : "연습";
     return (
       <QuizRunner
         key={run.key}
@@ -169,8 +183,9 @@ export default function PracticeClient() {
 
   const count = (m: QuizMode) => modeCount(bank, m, lvOf(m));
   const mockPool = MOCK_MODES.reduce((s, m) => s + count(m), 0);
-  const customPool = [...picks].reduce((s, m) => s + count(m), 0);
-  const sheetPool = [...picks].filter((m) => m !== "listen").reduce((s, m) => s + count(m), 0);
+  const chosen = chosenModes();
+  const customPool = chosen.reduce((s, m) => s + count(m), 0);
+  const sheetPool = chosen.filter((m) => m !== "listen").reduce((s, m) => s + count(m), 0);
   const totalReview = reviewIds(progress).length;
   const wbCount = wordbook.items?.length ?? 0;
 
@@ -266,17 +281,34 @@ export default function PracticeClient() {
             </p>
             <Seg label="급수" options={LEVELS} value={level} onChange={setLevel} />
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[12.5px] text-bodytx">{pickHow === "pick" ? "풀고 싶은 문항을 직접 체크해요." : "유형을 하나 이상 눌러 고르세요. 여러 개를 고르면 섞어서 나와요."}</p>
-            <button
-              type="button"
-              onClick={() => setPickHow(pickHow === "pick" ? "random" : "pick")}
-              className="text-[12.5px] font-semibold text-seal underline underline-offset-2"
-            >
-              {pickHow === "pick" ? "← 유형으로 고르기" : "문항 직접 고르기 →"}
-            </button>
+          {/* 고르는 방법 3가지 */}
+          <div role="tablist" aria-label="문제 고르는 방법" className="mt-3 grid grid-cols-3 gap-1 rounded-xl2 bg-surface-2 p-1">
+            {(
+              [
+                ["random", "유형으로 고르기"],
+                ["any", "🎲 랜덤 출제"],
+                ["pick", "문항 직접 고르기"],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={pickHow === k}
+                onClick={() => setPickHow(k)}
+                className={`rounded-lg px-1 py-1.5 text-[12.5px] font-bold transition-colors ${pickHow === k ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-
+          <p className="mt-2 text-[12.5px] text-bodytx">
+            {pickHow === "pick"
+              ? "풀고 싶은 문항을 직접 체크해요."
+              : pickHow === "any"
+                ? "급수와 문항 수만 고르면, 모든 유형에서 무작위로 골라 섞어 줘요."
+                : "유형을 하나 이상 눌러 고르세요. 여러 개를 고르면 섞어서 나와요."}
+          </p>
           {pickHow === "pick" ? (
             <div className="mt-3">
               <QuestionPicker bank={bank} level={level} selected={pickedIds} onChange={setPickedIds} />
@@ -294,6 +326,7 @@ export default function PracticeClient() {
             </div>
           ) : (
             <>
+              {pickHow === "random" && (
               <div className="mt-3 space-y-3">
                 {orderedGroups().map((g) => (
                   <div key={g.label}>
@@ -327,35 +360,40 @@ export default function PracticeClient() {
                   </div>
                 ))}
               </div>
+              )}
 
-              <div className="mt-4 border-t border-hairline pt-4">
+              <div className={pickHow === "any" ? "mt-3" : "mt-4 border-t border-hairline pt-4"}>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[12px] font-semibold text-muted">문항 수</span>
                   <Seg label="문항 수" options={COUNTS.map((v) => ({ value: v, label: `${v}문항` }))} value={qn} onChange={setQn} />
-                  {picks.size > 0 && (
+                  {pickHow === "random" && picks.size > 0 && (
                     <button type="button" onClick={() => setPicks(new Set())} className="ml-auto text-[12px] text-muted underline underline-offset-2">
                       선택 해제
                     </button>
                   )}
                 </div>
                 <p className="mt-2 text-[12px] text-muted">
-                  {picks.size ? `${picks.size}개 유형 선택 · 출제 가능 ${customPool}문항` : "유형을 고르면 여기서 바로 시작해요."}
+                  {pickHow === "any"
+                    ? `${level === "all" ? "전체 급수" : `HSK ${level}급`} · ${chosen.length}개 유형 · 출제 가능 ${customPool}문항`
+                    : picks.size
+                      ? `${picks.size}개 유형 선택 · 출제 가능 ${customPool}문항`
+                      : "유형을 고르면 여기서 바로 시작해요."}
                 </p>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <button type="button" disabled={!picks.size || customPool < 1} onClick={() => begin({ kind: "custom", n: Number(qn) })} className="hsk-btn py-3 text-[14px]">
-                    {picks.size ? `바로 풀기 (${nPlay}문항)` : "유형을 하나 이상 고르세요"}
+                  <button type="button" disabled={!chosen.length || customPool < 1} onClick={() => begin({ kind: "custom", n: Number(qn) })} className="hsk-btn py-3 text-[14px]">
+                    {chosen.length ? `${pickHow === "any" ? "🎲 " : ""}바로 풀기 (${nPlay}문항)` : "유형을 하나 이상 고르세요"}
                   </button>
                   <button
                     type="button"
-                    disabled={!picks.size || sheetPool < 1}
+                    disabled={!chosen.length || sheetPool < 1}
                     onClick={startSolve}
                     title="한 화면에서 풀고 채점 → 결과지 PDF 저장·교수님께 제출 (듣기 제외)"
                     className="hsk-btn ghost py-3 text-[14px]"
                   >
-                    문제지로 풀고 제출{picks.size && sheetPool ? ` (${nSheet})` : ""}
+                    문제지로 풀고 제출{chosen.length && sheetPool ? ` (${nSheet})` : ""}
                   </button>
                 </div>
-                <button type="button" disabled={!picks.size || sheetPool < 1} onClick={makeSheet} className="mt-2 w-full text-[12.5px] font-semibold text-muted underline underline-offset-2 disabled:opacity-40">
+                <button type="button" disabled={!chosen.length || sheetPool < 1} onClick={makeSheet} className="mt-2 w-full text-[12.5px] font-semibold text-muted underline underline-offset-2 disabled:opacity-40">
                   빈 문제지 PDF로 받기 (종이에 풀기 · 듣기 제외)
                 </button>
               </div>
