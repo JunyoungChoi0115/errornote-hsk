@@ -1,0 +1,699 @@
+{
+ "batch": 3,
+ "collected": "2026-11-23",
+ "words": [
+  {
+   "h": "配享太庙",
+   "p": "pèixiǎng tàimiào",
+   "k": "'태묘에 배향될 자격'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "然后人们就开始夸赞他，最热门的评价就是“孩子，你配享太庙！”",
+     "src": "https://www.163.com/dy/article/I6PVCCAO0552PJZC.html"
+    }
+   ]
+  },
+  {
+   "h": "纯爱战神",
+   "p": "chún'ài zhànshén",
+   "k": "'순애보의 신'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "戏外表达：阿如那多次坦言想演爱情片，称做“纯爱战神”是认真的，角色驾轻就熟，反差感成为影片宣发亮点。",
+     "src": "https://k.sina.com.cn/article_7879776328_1d5abd84806802co84.html"
+    }
+   ]
+  },
+  {
+   "h": "电子榨菜",
+   "p": "diànzǐ zhàcài",
+   "k": "'전자 짜사이'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "吃饭又怎么能少得了“电子榨菜”",
+     "src": "https://m.thepaper.cn/newsDetail_forward_26844716"
+    },
+    {
+     "z": "控制食用“电子榨菜”的时长，吃饭时间最好不超过30分钟。",
+     "src": "https://m.thepaper.cn/newsDetail_forward_26844716"
+    }
+   ]
+  },
+  {
+   "h": "黑神话：悟空",
+   "p": "hēi shénhuà: wùkōng",
+   "k": "'검은 신화: 오공'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "当日，中国首款3A游戏《黑神话：悟空》正式上线，吸引不少游戏玩家体验。",
+     "src": "https://www.news.cn/culture/20240821/fa84a8966b9b47f09d97220d3840f3d0/c.html"
+    },
+    {
+     "z": "8月20日，游戏爱好者在杭州一家索尼门店通过游戏机体验游戏《黑神话：悟空》。",
+     "src": "https://www.news.cn/culture/20240821/fa84a8966b9b47f09d97220d3840f3d0/c.html"
+    }
+   ]
+  },
+  {
+   "h": "人工智能+",
+   "p": "réngōng zhìnéng jiā",
+   "k": "'AI 플러스'",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "“人工智能+”不再是少数企业的创新试验，而是全行业分领域、分批渗透。",
+     "src": "https://www.news.cn/fortune/20261118/bf699bf6ab4e4cdab1d59bb5e359c760/c.html"
+    },
+    {
+     "z": "“十五五”时期将点、线、面协同发力，深化拓展“人工智能+”行动。",
+     "src": "https://www.news.cn/fortune/20261118/bf699bf6ab4e4cdab1d59bb5e359c760/c.html"
+    }
+   ]
+  },
+  {
+   "h": "含金量还在上升",
+   "p": "hánjīnliàng hái zài shàngshēng",
+   "k": "'함유된 금 함량이 계속 오른다'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "传播节点：2026年5月，有博主将李现与刘宇宁并列讨论，称二人“含金量还在上升”，相关话题引发大量共鸣与转发。",
+     "src": "https://k.sina.com.cn/article_7879776328_1d5abd84806802bj72.html"
+    }
+   ]
+  },
+  {
+   "h": "偏偏你最争气",
+   "p": "piānpiān nǐ zuì zhēngqì",
+   "k": "'하필 네가 제일 잘해냈다'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "他们曾经都不看好你，偏偏你最争气！",
+     "src": "https://m.thepaper.cn/baijiahao_28950136"
+    }
+   ]
+  },
+  {
+   "h": "主理人",
+   "p": "zhǔlǐrén",
+   "k": "주관자·오너",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "今年4月，贾杰有了一个新身份：“青春小店主理人”。",
+     "src": "https://www.news.cn/local/20260806/6c13d64cf20a4e8fb41083f732a61423/c.html"
+    },
+    {
+     "z": "庄园主理人张岑楠，是浙江大学航空航天专业在读博士生。",
+     "src": "https://www.news.cn/local/20260806/6c13d64cf20a4e8fb41083f732a61423/c.html"
+    }
+   ]
+  },
+  {
+   "h": "立德树人",
+   "p": "lìdé shùrén",
+   "k": "'덕을 세우고 인재를 기른다'",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "我们要建设的教育强国，以立德树人为根本任务，以为党育人、为国育才为根本目标。",
+     "src": "https://theory.gmw.cn/2024-02/27/content_37167951.htm"
+    }
+   ]
+  },
+  {
+   "h": "全球南方",
+   "p": "quánqiú nánfāng",
+   "k": "글로벌 사우스",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "进入21世纪以来，国际格局力量对比发生了重要变化，全球南方卓然壮大是这个时代最鲜明的标志。",
+     "src": "https://news.gmw.cn/2025-03/10/content_37894857.htm"
+    },
+    {
+     "z": "以新兴市场国家和发展中国家为代表的全球南方群体性崛起，对世界格局的变化产生深远影响。",
+     "src": "https://news.gmw.cn/2025-03/10/content_37894857.htm"
+    }
+   ]
+  },
+  {
+   "h": "中国游",
+   "p": "zhōngguó yóu",
+   "k": "중국 여행 붐",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "“中国游”让世界认识了一个可信可爱可敬、更加真实的中国。",
+     "src": "https://www.news.cn/politics/20241204/5fa4dbcb59d343f3a6f441edd5b7288f/c.html"
+    },
+    {
+     "z": "在打造旅游强国的大背景下，“中国游”市场潜力巨大，对带动世界经济发展具有重要作用。",
+     "src": "https://www.news.cn/politics/20241204/5fa4dbcb59d343f3a6f441edd5b7288f/c.html"
+    }
+   ]
+  },
+  {
+   "h": "以旧换新",
+   "p": "yǐ jiù huàn xīn",
+   "k": "'구제품을 새 제품으로'",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "本轮“以旧换新”更多的是集中在以耐用品为代表的大宗消费方面。",
+     "src": "https://www.chinanews.com.cn/cj/2024/03-15/10180651.shtml"
+    },
+    {
+     "z": "“以旧换新”的目的是提高居民的生活品质，但并不意味着要浪费。",
+     "src": "https://www.chinanews.com.cn/cj/2024/03-15/10180651.shtml"
+    }
+   ]
+  },
+  {
+   "h": "低空经济",
+   "p": "dī kōng jīngjì",
+   "k": "'저고도 경제'",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "低空经济正在走入寻常生活、守护万家灯火，既有效促进了经济社会发展，又增强了人民群众的获得感，让民生需求有了“空中答案”。",
+     "src": "https://www.news.cn/fortune/20260430/7fc1ad053ae8406a948622ef7a71b972/c.html"
+    }
+   ]
+  },
+  {
+   "h": "青年夜校",
+   "p": "qīngnián yèxiào",
+   "k": "'청년 야학'",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "青年夜校价格明显低于商业课程价格。",
+     "src": "https://www.chinanews.com.cn/edu/2025/08-13/10464148.shtml"
+    },
+    {
+     "z": "青年夜校凝聚着青年，也为青年工作打开了思路。",
+     "src": "https://www.chinanews.com.cn/edu/2025/08-13/10464148.shtml"
+    }
+   ]
+  },
+  {
+   "h": "China Travel",
+   "p": "China Travel",
+   "k": "중국 여행 브이로그 붐",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "最近，不少外国博主创作的“China Travel”主题视频，在国内外社交平台上爆火。",
+     "src": "https://www.news.cn/fortune/20240712/dc71ee7ca3864dde9500af6a5d24d05b/c.html"
+    },
+    {
+     "z": "“China Travel”的爆火，更离不开亿万国人的共同努力。",
+     "src": "https://www.news.cn/fortune/20240712/dc71ee7ca3864dde9500af6a5d24d05b/c.html"
+    }
+   ]
+  },
+  {
+   "h": "偷感",
+   "p": "tōugǎn",
+   "k": "'몰래 하는 느낌'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "我们所有人其实偷感都很重。",
+     "src": "https://m.thepaper.cn/newsDetail_forward_27272990"
+    }
+   ]
+  },
+  {
+   "h": "尔滨",
+   "p": "ěr bīn",
+   "k": "하얼빈의 애칭",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "哈尔滨市文旅、公安、商务、市场等多部门联动，实施精准布控与安全检查，让游客们更好体验“尔滨”的独特冰雪浪漫。",
+     "src": "https://www.news.cn/local/20260101/cc4c7fba636a46e0ae76d2d29be5470b/c.html"
+    }
+   ]
+  },
+  {
+   "h": "接",
+   "p": "jiē",
+   "k": "'받다/잡다'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "一般情况下，网友会在看到博主发布的晒喜讯视频中，发布弹幕“接”，来“沾好运”。",
+     "src": "https://news.bjd.com.cn/2024/12/09/10996929.shtml"
+    }
+   ]
+  },
+  {
+   "h": "韧性",
+   "p": "rènxìng",
+   "k": "회복탄력성·강인함",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "今年以来，面对严峻复杂的国际形势和艰巨繁重的经济发展任务，我国经济呈现向好态势，再次彰显中国经济的强大韧性和潜力。",
+     "src": "https://www.news.cn/20250430/912df6633eb2419a8aeb0f08dd469182/c.html"
+    }
+   ]
+  },
+  {
+   "h": "具身智能",
+   "p": "jùshēn zhìnéng",
+   "k": "체화 지능(embodied AI)",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "与人形机器人同样火热的还有具身智能。",
+     "src": "https://www.news.cn/tech/20250108/87c1fb128ce14bf08de6f8e62402046a/c.html"
+    },
+    {
+     "z": "人形机器人是具身智能的物理形态之一。",
+     "src": "https://www.news.cn/tech/20250108/87c1fb128ce14bf08de6f8e62402046a/c.html"
+    }
+   ]
+  },
+  {
+   "h": "苏超",
+   "p": "sū chāo",
+   "k": "'장쑤 슈퍼리그'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "“苏超”球票堪称“硬通货”。",
+     "src": "https://www.news.cn/sports/20250720/3fa4d70300a24d9fa03d84529f9c4eb6/c.html"
+    },
+    {
+     "z": "“苏超”每一个经典时刻，我们都在现场。",
+     "src": "https://www.news.cn/sports/20250720/3fa4d70300a24d9fa03d84529f9c4eb6/c.html"
+    }
+   ]
+  },
+  {
+   "h": "数字游民",
+   "p": "shùzì yóumín",
+   "k": "디지털 노마드",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "近几年，远程办公成为不少公司的新工作方式，这让“数字游民”这群隐身在人群中的自由工作者显形。",
+     "src": "https://www.chinanews.com.cn/sh/2023/01-16/9936277.shtml"
+    },
+    {
+     "z": "并不是每个人都适合成为“数字游民”，虽然看上去极其自由，但也意味着更多的风险与更强的能力。",
+     "src": "https://www.chinanews.com.cn/sh/2023/01-16/9936277.shtml"
+    }
+   ]
+  },
+  {
+   "h": "从从容容游刃有余，匆匆忙忙连滚带爬",
+   "p": "cóngcóng róngróng vs cōngcōng mángmáng",
+   "k": "'여유롭게 능숙히 vs 허둥지둥 구르듯이'",
+   "reg": "talk",
+   "cands": []
+  },
+  {
+   "h": "十五五规划",
+   "p": "shíwǔwǔ guīhuà",
+   "k": "'제15차 5개년 계획'",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "5月20日至6月20日，“十五五”规划编制工作开展网络征求意见活动。",
+     "src": "https://www.chinanews.com.cn/gn/2025/10-30/10506807.shtml"
+    }
+   ]
+  },
+  {
+   "h": "人形机器人",
+   "p": "rénxíng jīqìrén",
+   "k": "휴머노이드 로봇",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "此外，人形机器人新产品、新技能接连亮相。",
+     "src": "https://www.news.cn/fortune/20250326/90532496da76457a8b26c9dfafa3122f/c.html"
+    },
+    {
+     "z": "动作更灵活的同时，人形机器人也更加聪明。",
+     "src": "https://www.news.cn/fortune/20250326/90532496da76457a8b26c9dfafa3122f/c.html"
+    }
+   ]
+  },
+  {
+   "h": "票根经济",
+   "p": "piàogēn jīngjì",
+   "k": "'티켓 스텁 경제'",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "当前，各地正积极布局票根经济生态圈。",
+     "src": "https://www.chinanews.com.cn/cj/2026/03-19/10589434.shtml"
+    },
+    {
+     "z": "发展票根经济，关键在于因地制宜打造特色产品、构建自我造血的可持续运营模式。",
+     "src": "https://www.chinanews.com.cn/cj/2026/03-19/10589434.shtml"
+    }
+   ]
+  },
+  {
+   "h": "育儿补贴",
+   "p": "yù'ér bǔtiē",
+   "k": "육아보조금",
+   "reg": "formal",
+   "cands": [
+    {
+     "z": "育儿补贴按年计算，每年一次性发放。",
+     "src": "https://www.news.cn/politics/20250918/d2554cd34a7b40a6a1b15b80f820221f/c.html"
+    },
+    {
+     "z": "育儿补贴由婴幼儿父母一方或其他监护人（含儿童福利机构）申领。",
+     "src": "https://www.news.cn/politics/20250918/d2554cd34a7b40a6a1b15b80f820221f/c.html"
+    }
+   ]
+  },
+  {
+   "h": "杭州六小龙",
+   "p": "hángzhōu liù xiǎolóng",
+   "k": "'항저우 여섯 마리 용'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "“杭州六小龙”出圈后，许多地方追问“六小龙为何诞生在杭州”“向杭州学什么”。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_33679894"
+    },
+    {
+     "z": "“杭州六小龙”已全部进入估值10亿美元以上的“独角兽”行列，群核科技2026年4月登陆港交所。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_33679894"
+    }
+   ]
+  },
+  {
+   "h": "轻体",
+   "p": "qīngtǐ",
+   "k": "'라이트 체형'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "型美棒等产品的出现，正是希望为消费者提供更便捷的轻体选择，让“优摄入”变得更容易执行。",
+     "src": "https://www.news.cn/food/20260630/4b65da90fd864137abefc9d72ae1b751/c.html"
+    }
+   ]
+  },
+  {
+   "h": "拉布布",
+   "p": "lābùbù",
+   "k": "라부부(Labubu)",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "一夜之间，“拉布布”从玩偶变身“社交货币”，在国内外社交媒体平台火爆起来。",
+     "src": "https://m.huanqiu.com/article/4N4s43xd1WX"
+    },
+    {
+     "z": "此外，“拉布布”的爆火，还带动了一系列周边产业的发展。",
+     "src": "https://m.huanqiu.com/article/4N4s43xd1WX"
+    }
+   ]
+  },
+  {
+   "h": "996",
+   "p": "jiǔjiǔliù",
+   "k": "'9시 출근, 밤 9시 퇴근, 주 6일'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "人社部和最高法院已明确“996”和“007”（0点至0点，7天不休）工作制都违法。",
+     "src": "https://www.nbd.com.cn/articles/2021-08-30/1895865.html"
+    },
+    {
+     "z": "同时，“996”工作模式再度引发热议。",
+     "src": "https://www.nbd.com.cn/articles/2021-08-30/1895865.html"
+    }
+   ]
+  },
+  {
+   "h": "硬核",
+   "p": "yìnghé",
+   "k": "하드코어",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "以“硬核”创新点燃发展引擎",
+     "src": "https://tech.huanqiu.com/article/4IFnvfMJkv9"
+    },
+    {
+     "z": "新华视点丨护航民营企业发展 硬核举措纷纷亮相",
+     "src": "https://www.news.cn/fortune/20250313/22b4eafc73594cc7995b7a60bc1bc493/c.html"
+    }
+   ]
+  },
+  {
+   "h": "柠檬精",
+   "p": "níngméngjīng",
+   "k": "'레몬 요정'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "“柠檬精”本精专属美食 就是要这么酸爽！",
+     "src": "https://cn.chinadaily.com.cn/a/201903/11/WS5c85c4aea31010568bdcead0_4.html"
+    }
+   ]
+  },
+  {
+   "h": "好嗨哟",
+   "p": "hǎo hāi yō",
+   "k": "'완전 신났다'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "“好嗨哟”背后的西南方言，是如何占领互联网的",
+     "src": "https://tech.ifeng.com/c/7jDXlH3YZsI"
+    }
+   ]
+  },
+  {
+   "h": "雨女无瓜",
+   "p": "yǔ nǚ wú guā",
+   "k": "'너와 상관없어'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "别以为你才上小学，高考就雨女无瓜。",
+     "src": "https://www.digitaling.com/articles/171562.html"
+    }
+   ]
+  },
+  {
+   "h": "断舍离",
+   "p": "duànshělí",
+   "k": "'단사리'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "但如今，她不仅对博主推荐和广告“免疫”，还会有意识地“断舍离”，把钱用到真正让自己愉悦的爱好上。",
+     "src": "https://www.chinanews.com.cn/sh/2022/03-02/9689645.shtml"
+    }
+   ]
+  },
+  {
+   "h": "千万条，第一条",
+   "p": "qiānwàn tiáo, dì yī tiáo",
+   "k": "'~은 수만 가지, ~이 최우선'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "道路千万条，安全第一条，行车不规范，亲人两行泪",
+     "src": "https://hznews.hangzhou.com.cn/chengshi/content/2019-02/13/content_7145916_0.htm"
+    },
+    {
+     "z": "教育局提醒，快乐千万条，作业第一条，寒假不完成，开学两行泪。",
+     "src": "https://hznews.hangzhou.com.cn/chengshi/content/2019-02/13/content_7145916_0.htm"
+    }
+   ]
+  },
+  {
+   "h": "融梗",
+   "p": "róng gěng",
+   "k": "창작 아이디어 표절 차용",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "2019年电影《少年的你》上映时，“融梗”成为热词。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_6332913"
+    },
+    {
+     "z": "八月长安早年连载作品《狼狈为欢》被网友扒出涉嫌抄袭融梗。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_6332913"
+    }
+   ]
+  },
+  {
+   "h": "我太难/南了",
+   "p": "wǒ tài nán le",
+   "k": "'너무 힘들다'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "继“雨我无瓜”之后，一时间“我太难了”成为当下青年常用的一大网络流行语，遇事别多问，问就是“我太难了”。",
+     "src": "https://www.lanjinger.com/d/121507"
+    }
+   ]
+  },
+  {
+   "h": "后浪",
+   "p": "hòulàng",
+   "k": "'뒷 물결' (젊은 세대)",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "流水的“后浪们”，铁打的“垮掉的一代”。",
+     "src": "https://www.woshipm.com/it/3812909.html"
+    },
+    {
+     "z": "其实，不止这代后浪们很“可喂”，每一届都很值得信赖。",
+     "src": "https://www.woshipm.com/it/3812909.html"
+    }
+   ]
+  },
+  {
+   "h": "神兽",
+   "p": "shénshòu",
+   "k": "'신령한 짐승' (돌보기 힘든 아이)",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "把小“神兽”送回学校，林建霞长舒了一口气：“可算从网课里解脱了。”",
+     "src": "https://www.chinanews.com.cn/cj/2020/05-07/9177051.shtml"
+    },
+    {
+     "z": "新学期来了，不少家长感叹“神兽们”终于“回笼”了。",
+     "src": "https://www.thepaper.cn/newsDetail_forward_14316347"
+    }
+   ]
+  },
+  {
+   "h": "直播带货",
+   "p": "zhíbō dàihuò",
+   "k": "라이브커머스",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "近年来，直播带货随着电子商务的快速发展，在促进乡村振兴方面发挥了重要作用。",
+     "src": "https://www.xinhuanet.com/digital/20240710/06662b295c9b40e1a089ab06bdac5776/c.html"
+    }
+   ]
+  },
+  {
+   "h": "社死",
+   "p": "shèsǐ",
+   "k": "'사회성 사망' (공개적 망신)",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "明星社死尴尬梗的流行，本质上还是大众进行文化消费的一种方式。",
+     "src": "https://www.jiemian.com/article/7380407.html"
+    },
+    {
+     "z": "毕竟如果身处这些尴尬的社死场面，普通人只想连夜逃离这个星球，让尴尬追不上自己。",
+     "src": "https://www.jiemian.com/article/7380407.html"
+    }
+   ]
+  },
+  {
+   "h": "好家伙",
+   "p": "hǎojiāhuo",
+   "k": "'이런/헐'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "好家伙，看完苹果的文案，我直呼好家伙。",
+     "src": "https://m.thepaper.cn/baijiahao_15436818"
+    },
+    {
+     "z": "男子进厕所久不出来，老婆进去一看：好家伙！",
+     "src": "https://m.gmw.cn/2023-01/24/content_1303262570.htm"
+    }
+   ]
+  },
+  {
+   "h": "有内味了",
+   "p": "yǒu nèiwèi le",
+   "k": "'그 느낌이 난다' (닮았다)",
+   "reg": "talk",
+   "cands": []
+  },
+  {
+   "h": "你品，你细品",
+   "p": "nǐ pǐn nǐ xìpǐn",
+   "k": "'곱씹어 봐'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "你品，你细品！",
+     "src": "https://m.thepaper.cn/newsDetail_forward_17489581"
+    }
+   ]
+  },
+  {
+   "h": "干饭人",
+   "p": "gānfànrén",
+   "k": "'밥먹는 사람'",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "“干饭人”的钱不是说赚就能赚到的。",
+     "src": "https://www.jiemian.com/article/5500331.html"
+    },
+    {
+     "z": "毕竟这届干饭人都经受过互联网一轮又一轮的“洗礼”，什么是真心、哪些是套路都门儿清，非常不好糊弄。",
+     "src": "https://www.jiemian.com/article/5500331.html"
+    }
+   ]
+  },
+  {
+   "h": "普信男",
+   "p": "pǔxìnnán",
+   "k": "근거없이 자신감 넘치는 남자",
+   "reg": "talk",
+   "cands": [
+    {
+     "z": "但网友还是解读出了“普信男”的味道。",
+     "src": "https://news.cyol.com/gb/articles/2021-04/08/content_9jZ8xca3V.html"
+    },
+    {
+     "z": "一个有意思的发现是，在“普信男”的争论中男女都热衷外貌羞辱。",
+     "src": "https://m.thepaper.cn/newsDetail_forward_12241106"
+    }
+   ]
+  },
+  {
+   "h": "入股不亏",
+   "p": "rùgǔ bù kuī",
+   "k": "'투자해도 손해 안 봄'",
+   "reg": "chat",
+   "cands": [
+    {
+     "z": "这就是为什么粉丝宣传的时候经常说「入股不亏」。",
+     "src": "https://m.thepaper.cn/baijiahao_12541455"
+    }
+   ]
+  },
+  {
+   "h": "淦",
+   "p": "gàn",
+   "k": "욕설을 순화한 감탄사",
+   "reg": "talk",
+   "cands": []
+  }
+ ]
+}
