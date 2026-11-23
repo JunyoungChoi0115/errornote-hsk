@@ -86,6 +86,8 @@ export interface ModeGroup {
   desc?: string
   modes: ModeInfo[]
   addedAt?: string
+  /** 과제 마감일(YYYY-MM-DD, 한국 시간 그날 밤까지). 없으면 addedAt 이 든 주의 일요일까지 */
+  dueAt?: string
   tag?: string
 }
 
@@ -143,6 +145,7 @@ export const MODE_GROUPS: ModeGroup[] = [
   {
     label: '连动句 · 연동문',
     addedAt: '2026-11-20',
+    dueAt: '2026-11-29',
     tag: '수업 과제',
     desc: 'HSK 5급 실전형 36문항 · 독해 지문 6편(내용 파악·내용과 맞지 않는 것) 15, 书写 완성하기 6, 选词填空 6, 有语病 판별 6, 한→중 번역 고르기 3. 목적(开会来讨论)·수단(凭·靠·通过·利用)·방식(着)·순서(了…就)·有/没有·了·过 위치를 다뤄요. 해설 앞 [ ]에 관계가 적혀 있어요.',
     modes: [{ mode: 'liandong', k: '连', zh: '连动句', ko: 'HSK 5급 실전형 · 연동문 (독해 지문·완성하기·有语病)' }],
@@ -151,6 +154,7 @@ export const MODE_GROUPS: ModeGroup[] = [
 
 /** 과제 표시 기한 — 추가한 주의 일요일 밤(한국 시간)까지. 일요일에 추가하면 그다음 일요일. */
 export function featuredUntil(g: ModeGroup): Date | null {
+  if (g.dueAt) return new Date(`${g.dueAt}T23:59:59+09:00`)
   if (!g.addedAt) return null
   const d = new Date(`${g.addedAt}T00:00:00+09:00`)
   const dow = new Date(d.getTime() + 9 * 3600000).getUTCDay() // 한국 기준 요일(0=일)
