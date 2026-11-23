@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Send } from "lucide-react";
+import { refreshSubmitStatus } from "./SubmitStatus";
 
 // 문제 탭 풀이 결과(결과지)를 교수님께 보내기 — 받을 교수님 고르기(내 수업 반 교수님 또는 교수자로 등록된 다른 교수님)
 // → 서버가 다시 채점해 저장하고 교수님께 알림.
@@ -53,6 +54,7 @@ export default function SendToProfessor({ title, answers }: { title: string; ans
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "보내지 못했어요.");
       setSent(true);
+      refreshSubmitStatus();
       setMsg({ ok: true, text: `보냈어요 (${j.score}/${j.total}). 교수님 알림함에 바로 도착했고, 교수님은 결과지(PDF)와 유형별 분석을 볼 수 있어요.` });
     } catch (e) {
       setMsg({ ok: false, text: (e as Error).message });

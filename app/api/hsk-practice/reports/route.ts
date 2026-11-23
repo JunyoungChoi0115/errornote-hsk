@@ -10,6 +10,13 @@ import { fillStudentNames } from '@/lib/hsk-practice/report-names'
 
 export const runtime = 'nodejs'
 
+// 학생에게 '받을 교수님'으로 보이지 않게 할 교수자 계정(운영자 본인의 시험용 교수 계정)
+const HIDDEN_PROFESSOR_IDS = new Set(['8b8d6c58-9fe7-4b5b-b739-a0bb366a5396'])
+// 위 계정까지 모두 보이는 계정(운영자 본인의 학생·교수 계정)
+const SEE_ALL_PROFESSORS = new Set(['4bff5b52-74db-49f3-b8f1-4431caf29129', '8b8d6c58-9fe7-4b5b-b739-a0bb366a5396'])
+
+const BANK_INDEX = indexBank(SERVER_BANK)
+
 function authFail(err: unknown) {
   if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status })
   return NextResponse.json({ error: '인증 확인 실패' }, { status: 500 })
@@ -49,7 +56,7 @@ export async function GET(req: Request) {
     supabase.from('enrollments').select('class_id, classes(id, name, invite_code, professor_id)').eq('student_id', auth.userId),
     supabase
       .from('hsk_practice_reports')
-      .select('id, class_id, title, score, total, created_at, classes(name)')
+      .select('id, class_id, title, score, total, created_at, answers, classes(name)')
       .eq('student_id', auth.userId)
       .order('created_at', { ascending: false })
       .limit(50),
@@ -58,9 +65,12 @@ export async function GET(req: Request) {
   const cls = (enr ?? [])
     .map((e) => (Array.isArray(e.classes) ? e.classes[0] : e.classes) as C)
     .filter((c): c is NonNullable<C> => !!c && !c.invite_code.startsWith('SELF-'))
+    .filter((c) => SEE_ALL_PROFESSORS.has(auth.userId) || !HIDDEN_PROFESSOR_IDS.has(c.professor_id))
   // 받을 교수님 — 학생은 교수 프로필을 직접 못 읽으니 서버 권한으로 교수자 이름만
   const { data: profs } = await createAdminClient().from('profiles').select('id, name').eq('role', 'professor')
-  const profList = ((profs ?? []) as { id: string; name: string | null }[]).filter((p) => p.id !== auth.userId)
+  const profList = ((profs ?? []) as { id: string; name: string | null }[]).filter(
+    (p) => p.id !== auth.userId && (SEE_ALL_PROFESSORS.has(auth.userId) || !HIDDEN_PROFESSOR_IDS.has(p.id)),
+  )
   const profName = new Map(profList.map((p) => [p.id, p.name]))
   const classes = cls.map((c) => ({ id: c.id, name: c.name, professor: profName.get(c.professor_id) || '교수님' }))
   // 수업 반 교수님이 아닌 다른 교수자 — 반을 거치지 않고 바로 보낸다
@@ -69,7 +79,13 @@ export async function GET(req: Request) {
     .filter((p) => !mineProf.has(p.id) && (p.name ?? '').trim())
     .map((p) => ({ id: p.id, name: (p.name as string).trim() }))
     .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
-  return NextResponse.json({ role: 'student', classes, professors, items: mine ?? [] })
+  // 보낸 풀이마다 어떤 유형 문제였는지(과제 제출 여부 표시용) — 답안 자체는 돌려주지 않는다
+  const items = ((mine ?? []) as Array<Record<string, unknown> & { answers?: Json }>).map(({ answers, ...rest }) => {
+    const modes = new Set<string>()
+    if (Array.isArray(answers)) for (const a of answers as Array<{ id?: string }>) { const m = a?.id ? BANK_INDEX.get(a.id)?.mode : undefined; if (m) modes.add(m) }
+    return { ...rest, modes: [...modes] }
+  })
+  return NextResponse.json({ role: 'student', classes, professors, items })
 }
 
 /**

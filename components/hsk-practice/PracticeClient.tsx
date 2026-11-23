@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/routing";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { useHskProgress, useWordbook } from "@/lib/hsk-practice/use-progress";
+import SubmitStatus from "./SubmitStatus";
 import { featuredGroups, featuredLabel, INCLUDE_EXAM_ITEMS, MODE_FIXED_LEVEL, MOCK_MODES, orderedGroups, QLABEL_KO, STAT_MODES, type ModeGroup } from "@/lib/hsk-practice/constants";
 import {
   buildWordbookQuiz,
@@ -207,6 +208,7 @@ export default function PracticeClient() {
             {g.label}
             {featured && g.tag && <span className="rounded-full bg-seal px-2 py-0.5 text-[10.5px] font-bold normal-case tracking-normal text-white">📌 {g.tag}</span>}
             {featured && <span className="rounded-full bg-gold px-2 py-0.5 text-[10.5px] font-bold normal-case tracking-normal text-ink">NEW · {featuredLabel(g)}</span>}
+            {featured && <span className="normal-case tracking-normal"><SubmitStatus modes={g.modes.map((m) => m.mode)} since={g.addedAt} /></span>}
           </p>
           {g.desc && <p className="mb-2 text-[12.5px] leading-relaxed text-bodytx">{g.desc}</p>}
           <div className="grid grid-cols-2 gap-2">
