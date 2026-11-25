@@ -85,7 +85,7 @@ export type QuizMode =
   | 'liang' | 'qpass' | 'gaishu' | 'buyu' | 'qtrans'
   | 'pandan' | 'cunxian'
   | 'yiwen' | 'xingrong' | 'chongdie' | 'lihe' | 'bei' | 'ba'
-  | 'buyu6' | 'liandong'
+  | 'buyu6' | 'liandong' | 'zhuwei'
 
 export type WordbookQuizMode = 'wbmean' | 'wbword' | 'wbfill'
 

@@ -77,6 +77,16 @@ export const CONCEPT_UNITS: Record<string, ConceptUnit> = {
       ex('我<b>没有</b>钱<b>买</b>车。 / 他<b>坐着不动</b>。', '차를 살 돈이 없다 / 앉은 채 꼼짝하지 않는다'),
     modes: ['liandong'],
   },
+  zhuwei: {
+    id: 'zhuwei',
+    title: '주술술어문 (주어 + [주어+술어])',
+    html:
+      '<p>술어 자리에 다시 <b>주어+술어</b>가 들어간 문장이에요. 한국어 "그는 <b>키가</b> 크다"처럼 "~은/는 ~이/가" 구조와 같아요. 전체(대주어)를 먼저, 부분(소주어)을 뒤에: <b>他个子很高</b>(×他很个子高 · ×个子他很高). 동작의 대상을 앞에 세우기도 해요: <b>这本书我看过</b>. 很·太·都·也·不·没 같은 부사는 <b>소주어 뒤, 소술어 앞</b>에 와요.</p>' +
+      ex('他<b>个子</b>很高。 / 奶奶<b>身体</b>一直很好。', '그는 키가 크다 / 할머니는 건강이 줄곧 좋으시다') +
+      ex('这本书我<b>没</b>看过。 / 这些菜我<b>都</b>不吃。', '이 책은 안 읽어 봤다 / 이 요리들은 다 안 먹는다') +
+      ex('这件事我一点儿<b>也不</b>知道。', '이 일은 나는 조금도 모른다'),
+    modes: ['zhuwei'],
+  },
   liang: {
     id: 'liang',
     title: '양사와 수량 표현',
@@ -169,7 +179,7 @@ export const CONCEPT_UNITS: Record<string, ConceptUnit> = {
 export const AREA_UNITS: Record<ConceptArea, string[]> = {
   listening: ['listen'],
   reading: ['readstrat', 'vocab', 'bing', 'components', 'liang', 'pandan', 'cunxian', 'yiwen'],
-  writing: ['components', 'liandong', 'complements', 'ba', 'bei', 'buyu', 'lihe', 'chongdie', 'xingrong', 'liang'],
+  writing: ['components', 'liandong', 'zhuwei', 'complements', 'ba', 'bei', 'buyu', 'lihe', 'chongdie', 'xingrong', 'liang'],
 }
 
 function shuffle<T>(a: T[]): T[] {
