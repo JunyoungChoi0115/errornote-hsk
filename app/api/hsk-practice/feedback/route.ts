@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { createInAppNotification } from '@/lib/in-app-notifications'
+import { notifyAdminTelegram } from '@/lib/telegram'
 
 export const runtime = 'nodejs'
 
@@ -52,6 +53,7 @@ export async function POST(req: Request) {
         admin.from('profiles').select('name').eq('id', auth.userId).maybeSingle(),
       ])
       const who = ((me as { name?: string | null } | null)?.name ?? '').trim() || auth.email || '사용자'
+      await notifyAdminTelegram(`💬 새 건의${category ? ` · ${category}` : ''} — ${who}${page ? ` (${page})` : ''}\n${text.slice(0, 1500)}`, '/hsk-admin?tab=feedback')
       for (const a of (admins ?? []) as { user_id: string }[]) {
         await createInAppNotification(admin, {
           userId: a.user_id,

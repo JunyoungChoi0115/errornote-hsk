@@ -6,6 +6,7 @@ import { gradingBank } from '@/lib/hsk-practice/overrides-server'
 import { gradeAnswers, indexBank } from '@/lib/hsk-practice/assignment'
 import type { Json } from '@/types/database'
 import { createInAppNotification } from '@/lib/in-app-notifications'
+import { notifyAdminTelegram } from '@/lib/telegram'
 import { fillStudentNames } from '@/lib/hsk-practice/report-names'
 
 export const runtime = 'nodejs'
@@ -170,6 +171,10 @@ export async function POST(req: Request) {
   // 교수님께 알림 — 알림함·대시보드에서 바로 결과지로
   try {
     const { data: me } = await admin.from('profiles').select('name').eq('id', auth.userId).maybeSingle()
+    const { data: prof } = await admin.from('profiles').select('name').eq('id', toProf).maybeSingle()
+    await notifyAdminTelegram(
+      `📄 풀이 제출 — ${(me as { name?: string | null } | null)?.name || '학생'} → ${(prof as { name?: string | null } | null)?.name || '교수'} 교수님\n${className ?? '직접 보낸 풀이'} · ${title} · ${score}/${total}`,
+    )
     await createInAppNotification(admin, {
       userId: toProf,
       type: 'hsk_report',

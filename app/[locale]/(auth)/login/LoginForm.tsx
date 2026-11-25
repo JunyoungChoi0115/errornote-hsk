@@ -92,6 +92,8 @@ export default function LoginForm({ redirectTo }: Props) {
         options: { emailRedirectTo: callbackUrl(), data: { name: name.trim() } },
       });
       if (error) throw error;
+      // 운영자 알림(텔레그램) — 실패해도 가입에는 영향 없음
+      if (data.user) void fetch("/api/auth/signed-up", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: data.user.id }) }).catch(() => undefined);
       if (data.session) {
         window.location.assign(safeNext(redirectTo));
         return;
