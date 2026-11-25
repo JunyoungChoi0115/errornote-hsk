@@ -43,7 +43,10 @@ interface SelfClass {
 interface Fb {
   id: string;
   email: string | null;
-  rating: number;
+  rating: number | null;
+  kind?: string;
+  category?: string | null;
+  page?: string | null;
   pros: string;
   cons: string;
   suggestions: string;
@@ -67,6 +70,10 @@ const COLS: [string, (r: UserRow) => string | number][] = [
 
 export default function AdminClient() {
   const [tab, setTab] = useState<"users" | "self" | "hotwords" | "feedback">("users");
+  // 알림에서 ?tab=feedback 으로 들어오면 피드백(건의) 탭부터
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "feedback") setTab("feedback");
+  }, []);
   const [selfCls, setSelfCls] = useState<SelfClass[]>([]);
   const [users, setUsers] = useState<UserRow[] | null>(null);
   const [fb, setFb] = useState<Fb[] | null>(null);
@@ -165,7 +172,9 @@ export default function AdminClient() {
       .join("\n");
   const shown = onlyNoName ? users.filter(noName) : users;
   const noNameCount = users.filter(noName).length;
-  const avg = fb.length ? (fb.reduce((a, x) => a + x.rating, 0) / fb.length).toFixed(1) : "-";
+  const rated = fb.filter((x) => x.rating);
+  const avg = rated.length ? (rated.reduce((a, x) => a + (x.rating ?? 0), 0) / rated.length).toFixed(1) : "-";
+  const suggestCount = fb.filter((x) => x.kind === "suggest").length;
 
   return (
     <div className="space-y-4">
@@ -360,19 +369,24 @@ export default function AdminClient() {
       ) : (
         <>
           <p className="text-[13px] text-bodytx">
-            평균 별점 <b className="text-gold">★ {avg}</b>
+            평균 별점 <b className="text-gold">★ {avg}</b> · 💬 건의 {suggestCount}건
           </p>
           <ul className="space-y-2">
             {fb.map((f) => (
               <li key={f.id} className="rounded-xl2 border border-hairline bg-surface p-3 text-[13px]">
                 <p className="flex flex-wrap gap-2 text-[12px] text-muted">
-                  <span className="text-gold">{"★".repeat(f.rating)}</span>
+                  {f.kind === "suggest" ? (
+                    <span className="rounded-full bg-blue-soft px-2 font-bold text-blue">💬 건의{f.category ? ` · ${f.category}` : ""}</span>
+                  ) : (
+                    <span className="text-gold">{"★".repeat(f.rating ?? 0)}</span>
+                  )}
+                  {f.page && <span>화면 {f.page}</span>}
                   <span>{f.email || "-"}</span>
                   <span>{f.created_at.slice(0, 16).replace("T", " ")}</span>
                 </p>
                 {f.pros && <p className="mt-1 text-ink"><b>좋았던 점</b> {f.pros}</p>}
                 {f.cons && <p className="mt-1 text-ink"><b>아쉬운 점</b> {f.cons}</p>}
-                {f.suggestions && <p className="mt-1 text-ink"><b>바라는 기능</b> {f.suggestions}</p>}
+                {f.suggestions && (f.kind === "suggest" ? <p className="mt-1 whitespace-pre-line text-ink">{f.suggestions}</p> : <p className="mt-1 text-ink"><b>바라는 기능</b> {f.suggestions}</p>)}
               </li>
             ))}
             {!fb.length && <li className="text-center text-sm text-bodytx">아직 피드백이 없어요.</li>}

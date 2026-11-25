@@ -13,6 +13,7 @@ import FeaturedTaskCard from "./_components/FeaturedTaskCard";
 import AdminMessageBanner from "./_components/AdminMessageBanner";
 import CityWalk from "@/components/learn/CityWalk";
 import HomeGoal from "./_components/HomeGoal";
+import AskAdminButton from "@/components/student/AskAdminButton";
 import { getFeatureAccess, visibleLinks } from "@/lib/feature-access";
 import DailyWritingCard from "@/components/hsk-practice/DailyWritingCard";
 
@@ -127,6 +128,9 @@ export default async function LearnHomePage() {
 
       {/* 바로가기 — 맨 아래 전체 폭. PC·태블릿은 스크롤해도 화면 아래에 붙어 계속 보인다 */}
       <QuickLinks title={tx("바로가기", "Shortcuts", "快捷入口")} groups={GROUPS} dock />
+
+      {/* 오른쪽 아래 '?' — 운영자에게 바로 건의 */}
+      <AskAdminButton />
     </div>
   );
 }

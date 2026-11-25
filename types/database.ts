@@ -2728,7 +2728,10 @@ export type Database = {
           id: string
           user_id: string
           email: string | null
-          rating: number
+          rating: number | null
+          kind: string
+          category: string | null
+          page: string | null
           pros: string
           cons: string
           suggestions: string
@@ -2738,7 +2741,10 @@ export type Database = {
           id?: string
           user_id: string
           email?: string | null
-          rating: number
+          rating?: number | null
+          kind?: string
+          category?: string | null
+          page?: string | null
           pros?: string
           cons?: string
           suggestions?: string
@@ -2748,7 +2754,10 @@ export type Database = {
           id?: string
           user_id?: string
           email?: string | null
-          rating?: number
+          rating?: number | null
+          kind?: string
+          category?: string | null
+          page?: string | null
           pros?: string
           cons?: string
           suggestions?: string
