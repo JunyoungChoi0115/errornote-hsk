@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase'
 import { SERVER_BANK } from '@/lib/hsk-practice/bank-server'
 import { indexBank } from '@/lib/hsk-practice/assignment'
 import { MODE_GROUPS, featuredUntil } from '@/lib/hsk-practice/constants'
-import { CLASS_ROSTER } from '@/lib/hsk-practice/roster'
+import { CLASS_ROSTER, rosterNameOf } from '@/lib/hsk-practice/roster'
 import type { Json } from '@/types/database'
 
 export const runtime = 'nodejs'
@@ -31,10 +31,13 @@ export async function GET() {
     .map((g) => ({ label: g.label, addedAt: g.addedAt!, due: featuredUntil(g)?.toISOString() ?? null, modes: g.modes.map((m) => m.mode as string) }))
 
   const [{ data: people }, { data: myClasses }] = await Promise.all([
-    admin.from('profiles').select('id, name, role').in('name', CLASS_ROSTER),
+    admin.from('profiles').select('id, name, role').or(CLASS_ROSTER.map((n) => `name.ilike.%${n}%`).join(',')),
     admin.from('classes').select('id').eq('professor_id', auth.userId),
   ])
-  const ppl = (people ?? []) as { id: string; name: string | null; role: string }[]
+  // 프로필 이름을 명단 이름으로 맞춘다(학과·학번이 붙어 있어도)
+  const ppl = ((people ?? []) as { id: string; name: string | null; role: string }[])
+    .map((p) => ({ ...p, name: rosterNameOf(p.name) }))
+    .filter((p) => p.name)
   const students = ppl.filter((p) => p.role === 'student')
   const classIds = ((myClasses ?? []) as { id: string }[]).map((c) => c.id)
 
