@@ -14,8 +14,7 @@ import {
   SpellCheck,
   TrendingUp,
   Trophy,
-  type LucideIcon,
-} from "lucide-react";
+  type LucideIcon, Sparkles } from "lucide-react";
 
 // PC·태블릿 왼쪽 메뉴 — 하단 탭(모바일)과 같은 5개 + 자주 쓰는 바로가기.
 // 숨김 처리된 기능은 레이아웃(서버)이 걸러서 href 목록으로 넘긴다.
@@ -32,6 +31,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/vocabulary": BookA,
   "/hsk-dictionary": Search,
   "/gacha": Shirt,
+  "/hsk30": Sparkles,
 };
 
 export type SideItem = { href: string; label: [string, string, string] };

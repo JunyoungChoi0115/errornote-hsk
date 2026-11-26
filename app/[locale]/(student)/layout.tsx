@@ -28,6 +28,7 @@ const SIDE_MAIN: SideItem[] = [
 // 실전 HSK·작문·과제·단어장·사전은 홈 아래 '바로가기' 바(스크롤해도 떠 있음)에 있어서 왼쪽에선 뺐다
 const SIDE_MORE: SideItem[] = [
   { href: "/gacha", label: ["아바타 꾸미기", "Avatar", "装扮"] },
+  { href: "/hsk30", label: ["HSK 3.0 (시범)", "HSK 3.0 (beta)", "HSK 3.0（试用）"] },
 ];
 
 interface GameStats {

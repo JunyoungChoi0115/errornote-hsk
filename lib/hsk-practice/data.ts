@@ -21,12 +21,14 @@ export interface HskDataMap {
   gloss: GlossData
   questions: QuestionBank
   grammar: { articles: GrammarArticle[] }
+  /** HSK 3.0 새 5·6급 단어 — [급수, 단어, 병음, 한국어 뜻, 영어 뜻, 기존 급수, 변화] */
+  hsk30: { src: string; v: [number, string, string, string, string, number, 'n' | 's' | 'u' | 'd'][] }
 }
 
 export type HskDataName = keyof HskDataMap
 
 // 데이터를 바꾸면 이 값을 올려 브라우저 캐시를 무효화한다.
-const DATA_VERSION = '2026-11-25a'
+const DATA_VERSION = '2026-11-26a'
 
 const cache = new Map<HskDataName, Promise<unknown>>()
 

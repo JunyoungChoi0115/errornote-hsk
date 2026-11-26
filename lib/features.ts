@@ -41,6 +41,7 @@ export const FEATURES: FeatureDef[] = [
   { key: 'data-export', label: '데이터 내보내기', routes: ['/data-export'], state: 'ready' },
 
   // ── 미비·보수 필요 ──
+  { key: 'hsk30', label: 'HSK 3.0 시범 (새 5·6급 단어·시험 구성·쓰기 형식)', routes: ['/hsk30'], state: 'wip', note: '2026-12 새 HSK 대비 시범 화면(단어 3,390개·한국어 뜻·시험 구성·쓰기 형식). 검토 후 공개.' },
   { key: 'error-check', label: '작문 오류 검사 + 교수자·동료 검토', routes: ['/writing-review'], state: 'ready', note: '무료 모드: 규칙 기반 점검(의심) → 교수님·같은 반 친구가 확정·수정·추가(2026-11-17).' },
   { key: 'quick-ask', label: '빠른 질문', routes: ['/quick-ask'], state: 'wip', note: 'AI 키 필요 — 무료 모드에선 안내문만 나와요.' },
   { key: 'translate', label: '번역 비교', routes: ['/translate'], state: 'wip', note: 'AI·번역 API 키 필요.' },
