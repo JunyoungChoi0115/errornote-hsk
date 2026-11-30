@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Search, RotateCcw } from "lucide-react";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { pinKey } from "@/lib/hsk-practice/word-info";
 import { LoadState, PageHead, Seg, SpeakButton } from "./ui";
 import { WRITING_MIN, WRITING_QNO, WRITING_TASKS, type AppTask, type PicStory } from "./hsk30-writing";
 import { WRITING_PICS } from "./hsk30-pics";
+import { applyAll, checkEssay, type EssayIssue, type EssayResult } from "./essay-check";
 
 // HSK 3.0 시범 화면 — 운영자만 보임(lib/features.ts 'hsk30').
 // 2025년 11월 요강의 새 5·6급 단어를 기존(2.0) 급수와 비교하고, 바뀐 시험 구성·새 쓰기 형식을 연습한다.
@@ -322,6 +323,10 @@ function WritingPractice({ lv }: { lv: Lv }) {
   const [t, setT] = useState(0);
   const [text, setText] = useState("");
   const [hint, setHint] = useState(false);
+  const [res, setRes] = useState<EssayResult | null>(null);
+  const [checkedText, setCheckedText] = useState("");
+  const [saveMsg, setSaveMsg] = useState("");
+  const [logKey, setLogKey] = useState(0);
   const task = WRITING_TASKS[lv][which];
   const item = task.items[t % task.items.length];
   const target = TARGETS[lv][which];
@@ -330,7 +335,67 @@ function WritingPractice({ lv }: { lv: Lv }) {
   const next = () => {
     setT((x) => (x + 1 + Math.floor(Math.random() * (task.items.length - 1))) % task.items.length);
     setHint(false);
+    setRes(null);
+    setSaveMsg("");
   };
+  const runCheck = (src = text) => {
+    const r = checkEssay(lv, which, item as PicStory | AppTask | string, src, target, task.tips);
+    setRes(r);
+    setCheckedText(src);
+    setSaveMsg("");
+    return r;
+  };
+  const fixOne = (iss: EssayIssue) => {
+    if (iss.replace === undefined || checkedText !== text) return;
+    if (text.slice(iss.index, iss.index + iss.text.length) !== iss.text) return;
+    const nt = text.slice(0, iss.index) + iss.replace + text.slice(iss.index + iss.text.length);
+    setText(nt);
+    runCheck(nt);
+  };
+  const fixAll = () => {
+    if (!res || checkedText !== text) return;
+    let cur = text;
+    let r = res;
+    for (let k = 0; k < 3; k++) {
+      const nt = applyAll(cur, r.issues);
+      if (nt === cur) break;
+      cur = nt;
+      r = checkEssay(lv, which, item as PicStory | AppTask | string, cur, target, task.tips);
+    }
+    setText(cur);
+    runCheck(cur);
+  };
+  const promptText = typeof item === "string" ? item : "who" in item ? `看图写故事 · ${(item as PicStory).who}：${(item as PicStory).p.map((x) => x[1]).join(" → ")}` : `${(item as AppTask).t} · ${(item as AppTask).s}`;
+  const save = async () => {
+    if (!text.trim()) return;
+    const r = checkedText === text && res ? res : runCheck();
+    setSaveMsg("저장 중…");
+    try {
+      const resp = await fetch("/api/hsk30/essays", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          level: Number(lv),
+          part: which + 1,
+          kind: task.kind,
+          prompt: promptText,
+          body: text,
+          char_count: r.count,
+          target,
+          checks: r.checks,
+          issues: r.issues.map(({ id, level, title, why, fix, text: tx, index, replace }) => ({ id, level, title, why, fix, text: tx, index, replace })),
+          revised: applyAll(text, r.issues) !== text ? applyAll(text, r.issues) : null,
+        }),
+      });
+      const j = (await resp.json().catch(() => ({}))) as { error?: string };
+      if (!resp.ok) throw new Error(j.error || "저장하지 못했어요.");
+      setSaveMsg("저장했어요. 아래 '내 작문·첨삭 기록'에서 다시 볼 수 있어요.");
+      setLogKey((k) => k + 1);
+    } catch (e) {
+      setSaveMsg(e instanceof Error ? e.message : "저장하지 못했어요.");
+    }
+  };
+  const stale = !!res && checkedText !== text;
 
   let prompt: ReactNode;
   if (typeof item === "string") {
@@ -403,6 +468,8 @@ function WritingPractice({ lv }: { lv: Lv }) {
             setWhich(v === "1" ? 1 : 0);
             setT(0);
             setHint(false);
+            setRes(null);
+            setSaveMsg("");
           }}
         />
         <button type="button" onClick={next} className="rounded-xl border border-line2 bg-surface-2 px-3 text-[13px] font-semibold text-bodytx hover:text-ink">
@@ -440,11 +507,219 @@ function WritingPractice({ lv }: { lv: Lv }) {
           {n} / {target}자
         </span>
       </div>
-      <ul className="mt-3 space-y-1 text-[12.5px] text-bodytx">
-        {task.tips.map((x) => (
-          <li key={x}>☐ {x}</li>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={() => runCheck()} disabled={!text.trim()} className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-surface disabled:opacity-40">
+          {res && !stale ? "다시 검사" : "검사·첨삭하기"}
+        </button>
+        <button type="button" onClick={save} disabled={!text.trim()} className="rounded-full border border-line2 bg-raise px-4 py-2 text-[13px] font-semibold text-ink disabled:opacity-40">
+          첨삭과 함께 저장
+        </button>
+        {saveMsg && <span className="self-center text-[12.5px] text-bodytx">{saveMsg}</span>}
+      </div>
+      {stale && <p className="mt-2 text-[12px] text-muted">글을 고쳤어요. &lsquo;다시 검사&rsquo;를 누르면 첨삭이 새로 나와요.</p>}
+      <ul className="mt-3 space-y-1.5 text-[12.5px]">
+        {(res && !stale ? res.checks : task.tips.map((tip) => ({ tip, ok: false, note: "" }))).map((c, i) => (
+          <li key={i} className="flex gap-2">
+            <span className={`w-4 flex-none font-bold ${!res || stale ? "text-muted" : c.ok ? "text-jade" : "text-seal"}`}>{!res || stale ? "☐" : c.ok ? "✓" : "✗"}</span>
+            <span className="min-w-0">
+              <span className="text-ink">{c.tip}</span>
+              {c.note && <span className="block text-muted">{c.note}</span>}
+            </span>
+          </li>
         ))}
       </ul>
+      {res && !stale && <EssayFeedback text={checkedText} res={res} target={target} onFix={fixOne} onFixAll={fixAll} />}
+      <EssayLog key={`${lv}-${logKey}`} lv={lv} />
     </section>
+  );
+}
+
+/** 글 위에 의심 부분을 표시(번호) */
+function Marked({ text, issues }: { text: string; issues: EssayIssue[] }) {
+  const parts: ReactNode[] = [];
+  let at = 0;
+  issues.forEach((iss, k) => {
+    if (iss.index < at || text.slice(iss.index, iss.index + iss.text.length) !== iss.text) return;
+    if (iss.index > at) parts.push(text.slice(at, iss.index));
+    parts.push(
+      <mark key={k} className={`rounded px-0.5 ${iss.level === "error" ? "bg-seal-soft text-ink underline decoration-seal decoration-wavy" : "bg-gold/25 text-ink"}`}>
+        {iss.text}
+        <sup className="ml-0.5 font-sans text-[10px] font-bold text-seal">{k + 1}</sup>
+      </mark>,
+    );
+    at = iss.index + iss.text.length;
+  });
+  parts.push(text.slice(at));
+  return <p className="whitespace-pre-wrap font-cn-sans text-[15px] leading-8 text-ink">{parts}</p>;
+}
+
+function EssayFeedback({ text, res, target, onFix, onFixAll }: { text: string; res: EssayResult; target: number; onFix: (i: EssayIssue) => void; onFixAll: () => void }) {
+  const okN = res.checks.filter((c) => c.ok).length;
+  const fixable = res.issues.filter((i) => i.replace !== undefined).length;
+  return (
+    <div className="mt-4 rounded-xl2 border border-line2 bg-raise p-3.5">
+      <div className="flex flex-wrap gap-1.5 text-[12px] font-semibold">
+        <span className={`rounded-full px-2.5 py-1 ${res.enough ? "bg-jade/20 text-ink" : "bg-seal-soft text-ink"}`}>
+          분량 {res.count}/{target}자 {res.enough ? "✓" : "부족"}
+        </span>
+        <span className="rounded-full bg-surface-2 px-2.5 py-1 text-ink">형식 규칙 {okN}/{res.checks.length}</span>
+        <span className="rounded-full bg-surface-2 px-2.5 py-1 text-ink">
+          고칠 곳 {res.issues.length} (오류 {res.issues.filter((i) => i.level === "error").length})
+        </span>
+      </div>
+      <p className="mt-3 text-[12px] font-bold text-muted">첨삭 (밑줄: 오류 · 노란색: 어색함)</p>
+      <div className="mt-1 rounded-lg bg-surface px-3 py-2" lang="zh">
+        <Marked text={text} issues={res.issues} />
+      </div>
+      {res.issues.length === 0 ? (
+        <p className="mt-3 text-[13px] text-bodytx">규칙으로 찾을 수 있는 문법·표현 문제는 없어요. 규칙에 없는 오류는 못 잡으니, 위 형식 점검도 함께 확인해 주세요.</p>
+      ) : (
+        <>
+          <ol className="mt-3 space-y-2.5">
+            {res.issues.map((iss, k) => (
+              <li key={k} className="rounded-lg border border-hairline bg-surface px-3 py-2.5 text-[13px]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-bold text-seal">{k + 1}</span>
+                  <span className={`rounded px-1.5 py-0.5 text-[10.5px] font-bold ${iss.level === "error" ? "bg-seal-soft text-ink" : "bg-gold/25 text-ink"}`}>{iss.level === "error" ? "오류" : "어색함"}</span>
+                  <b className="text-ink">{iss.title}</b>
+                </div>
+                <p className="mt-1 text-bodytx">
+                  <span lang="zh" className="font-cn-sans text-ink line-through decoration-seal/60">{iss.text}</span>
+                  {iss.replace !== undefined && (
+                    <>
+                      {" → "}
+                      <span lang="zh" className="font-cn-sans font-semibold text-jade-dark">{iss.replace || "(삭제)"}</span>
+                    </>
+                  )}
+                </p>
+                <p className="mt-1 text-muted">
+                  {iss.why} <span className="text-bodytx">고치는 법: {iss.fix}</span>
+                </p>
+                {iss.replace !== undefined && (
+                  <button type="button" onClick={() => onFix(iss)} className="mt-1.5 rounded-full border border-line2 px-3 py-1 text-[12px] font-semibold text-ink hover:border-focus">
+                    이렇게 고치기
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
+          {fixable > 1 && (
+            <button type="button" onClick={onFixAll} className="mt-3 rounded-full bg-jade px-4 py-2 text-[13px] font-semibold text-white">
+              바로 고칠 수 있는 {fixable}곳 모두 고치기
+            </button>
+          )}
+        </>
+      )}
+      <p className="mt-3 text-[11.5px] leading-relaxed text-muted">무료 규칙 기반 첨삭이라 &lsquo;의심&rsquo;으로 보여 줘요. 규칙에 없는 오류는 잡지 못해요.</p>
+    </div>
+  );
+}
+
+interface SavedEssay {
+  id: string;
+  level: number;
+  part: number;
+  kind: string;
+  prompt: string;
+  body: string;
+  char_count: number;
+  target: number;
+  checks: { tip: string; ok: boolean; note: string }[];
+  issues: EssayIssue[];
+  revised: string | null;
+  created_at: string;
+}
+
+function EssayLog({ lv }: { lv: Lv }) {
+  const [items, setItems] = useState<SavedEssay[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [err, setErr] = useState("");
+  const [arm, setArm] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/hsk30/essays", { cache: "no-store" })
+      .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
+      .then(({ ok, j }) => {
+        if (!alive) return;
+        if (!ok) setErr((j as { error?: string }).error || "기록을 불러오지 못했어요.");
+        else setItems(((j as { items?: SavedEssay[] }).items ?? []).filter((x) => String(x.level) === lv));
+      })
+      .catch(() => alive && setErr("기록을 불러오지 못했어요."));
+    return () => {
+      alive = false;
+    };
+  }, [lv]);
+  const del = async (id: string) => {
+    if (arm !== id) {
+      setArm(id);
+      return;
+    }
+    const r = await fetch(`/api/hsk30/essays?id=${id}`, { method: "DELETE" });
+    if (r.ok) setItems((xs) => (xs ?? []).filter((x) => x.id !== id));
+    setArm(null);
+  };
+  return (
+    <div className="mt-5 border-t border-hairline pt-4">
+      <h3 className="text-[14px] font-bold text-ink">내 작문·첨삭 기록 ({lv}급)</h3>
+      {err && <p className="mt-2 text-[12.5px] text-seal">{err}</p>}
+      {!err && !items && <p className="mt-2 text-[12.5px] text-muted">불러오는 중…</p>}
+      {items && items.length === 0 && <p className="mt-2 text-[12.5px] text-muted">아직 저장한 작문이 없어요. 쓰고 나서 &lsquo;첨삭과 함께 저장&rsquo;을 눌러 보세요.</p>}
+      <ul className="mt-2 space-y-2">
+        {(items ?? []).map((x) => {
+          const isOpen = open === x.id;
+          return (
+            <li key={x.id} className="rounded-lg border border-hairline bg-raise">
+              <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : x.id)} className="flex w-full flex-wrap items-center gap-2 px-3 py-2.5 text-left text-[12.5px]">
+                <span className="font-semibold text-ink">{new Date(x.created_at).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })}</span>
+                <span className="text-bodytx">
+                  {x.part}부분 · {x.kind}
+                </span>
+                <span className="ml-auto tabular-nums text-muted">
+                  {x.char_count}/{x.target}자 · 규칙 {x.checks.filter((c) => c.ok).length}/{x.checks.length} · 고칠 곳 {x.issues.length}
+                </span>
+              </button>
+              {isOpen && (
+                <div className="space-y-2 px-3 pb-3 text-[13px]">
+                  <p lang="zh" className="font-cn-sans text-[12.5px] text-muted">
+                    {x.prompt}
+                  </p>
+                  <div className="rounded-lg bg-surface px-3 py-2" lang="zh">
+                    <Marked text={x.body} issues={x.issues} />
+                  </div>
+                  {x.issues.length > 0 && (
+                    <ol className="list-decimal space-y-1 pl-5 text-bodytx">
+                      {x.issues.map((i, k) => (
+                        <li key={k}>
+                          <b className="text-ink">{i.title}</b> <span lang="zh" className="font-cn-sans">{i.text}</span>
+                          {i.replace !== undefined && <span lang="zh" className="font-cn-sans text-jade-dark"> → {i.replace || "(삭제)"}</span>}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                  {x.revised && (
+                    <div>
+                      <p className="text-[12px] font-bold text-muted">첨삭 반영본</p>
+                      <p lang="zh" className="whitespace-pre-wrap font-cn-sans text-[14px] leading-7 text-ink">
+                        {x.revised}
+                      </p>
+                    </div>
+                  )}
+                  <ul className="space-y-0.5 text-[12px]">
+                    {x.checks.map((c, k) => (
+                      <li key={k}>
+                        <span className={c.ok ? "text-jade" : "text-seal"}>{c.ok ? "✓" : "✗"}</span> {c.tip}
+                      </li>
+                    ))}
+                  </ul>
+                  <button type="button" onClick={() => del(x.id)} className="text-[12px] font-semibold text-muted underline">
+                    {arm === x.id ? "한 번 더 누르면 지워요" : "이 기록 지우기"}
+                  </button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

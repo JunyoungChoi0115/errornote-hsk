@@ -2723,6 +2723,54 @@ export type Database = {
         }
         Relationships: []
       }
+      hsk30_essays: {
+        Row: {
+          id: string
+          user_id: string
+          level: number
+          part: number
+          kind: string
+          prompt: string
+          body: string
+          char_count: number
+          target: number
+          checks: Json
+          issues: Json
+          revised: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          level: number
+          part: number
+          kind: string
+          prompt: string
+          body: string
+          char_count?: number
+          target?: number
+          checks?: Json
+          issues?: Json
+          revised?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          level?: number
+          part?: number
+          kind?: string
+          prompt?: string
+          body?: string
+          char_count?: number
+          target?: number
+          checks?: Json
+          issues?: Json
+          revised?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       hsk_feedback: {
         Row: {
           id: string
