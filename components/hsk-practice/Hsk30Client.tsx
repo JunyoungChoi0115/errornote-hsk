@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Search, RotateCcw } from "lucide-react";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { pinKey } from "@/lib/hsk-practice/word-info";
 import { LoadState, PageHead, Seg, SpeakButton } from "./ui";
+import { WRITING_MIN, WRITING_QNO, WRITING_TASKS, type AppTask, type PicStory } from "./hsk30-writing";
 
 // HSK 3.0 시범 화면 — 운영자만 보임(lib/features.ts 'hsk30').
 // 2025년 11월 요강의 새 5·6급 단어를 기존(2.0) 급수와 비교하고, 바뀐 시험 구성·새 쓰기 형식을 연습한다.
@@ -47,23 +48,7 @@ const EXAM: Record<Lv, { k: string; old: string; neu: string }[]> = {
   ],
 };
 
-const TOPICS: Record<Lv, string[]> = {
-  "5": [
-    "你最常用的一个手机应用是什么？为什么？",
-    "介绍一次让你印象深刻的旅行。",
-    "你觉得网上购物有哪些好处和问题？",
-    "说说你和一位好朋友是怎么认识的。",
-    "如果有一个月的假期，你打算怎么安排？",
-  ],
-  "6": [
-    "人工智能会给大学生的学习带来哪些变化？",
-    "“性价比”在你选择商品时有多重要？",
-    "谈谈短视频对年轻人生活的影响。",
-    "你认为城市应该怎样减少环境污染？",
-    "工作和兴趣，哪个更应该优先考虑？",
-  ],
-};
-const TARGETS: Record<Lv, [number, number]> = { "5": [100, 200], "6": [150, 300] };
+const TARGETS = WRITING_MIN;
 const PAGE = 60;
 
 const hanCount = (s: string) => (s.match(/[㐀-鿿]/g) ?? []).length;
@@ -332,42 +317,103 @@ function WordQuiz({ pool, label, lv }: { pool: Row[]; label: string; lv: Lv }) {
 }
 
 function WritingPractice({ lv }: { lv: Lv }) {
-  const [t, setT] = useState(0);
   const [which, setWhich] = useState<0 | 1>(0);
+  const [t, setT] = useState(0);
   const [text, setText] = useState("");
+  const [hint, setHint] = useState(false);
+  const task = WRITING_TASKS[lv][which];
+  const item = task.items[t % task.items.length];
   const target = TARGETS[lv][which];
   const n = hanCount(text);
   const pct = Math.min(100, Math.round((n / target) * 100));
+  const next = () => {
+    setT((x) => (x + 1 + Math.floor(Math.random() * (task.items.length - 1))) % task.items.length);
+    setHint(false);
+  };
+
+  let prompt: ReactNode;
+  if (typeof item === "string") {
+    prompt = <p className="font-cn-sans text-[15px] leading-relaxed text-ink">{item}</p>;
+  } else if ("who" in item) {
+    const st = item as PicStory;
+    prompt = (
+      <>
+        <p className="font-cn-sans text-[15px] leading-relaxed text-ink">{task.guide!.replace("{who}", st.who)}</p>
+        <div className="mx-auto mt-3 grid max-w-[460px] grid-cols-2 gap-2.5">
+          {st.p.map((x, j) => (
+            <div key={j} className="relative flex aspect-[4/3] items-center justify-center rounded border-[1.5px] border-muted bg-raise">
+              <span className="absolute left-2 top-1 text-[11px] font-semibold text-muted">{j + 1}</span>
+              <span className="text-[clamp(26px,6vw,40px)] leading-none tracking-wider" aria-hidden>
+                {x[0]}
+              </span>
+            </div>
+          ))}
+        </div>
+        <button type="button" onClick={() => setHint(!hint)} className="mt-2 text-[12.5px] font-semibold text-muted hover:text-ink">
+          {hint ? "▾ 장면 힌트 접기" : "▸ 장면 힌트 보기"}
+        </button>
+        {hint && (
+          <ol className="mt-1 list-decimal pl-5 font-cn-sans text-[13px] leading-7 text-bodytx">
+            {st.p.map((x, j) => (
+              <li key={j}>{x[1]}</li>
+            ))}
+          </ol>
+        )}
+      </>
+    );
+  } else {
+    const ap = item as AppTask;
+    prompt = (
+      <>
+        <p className="font-cn-sans text-[15px] leading-relaxed text-ink">
+          {ap.s}请根据要求，写一则{ap.t}，字数不少于150字。
+        </p>
+        <ul className="mt-2 list-disc pl-5 font-cn-sans text-[14px] leading-7 text-ink">
+          {ap.r.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+      </>
+    );
+  }
 
   return (
     <section aria-labelledby="h30-write" className="rounded-xl3 border border-hairline bg-surface p-4">
       <h2 id="h30-write" className="text-[16px] font-bold text-ink">
-        새 {lv}급 쓰기 형식 연습
+        새 {lv}급 쓰기 연습
       </h2>
       <p className="mt-1 text-[13px] text-bodytx">
-        새 시험의 {lv}급 쓰기는 작문 두 편({TARGETS[lv][0]}자 · {TARGETS[lv][1]}자)이에요. 분량을 맞춰 써 보세요.
+        공식 샘플 형식이에요: 1부분 {WRITING_TASKS[lv][0].kind}({TARGETS[lv][0]}자 이상) · 2부분 {WRITING_TASKS[lv][1].kind}({TARGETS[lv][1]}자 이상).
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Seg
-          label="분량"
+          label="부분"
           options={[
-            { value: "0", label: `${TARGETS[lv][0]}자` },
-            { value: "1", label: `${TARGETS[lv][1]}자` },
+            { value: "0", label: `1부분 · ${TARGETS[lv][0]}자` },
+            { value: "1", label: `2부분 · ${TARGETS[lv][1]}자` },
           ]}
           value={String(which) as "0" | "1"}
-          onChange={(v) => setWhich(v === "1" ? 1 : 0)}
+          onChange={(v) => {
+            setWhich(v === "1" ? 1 : 0);
+            setT(0);
+            setHint(false);
+          }}
         />
-        <button
-          type="button"
-          onClick={() => setT((t + 1) % TOPICS[lv].length)}
-          className="rounded-xl border border-line2 bg-surface-2 px-3 text-[13px] font-semibold text-bodytx hover:text-ink"
-        >
+        <button type="button" onClick={next} className="rounded-xl border border-line2 bg-surface-2 px-3 text-[13px] font-semibold text-bodytx hover:text-ink">
           다른 주제
         </button>
       </div>
-      <p lang="zh" className="mt-3 rounded-xl2 bg-surface-2 px-3 py-2.5 font-cn-sans text-[15px] text-ink">
-        {TOPICS[lv][t]}
+      <p className="mt-3 text-[12px] font-bold text-seal">
+        {which + 1}부분 · {task.kind} <span className="font-semibold text-muted">{task.ko}</span>
       </p>
+      <div lang="zh" className="mt-2 rounded-xl2 bg-surface-2 px-3.5 py-3">
+        <div className="flex items-baseline gap-3 border-b border-line2 pb-1.5">
+          <b className="font-cn-sans text-[16px] tracking-[2px] text-ink">三、书 写</b>
+          <span className="text-[13px] text-bodytx">第{which === 0 ? "一" : "二"}部分</span>
+        </div>
+        <p className="mb-1 mt-2 text-[14px] font-bold text-ink">第{WRITING_QNO[lv][which]}题</p>
+        {prompt}
+      </div>
       <label htmlFor="hsk30-writing" className="sr-only">
         작문
       </label>
@@ -376,7 +422,7 @@ function WritingPractice({ lv }: { lv: Lv }) {
         lang="zh"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        rows={6}
+        rows={7}
         placeholder="여기에 중국어로 써 보세요."
         className="mt-3 w-full rounded-xl2 border border-line2 bg-raise px-3 py-2.5 font-cn-sans text-[15px] text-ink outline-none focus:border-focus"
       />
@@ -388,6 +434,11 @@ function WritingPractice({ lv }: { lv: Lv }) {
           {n} / {target}자
         </span>
       </div>
+      <ul className="mt-3 space-y-1 text-[12.5px] text-bodytx">
+        {task.tips.map((x) => (
+          <li key={x}>☐ {x}</li>
+        ))}
+      </ul>
     </section>
   );
 }
