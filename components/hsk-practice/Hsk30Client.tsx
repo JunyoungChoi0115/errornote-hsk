@@ -6,6 +6,7 @@ import { useHskData } from "@/lib/hsk-practice/data";
 import { pinKey } from "@/lib/hsk-practice/word-info";
 import { LoadState, PageHead, Seg, SpeakButton } from "./ui";
 import { WRITING_MIN, WRITING_QNO, WRITING_TASKS, type AppTask, type PicStory } from "./hsk30-writing";
+import { WRITING_PICS } from "./hsk30-pics";
 
 // HSK 3.0 시범 화면 — 운영자만 보임(lib/features.ts 'hsk30').
 // 2025년 11월 요강의 새 5·6급 단어를 기존(2.0) 급수와 비교하고, 바뀐 시험 구성·새 쓰기 형식을 연습한다.
@@ -341,11 +342,16 @@ function WritingPractice({ lv }: { lv: Lv }) {
         <p className="font-cn-sans text-[15px] leading-relaxed text-ink">{task.guide!.replace("{who}", st.who)}</p>
         <div className="mx-auto mt-3 grid max-w-[460px] grid-cols-2 gap-2.5">
           {st.p.map((x, j) => (
-            <div key={j} className="relative flex aspect-[4/3] items-center justify-center rounded border-[1.5px] border-muted bg-raise">
-              <span className="absolute left-2 top-1 text-[11px] font-semibold text-muted">{j + 1}</span>
-              <span className="text-[clamp(26px,6vw,40px)] leading-none tracking-wider" aria-hidden>
-                {x[0]}
-              </span>
+            <div key={j} className="relative aspect-[24/17] overflow-hidden rounded-sm border-[1.5px] border-[#555] bg-white">
+              <span className="absolute left-1.5 top-0.5 text-[11px] font-bold text-[#555]">{j + 1}</span>
+              {WRITING_PICS[st.who]?.[j] ? (
+                // 직접 그린 정적 SVG(사용자 입력 아님)
+                <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full" aria-label={`${j + 1}번 그림`} dangerouslySetInnerHTML={{ __html: WRITING_PICS[st.who][j] }} />
+              ) : (
+                <span className="flex h-full items-center justify-center text-[32px]" aria-hidden>
+                  {x[0]}
+                </span>
+              )}
             </div>
           ))}
         </div>
