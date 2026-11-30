@@ -1,0 +1,545 @@
+{
+  "batch": 4,
+  "collected": "2026-11-30",
+  "words": [
+    {
+      "h": "duck不必",
+      "p": "duck bùbì",
+      "k": "'그럴 필요 없어'",
+      "reg": "chat",
+      "cands": []
+    },
+    {
+      "h": "秃头警告",
+      "p": "tūtóu jǐnggào",
+      "k": "'탈모 경고'",
+      "reg": "chat",
+      "cands": []
+    },
+    {
+      "h": "集美",
+      "p": "jíměi",
+      "k": "'姐妹(자매)' 방언 밈",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "她在直播中就很爱说“集美们，咱就是说……”，还不时将词句颠来倒去，用一些“整个就是”“属于是”这种听起来特别累赘的表达。",
+          "src": "https://i.ifeng.com/c/8BBZkURGNsA"
+        }
+      ]
+    },
+    {
+      "h": "奥利给",
+      "p": "àolìgěi",
+      "k": "'아자!'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "那段时间，从短视频平台到央视新闻，几乎所有人都在复读着这句“奥利给”。",
+          "src": "https://www.thepaper.cn/newsDetail_forward_7840473"
+        },
+        {
+          "z": "生活虽然残酷，但我们要加油，奥利给！",
+          "src": "https://www.thepaper.cn/newsDetail_forward_7840473"
+        }
+      ]
+    },
+    {
+      "h": "甩锅",
+      "p": "shuǎiguō",
+      "k": "'책임 떠넘기기'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "但匪夷所思的是，美国一些政客的头脑中没有这个正常逻辑，他们一门心思架构霸权逻辑，反复上演“甩锅”推责的鬼把戏。",
+          "src": "https://www.peopleapp.com/article/5846085/5765993"
+        }
+      ]
+    },
+    {
+      "h": "芭比Q了",
+      "p": "bābǐ Q le",
+      "k": "'완전히 망했다'",
+      "reg": "talk",
+      "cands": []
+    },
+    {
+      "h": "我酸了",
+      "p": "wǒ suān le",
+      "k": "'나 (질투로) 시다'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "在看到陌生人光鲜亮丽的生活时坦然地承认“我酸了，今天也是柠檬精女孩”。",
+          "src": "https://m.163.com/dy/article/EA6EIBKM0511CV7D.html"
+        }
+      ]
+    },
+    {
+      "h": "时间管理大师",
+      "p": "shíjiān guǎnlǐ dàshī",
+      "k": "'시간관리의 달인'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "时间管理大师罗志祥出轨的成本有多高？",
+          "src": "https://www.thepaper.cn/newsDetail_forward_7280119"
+        }
+      ]
+    },
+    {
+      "h": "意难平",
+      "p": "yì nánpíng",
+      "k": "'마음이 풀리지 않는 응어리'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "有人为检察官的坚守热泪盈眶，有人因结局的“意难平”激烈争论，更有观众感慨“这就是我们真实的日常”。",
+          "src": "https://ent.huanqiu.com/article/4NV5q29hlBQ"
+        },
+        {
+          "z": "“观众的意难平，恰恰证明他们在乎这个故事，在乎这些角色。”",
+          "src": "https://ent.huanqiu.com/article/4NV5q29hlBQ"
+        }
+      ]
+    },
+    {
+      "h": "绝绝子",
+      "p": "juéjuézi",
+      "k": "'완전 최고/완전 별로'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "对于综艺节目中自己喜欢的选手，粉丝们直呼“绝绝子”为其加油。",
+          "src": "https://www.chinanews.com.cn/sh/2021/12-06/9623668.shtml"
+        }
+      ]
+    },
+    {
+      "h": "鸡娃",
+      "p": "jīwá",
+      "k": "'아이를 닭처럼 몰아붙이다'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "鸡娃就像打激素，可能当时有点用，但把时间拉长，作用基本是失效的。",
+          "src": "https://www.jiemian.com/article/11936126.html"
+        }
+      ]
+    },
+    {
+      "h": "双减",
+      "p": "shuāng jiǎn",
+      "k": "'이중 경감'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "“双减”改变了以往刻板的教学理念和模式，改变了急于求成的教育态度。",
+          "src": "https://www.chinanews.com.cn/gn/2021/12-17/9631770.shtml"
+        },
+        {
+          "z": "“双减”减的是刻板“小课堂”，换来的是社会大课堂。",
+          "src": "https://www.chinanews.com.cn/gn/2021/12-17/9631770.shtml"
+        }
+      ]
+    },
+    {
+      "h": "元宇宙",
+      "p": "yuányǔzhòu",
+      "k": "메타버스",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "不少与会者认为，这是合肥首次举行的多方参与的元宇宙主题会议。",
+          "src": "https://www.chinanews.com.cn/cj/2022/05-17/9756263.shtml"
+        },
+        {
+          "z": "数字孪生是元宇宙的入口级技术，没有这项技术，虚拟空间和现实空间无法打通。",
+          "src": "https://www.chinanews.com.cn/cj/2022/05-17/9756263.shtml"
+        }
+      ]
+    },
+    {
+      "h": "伤害性不高，侮辱性极强",
+      "p": "shānghài xìng bù gāo, wǔrǔ xìng jí qiáng",
+      "k": "'피해는 적은데 모욕감은 크다'",
+      "reg": "chat",
+      "cands": []
+    },
+    {
+      "h": "我看不懂，但我大受震撼",
+      "p": "wǒ kàn bù dǒng, dàn wǒ dà shòu zhènhàn",
+      "k": "'이해는 안 가지만 엄청 충격받았다'",
+      "reg": "chat",
+      "cands": []
+    },
+    {
+      "h": "野性消费",
+      "p": "yěxìng xiāofèi",
+      "k": "'야성적 소비'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "但在这背后，粉丝们“野性消费”的热情渐显疲态。",
+          "src": "https://www.chinanews.com.cn/cj/2022/08-02/9817543.shtml"
+        },
+        {
+          "z": "一时间，关于鸿星尔克“破产式捐款”的话题霸屏网络，网友纷纷到直播间“野性消费”以示支持。",
+          "src": "https://www.chinanews.com.cn/cj/2022/08-02/9817543.shtml"
+        }
+      ]
+    },
+    {
+      "h": "嘴替",
+      "p": "zuǐtì",
+      "k": "'말 대신 해주는 사람'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "短视频盛行的时代，年轻人热衷在网上寻找“嘴替”。",
+          "src": "https://www.chinanews.com.cn/cul/2024/07-26/10258017.shtml"
+        },
+        {
+          "z": "如今，许多作家也加入了“嘴替”行列，余华、史铁生等人就是其中的代表。",
+          "src": "https://www.chinanews.com.cn/cul/2024/07-26/10258017.shtml"
+        }
+      ]
+    },
+    {
+      "h": "我真的会谢",
+      "p": "wǒ zhēnde huì xiè",
+      "k": "'진짜 고맙다' (반어)",
+      "reg": "talk",
+      "cands": []
+    },
+    {
+      "h": "PUA",
+      "p": "PUA",
+      "k": "심리 조종·가스라이팅",
+      "reg": "chat",
+      "cands": [
+        {
+          "z": "在职场中，上级针对下级的PUA也是屡见不鲜。",
+          "src": "https://m.thepaper.cn/newsDetail_forward_14427115"
+        }
+      ]
+    },
+    {
+      "h": "社交牛逼症",
+      "p": "shèjiāo niúbīzhèng",
+      "k": "'소셜 갓 증후군'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "“社交牛逼症”，绝对是近年来最凶猛的网络传染病。",
+          "src": "https://m.thepaper.cn/newsDetail_forward_14530439"
+        }
+      ]
+    },
+    {
+      "h": "冤种",
+      "p": "yuānzhǒng",
+      "k": "'억울하게 손해보는 바보'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "不情不愿成了“大冤种”的我，只好掏出手机付款，听到“滴”的付款提示音时，我的心更是仿佛在滴血。",
+          "src": "https://www.jiemian.com/article/7722593.html"
+        },
+        {
+          "z": "我不停地反思自己为什么当了“大冤种”，出来玩的好心情更是荡然无存。",
+          "src": "https://www.jiemian.com/article/7722593.html"
+        }
+      ]
+    },
+    {
+      "h": "小镇做题家",
+      "p": "xiǎozhèn zuòtíjiā",
+      "k": "'소도시 문제풀이 장인'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "第一次看到“小镇做题家”这个词的时候，余沛感觉被戳中了。",
+          "src": "https://www.thepaper.cn/newsDetail_forward_8353875"
+        },
+        {
+          "z": "在社会流动的大潮中，来自农村和小镇的学子，常被冠以“小镇做题家”的标签。",
+          "src": "https://www.thepaper.cn/newsDetail_forward_27438629"
+        }
+      ]
+    },
+    {
+      "h": "团长",
+      "p": "tuánzhǎng",
+      "k": "공동구매 조직자",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "2016年底，他通过朋友推荐认识了长沙起步不久的“你我您”团队，成功拉满100个人开团并成为了小区内的第一个“团长”。",
+          "src": "https://www.jiemian.com/article/2570407.html"
+        },
+        {
+          "z": "业内默认的规则是，团长不受公司雇佣，往往以押金方式承包某个小区业务，赚取8%至12%的销售提成。",
+          "src": "https://www.jiemian.com/article/2570407.html"
+        }
+      ]
+    },
+    {
+      "h": "一种很新的",
+      "p": "yì zhǒng hěn xīn de",
+      "k": "'매우 신박한 종류의 ~'",
+      "reg": "talk",
+      "cands": []
+    },
+    {
+      "h": "老六",
+      "p": "lǎoliù",
+      "k": "비겁하게 숨는 얌체",
+      "reg": "chat",
+      "cands": []
+    },
+    {
+      "h": "刺客",
+      "p": "cìkè",
+      "k": "'~자객' (예상외로 비싼 상품)",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "当便利店的冰柜里充斥着“雪糕刺客”，网友们开启了雪糕保卫行动，保卫的主角就是5毛钱的“雪莲”。",
+          "src": "https://www.chinanews.com.cn/cj/2022/07-05/9795542.shtml"
+        },
+        {
+          "z": "一根雪糕撬动了一部“雪糕刺客传”，也把不少雪糕品牌推上了风口浪尖。",
+          "src": "https://paper.people.com.cn/zgcsbwap/html/2022-07/11/content_25928279.htm"
+        }
+      ]
+    },
+    {
+      "h": "精神内耗",
+      "p": "jīngshén nèihào",
+      "k": "'정신적 자기소모'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "减少精神内耗，接纳生活、接纳真实的自我，是一场自己和自己的战斗。",
+          "src": "https://www.thepaper.cn/newsDetail_forward_25126821"
+        }
+      ]
+    },
+    {
+      "h": "沉浸式",
+      "p": "chénjìnshì",
+      "k": "'몰입형'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "新华社记者在敦煌体验壁画手绘项目，跟随指导老师完成拓印线稿、矿物颜料上色、装框成品全流程，沉浸式感受敦煌壁画创作的乐趣。",
+          "src": "https://www.news.cn/20260424/2d166d5278634bb09b9d4dcbf22fe721/c.html"
+        }
+      ]
+    },
+    {
+      "h": "润/润学",
+      "p": "rùn/rùnxué",
+      "k": "해외 이민·탈출 담론",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "一名微博用户写道：“我们邻居群里也讨论润学了…… 每个人都想逃离。”",
+          "src": "https://www.abc.net.au/chinese/2022-05-30/china-zero-covid-policy-young-people-flee/101103450"
+        }
+      ]
+    },
+    {
+      "h": "我只是想静静",
+      "p": "wǒ zhǐshì xiǎng jìngjìng",
+      "k": "'그냥 조용히 있고 싶어'",
+      "reg": "talk",
+      "cands": []
+    },
+    {
+      "h": "贱人就是矫情",
+      "p": "jiànrén jiùshì jiāoqíng",
+      "k": "'천한 것은 엄살이 심하다'",
+      "reg": "chat",
+      "cands": [
+        {
+          "z": "电视剧《甄嬛传》2011年首播后，第一次出圈的热梗，就是华妃娘娘在得知甄嬛受宠后，那句远近闻名的：贱人就是矫情。",
+          "src": "https://www.sohu.com/a/501330428_121124787"
+        },
+        {
+          "z": "曾经做表情包是为了怼人，它有“贱人就是矫情.gif”。",
+          "src": "https://m.thepaper.cn/newsDetail_forward_29378269"
+        }
+      ]
+    },
+    {
+      "h": "臣妾做不到啊",
+      "p": "chénqiè zuò bù dào a",
+      "k": "'소첩은 그리 못하옵니다'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "不知道大家是否还记得，那句“臣妾做不到啊”？",
+          "src": "https://www.163.com/dy/article/IF3EAKVK0553NEMW.html"
+        }
+      ]
+    },
+    {
+      "h": "甄嬛体",
+      "p": "zhēnhuán tǐ",
+      "k": "견환전 특유의 궁중 말투",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "西南交通大学赵海良教授将“甄嬛体”应用到高等数学课堂，厦门地税局用“甄嬛体”发出政务通知，康辉、朱广权用“明言明语”播新闻等等。",
+          "src": "https://www.36kr.com/p/1271096714481794"
+        }
+      ]
+    },
+    {
+      "h": "5B2C",
+      "p": "5B2C",
+      "k": "'정말 역겹다'(无比恶心)",
+      "reg": "talk",
+      "cands": []
+    },
+    {
+      "h": "敬周刊",
+      "p": "jìng zhōukān",
+      "k": "'시사주간지'",
+      "reg": "talk",
+      "cands": []
+    },
+    {
+      "h": "赏你一丈红",
+      "p": "shǎng nǐ yī zhàng hóng",
+      "k": "'네게 일장홍을 내리마'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "华妃那句“赏你一丈红”成了“Give you a 3.3333 meters red！”（给你3.3333米的红）。",
+          "src": "https://m.bjnews.com.cn/detail/155145965314333.html"
+        }
+      ]
+    },
+    {
+      "h": "本宫乏了",
+      "p": "běngōng fá le",
+      "k": "'본궁은 피곤하다'",
+      "reg": "talk",
+      "cands": []
+    },
+    {
+      "h": "人类对甄嬛传的开发不足1%",
+      "p": "rénlèi duì zhēnhuánzhuàn de kāifā bùzú 1%",
+      "k": "'인류는 아직 1%도 못 파헤쳤다'",
+      "reg": "chat",
+      "cands": [
+        {
+          "z": "比如说那句关于《甄嬛传》的经典评论，“人类对《甄嬛传》的开发不足1%。”",
+          "src": "https://static.nfnews.com/content/202408/28/c9691976.html"
+        }
+      ]
+    },
+    {
+      "h": "别人帮你，那是情分；不帮你，那是本分",
+      "p": "biérén bāng nǐ, nà shì qíngfèn",
+      "k": "'도와주면 情, 안 도와주면 당연한 것'",
+      "reg": "chat",
+      "cands": [
+        {
+          "z": "故：面对他人的帮助，须把握好界限，正如娘娘所说——别人帮你，那是情分，不帮你，那是本分。",
+          "src": "https://www.sohu.com/a/255939866_100135470"
+        }
+      ]
+    },
+    {
+      "h": "人贵自重",
+      "p": "rén guì zìzhòng",
+      "k": "'사람은 스스로를 존중해야'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "甄嬛说：人贵自重，别人如何轻贱你都不要紧，重要的是你自己别轻贱了自己，来日别人自然不敢轻贱你分毫。",
+          "src": "https://www.sohu.com/a/630392708_121301468"
+        }
+      ]
+    },
+    {
+      "h": "以利相聚，必然会为争利而散",
+      "p": "yǐ lì xiāngjù",
+      "k": "'이익으로 뭉친 사이는 이익 다툼으로 흩어진다'",
+      "reg": "chat",
+      "cands": []
+    },
+    {
+      "h": "有利用价值的人才能活下去",
+      "p": "yǒu lìyòng jiàzhí de rén cái néng huó xiàqù",
+      "k": "'이용가치 있는 사람만 살아남는다'",
+      "reg": "talk",
+      "cands": []
+    },
+    {
+      "h": "齐二哈",
+      "p": "qí èrhā",
+      "k": "눈치 없고 어리숙한 캐릭터 별명",
+      "reg": "talk",
+      "cands": []
+    },
+    {
+      "h": "势比人强，一个鸡蛋，怎么敢去碰石头",
+      "p": "shì bǐ rén qiáng",
+      "k": "'힘의 차이가 명백한데 달걀로 바위를'",
+      "reg": "chat",
+      "cands": []
+    },
+    {
+      "h": "依附于强者，不如自己变成强者",
+      "p": "yīfù yú qiángzhě, bùrú zìjǐ biànchéng qiángzhě",
+      "k": "'강자에 기대느니 스스로 강자가'",
+      "reg": "chat",
+      "cands": []
+    },
+    {
+      "h": "我没有靠山，我就是自己最稳的靠山",
+      "p": "wǒ méiyǒu kàoshān",
+      "k": "'내가 곧 나의 가장 든든한 언덕'",
+      "reg": "chat",
+      "cands": []
+    },
+    {
+      "h": "都想避风谁当港啊",
+      "p": "dōu xiǎng bìfēng shéi dāng gǎng a",
+      "k": "'다들 피난처만 찾는데 누가 항구가'",
+      "reg": "talk",
+      "cands": []
+    },
+    {
+      "h": "顾佳已经死了，活下来的是许子言的妈妈",
+      "p": "gùjiā yǐjīng sǐ le",
+      "k": "'원래 자아는 죽고 남은 건 엄마뿐'",
+      "reg": "chat",
+      "cands": []
+    },
+    {
+      "h": "海王",
+      "p": "hǎiwáng",
+      "k": "'선수(바람둥이)'",
+      "reg": "talk",
+      "cands": [
+        {
+          "z": "我就是那个养鱼还被鱼洗劫一空的倒霉海王。",
+          "src": "https://m.thepaper.cn/newsDetail_forward_8448327"
+        }
+      ]
+    },
+    {
+      "h": "好的坏的，但凡标签，都是束缚",
+      "p": "hǎo de huài de, dànfán biāoqiān, dōu shì shùfù",
+      "k": "'좋든 나쁘든 라벨은 다 속박'",
+      "reg": "chat",
+      "cands": []
+    }
+  ]
+}
