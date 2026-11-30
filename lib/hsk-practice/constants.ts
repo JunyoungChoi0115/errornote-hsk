@@ -152,8 +152,8 @@ export const MODE_GROUPS: ModeGroup[] = [
   },
   {
     label: '主谓谓语句 · 주술술어문',
-    desc: 'HSK 5급 실전형 36문항 · 독해 지문 5편(내용 파악·내용과 맞지 않는 것) 15, 书写 완성하기 6, 选词填空 6, 有语病 판별 6, 한→중 번역 고르기 3. 전체·부분(他个子很高)·대상 앞세우기(这本书我看过)·범위 都/也·부사와 부정의 위치를 다뤄요. 해설 앞 [ ]에 유형이 적혀 있어요.',
-    modes: [{ mode: 'zhuwei', k: '主', zh: '主谓谓语句', ko: 'HSK 5급 실전형 · 주술술어문 (독해 지문·완성하기·有语病)' }],
+    desc: 'HSK 5·6급 각 40문항 · 13주차 수업 유형 그대로: 소주어 고르기 · 지문 빈칸 · 어순 배열 · 틀린 문장 고치기 · 한→중 번역("~은/는 ~이/가") · 인물 소개 독해 · 알맞은 자리 고르기 · 주술술어문으로 바꿔 쓰기(대상 앞으로·一个也·谁·대주어 하나로·把 없이). 위에서 급수를 고르면 그 급수만 나와요.',
+    modes: [{ mode: 'zhuwei', k: '主', zh: '主谓谓语句', ko: 'HSK 5·6급 · 주술술어문 (수업 유형 8가지)' }],
   },
 ]
 
@@ -205,13 +205,14 @@ export const QLABEL: Record<string, string> = {
 }
 
 /** 급수가 정해진 유형(급수 선택과 관계없이 이 급수로 출제) */
-export const MODE_FIXED_LEVEL: Partial<Record<string, '4' | '5' | '6'>> = { buyu6: '5', liandong: '5', zhuwei: '5' }
+export const MODE_FIXED_LEVEL: Partial<Record<string, '4' | '5' | '6'>> = { buyu6: '5', liandong: '5' }
 
 /** 종합 유형 안 세부 유형 이름 */
 export const SUB_LABEL: Record<string, string> = {
   jieguo: '결과보어', quxiang: '방향보어', keneng: '가능보어', chengdu: '정도보어', qingtai: '상태보어', buyu: '수량보어',
   mudi: '목적', shouduan: '수단·도구', fangshi: '방식(着)', shunxu: '순서(了…就)', you: '有·没有', fouding: '긍정+부정', lepos: '了·过 위치', reading: '독해 지문',
   zhengti: '전체·부분', shoushi: '대상 앞세우기', dou: '범위(都·也)', fuci: '부사·부정 위치',
+  xiaozhu: '소주어 고르기', kongge: '지문 빈칸', paixu: '어순 배열', gaicuo: '틀린 문장 고치기', fanyi: '한→중 번역', weizhi: '알맞은 자리', gaixie: '바꿔 쓰기',
 }
 
 export const QLABEL_KO: Record<string, string> = {
