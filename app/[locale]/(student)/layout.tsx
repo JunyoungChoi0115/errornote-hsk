@@ -6,6 +6,7 @@ import { createServerClient } from "@/lib/supabase";
 import { getAuthContext, getCurrentUser } from "@/lib/auth";
 import StudentSoundShell from "@/components/gamification/StudentSoundShell";
 import StudentShellWidth, { DeskContent } from "@/components/student/StudentShellWidth";
+import GameBanners from "@/components/student/GameBanners";
 import SideNav, { type SideItem } from "@/components/student/SideNav";
 import ViewModeToggle from "@/components/student/ViewModeToggle";
 import ProfileMenu from "@/components/student-ui/ProfileMenu";
@@ -163,6 +164,8 @@ export default async function StudentLayout({
           </div>
 
           <BottomNav />
+          {/* 오른쪽 광고 배너 — 중국 인생 게임 */}
+          <GameBanners />
           {/* 어디서든 중국어를 드래그하면 뜻·병음 팝업 + 내 단어장에 담기 */}
           <SelectionWordbook />
         </StudentShellWidth>

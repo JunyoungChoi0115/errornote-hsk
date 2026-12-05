@@ -14,6 +14,7 @@ import ResultSheet from "./ResultSheet";
 import SendToProfessor from "./SendToProfessor";
 import { useWhyWrong } from "./why-wrong";
 import AnswerInput from "./AnswerInput";
+import ReportProblem from "./ReportProblem";
 import { isOpenUi, isRight } from "@/lib/hsk-practice/answer";
 
 // 한 문항씩 푸는 화면 — HSK 대비 사이트 문제 탭의 qcard.
@@ -229,6 +230,8 @@ export default function QuizRunner({ items, title, progress, update, words, word
               {i + 1} / {n} · 점수 {score}
             </span>
           </span>
+          {/* key: 다음 문제로 넘어가면 입력창을 새로 */}
+          <ReportProblem key={item.id} item={item} chosen={res?.chosen ?? null} />
         </div>
 
         {item.mode === "listen" && (
