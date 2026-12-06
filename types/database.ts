@@ -2723,6 +2723,35 @@ export type Database = {
         }
         Relationships: []
       }
+      hsk_question_edits: {
+        Row: {
+          qid: string
+          answer: string | null
+          a: number | null
+          e: string | null
+          acc: Json | null
+          updated_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          qid: string
+          answer?: string | null
+          a?: number | null
+          e?: string | null
+          acc?: Json | null
+          updated_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          answer?: string | null
+          a?: number | null
+          e?: string | null
+          acc?: Json | null
+          updated_by?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       hsk30_essays: {
         Row: {
           id: string

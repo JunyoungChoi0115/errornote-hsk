@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { PageHead, LoadState, Seg } from "./ui";
 import AdminHotwords from "./AdminHotwords";
+import QuestionEditor from "./QuestionEditor";
 
 // 운영자 화면 — 전체 가입자 HSK 학습 현황 시트 + 피드백 모아보기 + 쪽지 보내기 (hsk_admins 에 등록된 계정만).
 
@@ -69,7 +70,11 @@ const COLS: [string, (r: UserRow) => string | number][] = [
 ];
 
 export default function AdminClient() {
-  const [tab, setTab] = useState<"users" | "self" | "hotwords" | "feedback">("users");
+  const [tab, setTab] = useState<"users" | "self" | "hotwords" | "feedback" | "questions">("users");
+  // 신고 카드에서 '고치기'를 누른 문항(피드백 id → 열림) / 문제 수정 탭에서 찾은 문항 ID
+  const [editing, setEditing] = useState<string | null>(null);
+  const [findId, setFindId] = useState("");
+  const [openId, setOpenId] = useState("");
   // 알림에서 ?tab=feedback 으로 들어오면 피드백(건의) 탭부터
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("tab") === "feedback") setTab("feedback");
@@ -186,11 +191,31 @@ export default function AdminClient() {
           { value: "self", label: `개인 학습 ${selfCls.length}` },
           { value: "hotwords", label: "今日热词" },
           { value: "feedback", label: `피드백 ${fb.length}건` },
+          { value: "questions", label: "문제 수정" },
         ]}
         value={tab}
         onChange={setTab}
       />
-      {tab === "hotwords" ? (
+      {tab === "questions" ? (
+        <div className="space-y-3">
+          <p className="text-[13px] text-bodytx">
+            문항 ID(예: <code>fin_le_g1</code>)를 넣고 정답·허용 답·해설을 고쳐 올려요. 신고 카드의 <b>문제 고치기</b>를 눌러도 같은 화면이 열려요. 저장하면 모든 학생에게 바로 반영돼요.
+          </p>
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setOpenId(findId.trim());
+            }}
+          >
+            <input value={findId} onChange={(e) => setFindId(e.target.value)} placeholder="문항 ID" className="min-w-0 flex-1 rounded-lg border border-line2 bg-surface px-2.5 py-1.5 text-[13px] text-ink" />
+            <button type="submit" className="hsk-btn px-3 py-1.5 text-[12.5px]">
+              불러오기
+            </button>
+          </form>
+          {openId && <QuestionEditor key={openId} qid={openId} onClose={() => setOpenId("")} />}
+        </div>
+      ) : tab === "hotwords" ? (
         <AdminHotwords />
       ) : tab === "self" ? (
         <>
@@ -387,6 +412,19 @@ export default function AdminClient() {
                 {f.pros && <p className="mt-1 text-ink"><b>좋았던 점</b> {f.pros}</p>}
                 {f.cons && <p className="mt-1 text-ink"><b>아쉬운 점</b> {f.cons}</p>}
                 {f.suggestions && (f.kind === "suggest" ? <p className="mt-1 whitespace-pre-line text-ink">{f.suggestions}</p> : <p className="mt-1 text-ink"><b>바라는 기능</b> {f.suggestions}</p>)}
+                {f.category === "문제 오류" && (() => {
+                  const qid = /문항 ID:\s*(\S+)/.exec(f.suggestions ?? "")?.[1];
+                  if (!qid) return null;
+                  return editing === f.id ? (
+                    <div className="mt-2">
+                      <QuestionEditor qid={qid} onClose={() => setEditing(null)} />
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => setEditing(f.id)} className="hsk-btn mt-2 px-3 py-1.5 text-[12.5px]">
+                      ✏️ 문제 고치기
+                    </button>
+                  );
+                })()}
               </li>
             ))}
             {!fb.length && <li className="text-center text-sm text-bodytx">아직 피드백이 없어요.</li>}

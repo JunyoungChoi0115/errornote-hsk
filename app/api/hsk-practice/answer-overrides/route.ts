@@ -3,9 +3,8 @@ import { requireAuth, AuthError } from '@/lib/auth'
 import { createAdminClient } from '@/lib/supabase'
 import { SERVER_BANK } from '@/lib/hsk-practice/bank-server'
 import { indexBank } from '@/lib/hsk-practice/assignment'
-import { isOpenUi, isRight } from '@/lib/hsk-practice/answer'
-import { gradingBank, loadOverrides } from '@/lib/hsk-practice/overrides-server'
-import type { Json } from '@/types/database'
+import { isOpenUi } from '@/lib/hsk-practice/answer'
+import { loadEdits, loadOverrides, regrade } from '@/lib/hsk-practice/overrides-server'
 
 export const runtime = 'nodejs'
 
@@ -14,38 +13,15 @@ function authFail(err: unknown) {
   return NextResponse.json({ error: '인증 확인 실패' }, { status: 500 })
 }
 
-/** 교수자가 인정한 답 목록 { 문항ID: [답, …] } — 채점 화면이 허용 답에 합쳐 쓴다 */
+/** 교수자가 인정한 답 { 문항ID: [답, …] } + 운영자가 고친 문항 { 문항ID: 고침 } — 채점 화면이 합쳐 쓴다 */
 export async function GET() {
   try {
     await requireAuth()
   } catch (err) {
     return authFail(err)
   }
-  return NextResponse.json({ overrides: await loadOverrides() }, { headers: { 'Cache-Control': 'no-store' } })
-}
-
-type Graded = { id: string; chosen: string | null; correct: boolean }
-
-/** 인정한 답이 바뀌면 그 문항이 들어 있는 풀이·과제 제출을 다시 채점한다 */
-async function regrade(qid: string): Promise<number> {
-  const admin = createAdminClient()
-  const idx = indexBank(await gradingBank())
-  let changed = 0
-  for (const table of ['hsk_practice_reports', 'hsk_assignment_submissions'] as const) {
-    const { data } = await admin.from(table).select('id, answers, score').contains('answers', [{ id: qid }]).limit(1000)
-    for (const row of (data ?? []) as { id: string; answers: Json; score: number }[]) {
-      const ans = (Array.isArray(row.answers) ? row.answers : []) as unknown as Graded[]
-      const next = ans.map((a) => {
-        const hit = idx.get(a.id)
-        return hit ? { ...a, correct: isRight(hit.q, a.chosen) } : a
-      })
-      const score = next.filter((a) => a.correct).length
-      if (score === row.score && next.every((a, i) => a.correct === ans[i]?.correct)) continue
-      await admin.from(table).update({ answers: next as unknown as Json, score }).eq('id', row.id)
-      changed++
-    }
-  }
-  return changed
+  const [overrides, edits] = await Promise.all([loadOverrides(), loadEdits()])
+  return NextResponse.json({ overrides, edits }, { headers: { 'Cache-Control': 'no-store' } })
 }
 
 async function parse(req: Request) {

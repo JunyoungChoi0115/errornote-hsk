@@ -3,6 +3,7 @@
 // HSK 연습 데이터 로더 — public/hsk-practice-data/*.json 을 브라우저에서 한 번만 받아 메모리에 둔다.
 // (수백 KB 라 페이지 번들·RSC 페이로드에 넣지 않고 정적 파일로 캐시한다. 서비스워커의 정적 캐시 대상.)
 import { useEffect, useState } from 'react'
+import { mergeEditsInPlace, type QuestionEdit } from './edits'
 import type {
   DictItem,
   GlossData,
@@ -42,6 +43,11 @@ export function mergeAccepted(bank: QuestionBank, ov: Record<string, string[]>) 
   )
 }
 
+/** 운영자가 방금 문제를 고치거나 되돌렸을 때 — 캐시를 비워 다음에 불러올 때 새 내용으로 */
+export function resetQuestionCache() {
+  cache.delete('questions')
+}
+
 /** 교수자가 방금 인정·취소한 답을 이미 불러온 은행에도 반영 */
 export async function updateAcceptedLocal(qid: string, answer: string, on: boolean) {
   const p = cache.get('questions') as Promise<QuestionBank> | undefined
@@ -71,7 +77,12 @@ export function loadHskData<K extends HskDataName>(name: K): Promise<HskDataMap[
       p = p.then(async (bank) => {
         try {
           const r = await fetch('/api/hsk-practice/answer-overrides', { cache: 'no-store' })
-          if (r.ok) mergeAccepted(bank as QuestionBank, ((await r.json()) as { overrides?: Record<string, string[]> }).overrides ?? {})
+          if (r.ok) {
+            const j = (await r.json()) as { overrides?: Record<string, string[]>; edits?: Record<string, QuestionEdit> }
+            // 운영자가 고친 정답·해설을 먼저, 그 위에 교수자가 인정한 답을 합친다
+            mergeEditsInPlace(bank as QuestionBank, j.edits ?? {})
+            mergeAccepted(bank as QuestionBank, j.overrides ?? {})
+          }
         } catch {
           /* 로그인 전·오프라인 */
         }
