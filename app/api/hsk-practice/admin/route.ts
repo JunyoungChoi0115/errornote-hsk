@@ -9,7 +9,7 @@ export const runtime = 'nodejs'
  * 운영자 전용: 전체 가입자 HSK 학습 현황 시트(원본 사이트의 "전체 가입자 관리").
  * hsk_admins 에 있는 사용자만 볼 수 있다. 이메일은 auth.users 에만 있어 서비스 권한으로 읽는다.
  */
-export async function GET() {
+async function load(): Promise<NextResponse> {
   let auth
   try {
     auth = await requireAuth()
@@ -29,7 +29,7 @@ export async function GET() {
   ])
   if (pe || ge) {
     console.error('[api/hsk-practice/admin]', pe || ge)
-    return NextResponse.json({ error: '불러오지 못했어요' }, { status: 500 })
+    return NextResponse.json({ error: `불러오지 못했어요 (가입자·학습 기록 조회: ${(pe || ge)?.message ?? '알 수 없음'})` }, { status: 500 })
   }
 
   // 이메일: auth.users (페이지 단위로 최대 5,000명)
@@ -104,6 +104,17 @@ export async function GET() {
   })
 
   return NextResponse.json({ rows, selfClasses })
+}
+
+
+/** 운영자 전용 — 어느 단계에서 실패했는지 화면에 보이도록 예외를 잡아 메시지로 돌려준다 */
+export async function GET() {
+  try {
+    return await load()
+  } catch (e) {
+    console.error('[api/hsk-practice/admin GET]', e)
+    return NextResponse.json({ error: `불러오지 못했어요 (서버 오류: ${e instanceof Error ? e.message : String(e)})` }, { status: 500 })
+  }
 }
 
 /**
