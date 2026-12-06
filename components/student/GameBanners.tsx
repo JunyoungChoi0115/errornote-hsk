@@ -2,7 +2,7 @@
 // 본문 폭 1280px + 배너 140px(좌우 대칭 여백)이 들어가는 1600px 이상에서만 보인다.
 // 이미지를 바꾸려면 public/ads/china-life-game.webp (280×840) 를 교체한다.
 
-const GAME_URL = "https://china-life-game.vercel.app/";
+const GAME_URL = "https://china-life-game.vercel.app/game/index.html";
 
 export default function GameBanners() {
   return (
