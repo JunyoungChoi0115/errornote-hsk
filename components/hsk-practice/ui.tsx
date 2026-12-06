@@ -59,7 +59,7 @@ export function Seg<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-xl border border-line2 bg-surface-2 p-1">
+    <div role="radiogroup" aria-label={label} className="flex max-w-full overflow-x-auto rounded-xl border border-line2 bg-surface-2 p-1 [scrollbar-width:none]">
       {options.map((o) => (
         <button
           key={o.value}
@@ -68,7 +68,7 @@ export function Seg<T extends string>({
           aria-checked={o.value === value}
           disabled={o.disabled}
           onClick={() => onChange(o.value)}
-          className={`flex-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-[13px] font-semibold transition-colors disabled:opacity-40 ${
+          className={`flex-1 shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-semibold transition-colors disabled:opacity-40 ${
             o.value === value ? "bg-surface text-ink shadow-sm" : "text-bodytx hover:text-ink"
           }`}
         >
