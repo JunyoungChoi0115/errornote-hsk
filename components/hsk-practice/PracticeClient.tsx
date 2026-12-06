@@ -5,7 +5,7 @@ import { Link } from "@/i18n/routing";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { useHskProgress, useWordbook } from "@/lib/hsk-practice/use-progress";
 import SubmitStatus from "./SubmitStatus";
-import { featuredGroups, featuredLabel, INCLUDE_EXAM_ITEMS, MODE_FIXED_LEVEL, MOCK_MODES, orderedGroups, QLABEL_KO, STAT_MODES, type ModeGroup } from "@/lib/hsk-practice/constants";
+import { featuredGroups, featuredLabel, practiceGroups, INCLUDE_EXAM_ITEMS, MODE_FIXED_LEVEL, MOCK_MODES, orderedGroups, QLABEL_KO, STAT_MODES, type ModeGroup } from "@/lib/hsk-practice/constants";
 import {
   buildWordbookQuiz,
   modeCount,
@@ -201,13 +201,16 @@ export default function PracticeClient() {
   const weakest = attempted.length ? attempted.reduce((a, b) => ((b.pct ?? 0) < (a.pct ?? 0) ? b : a)) : null;
 
   const FEATURED = featuredGroups();
+  const PRACTICE = practiceGroups();
   // 유형 묶음 카드(제목·설명·유형 버튼) — 수업 과제 묶음은 맨 위, 기본 묶음은 아래에서 같은 모양으로 그린다
-  const renderGroup = (g: ModeGroup, featured = false) => (
-        <section key={g.label} className={featured ? "rounded-xl3 border-2 border-seal/40 bg-seal-soft/30 p-3" : undefined}>
+  const renderGroup = (g: ModeGroup, featured = false, practice = false) => (
+        <section key={g.label} className={featured ? "rounded-xl3 border-2 border-seal/40 bg-seal-soft/30 p-3" : practice ? "rounded-xl3 border border-jade/40 bg-jade-soft/30 p-3" : undefined}>
           <p className="hsk-eyebrow mb-1 mt-2 flex flex-wrap items-center gap-1.5">
             {g.label}
             {featured && g.tag && <span className="rounded-full bg-seal px-2 py-0.5 text-[10.5px] font-bold normal-case tracking-normal text-white">📌 {g.tag}</span>}
             {featured && <span className="rounded-full bg-gold px-2 py-0.5 text-[10.5px] font-bold normal-case tracking-normal text-ink">NEW · {featuredLabel(g)}</span>}
+            {practice && <span className="rounded-full bg-jade px-2 py-0.5 text-[10.5px] font-bold normal-case tracking-normal text-white">✏️ 자율 연습</span>}
+            {practice && <span className="rounded-full bg-gold px-2 py-0.5 text-[10.5px] font-bold normal-case tracking-normal text-ink">{featuredLabel(g)}</span>}
             {featured && <span className="normal-case tracking-normal"><SubmitStatus modes={g.modes.map((m) => m.mode)} since={g.addedAt} /></span>}
           </p>
           {g.desc && <p className="mb-2 text-[12.5px] leading-relaxed text-bodytx">{g.desc}</p>}
@@ -269,6 +272,16 @@ export default function PracticeClient() {
             <span aria-hidden>📌</span> 수업 과제로 추가된 문제
           </p>
           {FEATURED.map((g) => renderGroup(g, true))}
+        </div>
+      )}
+
+      {/* 과제가 아닌 자율 연습 묶음 — 제출·제출 현황과 무관 */}
+      {PRACTICE.length > 0 && (
+        <div className="space-y-3">
+          <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-ink">
+            <span aria-hidden>✏️</span> 혼자 연습하기 <span className="text-[11.5px] font-medium text-muted">· 과제 아님 · 교수님께 제출되지 않아요</span>
+          </p>
+          {PRACTICE.map((g) => renderGroup(g, false, true))}
         </div>
       )}
 

@@ -89,6 +89,8 @@ export interface ModeGroup {
   /** 과제 마감일(YYYY-MM-DD, 한국 시간 그날 밤까지). 없으면 addedAt 이 든 주의 일요일까지 */
   dueAt?: string
   tag?: string
+  /** 자율 연습용 묶음 — 수업 과제가 아니라서 '수업 과제' 칸·제출 현황·교수님께 보내기에 들어가지 않는다. addedAt~dueAt 동안 문제 탭 위쪽에 따로 띄운다 */
+  practice?: boolean
 }
 
 export const MODE_GROUPS: ModeGroup[] = [
@@ -159,11 +161,11 @@ export const MODE_GROUPS: ModeGroup[] = [
     modes: [{ mode: 'zhuwei', k: '主', zh: '主谓谓语句', ko: 'HSK 5·6급 · 주술술어문 (수업 유형 8가지)' }],
   },
   {
-    label: '期末考试 · 기말고사 대비 (중국어번역작문 9~14주차)',
+    label: '期末考试 · 기말고사 연습 (중국어번역작문 9~14주차)',
     addedAt: '2026-12-06',
     dueAt: '2026-12-13',
-    tag: '수업 과제',
-    desc: '15주차 기말고사 그대로: 了·着·过 / 把·被 / 보어 / 연동문 / 주술술어문 / 겸어문 여섯 단원, 네 가지 유형 84문항. 一 틀린 문장 고치기(밑줄 부분만 고쳐 쓰기) · 二 문장 완성하기(덩어리 배열) · 三 문장 바꿔 쓰기(괄호 안의 방법대로) · 四 한중번역(제시어 모두 넣기). 시험처럼 직접 쓰고 배열해 보세요. 결과지에서 유형별로 정답률이 보여요.',
+    practice: true,
+    desc: '과제가 아니라 혼자 연습하는 문제예요(교수님께 제출되지 않아요). 15주차 기말고사 범위 — 了·着·过 / 把·被 / 보어 / 연동문 / 주술술어문 / 겸어문 여섯 단원, 네 가지 유형 84문항: 一 틀린 문장 고치기(밑줄 부분만 고쳐 쓰기) · 二 문장 완성하기(덩어리 배열) · 三 문장 바꿔 쓰기(괄호 안의 방법대로) · 四 한중번역(제시어 모두 넣기).',
     modes: [{ mode: 'final', k: '考', zh: '期末考试', ko: '기말고사 대비 · 6단원 × 4유형 (고치기·완성·바꿔 쓰기·한중번역)' }],
   },
 ]
@@ -177,21 +179,27 @@ export function featuredUntil(g: ModeGroup): Date | null {
   const add = (7 - dow) % 7 || 7
   return new Date(d.getTime() + add * 86400000 + 86400000 - 1000)
 }
-const isFeatured = (g: ModeGroup, now: number) => {
+const inWindow = (g: ModeGroup, now: number) => {
   const u = featuredUntil(g)
   return !!u && now <= u.getTime()
 }
+const isFeatured = (g: ModeGroup, now: number) => !g.practice && inWindow(g, now)
+const isPracticeNow = (g: ModeGroup, now: number) => !!g.practice && inWindow(g, now)
 /** 지금 맨 위에 띄울 수업 과제 묶음(최신순) */
 export function featuredGroups(now = Date.now()): ModeGroup[] {
   return MODE_GROUPS.filter((g) => isFeatured(g, now)).sort((x, y) => (y.addedAt! < x.addedAt! ? -1 : 1))
 }
-/** 나머지 묶음(원래 순서) — 기한이 지난 과제 묶음도 여기로 내려온다 */
-export function regularGroups(now = Date.now()): ModeGroup[] {
-  return MODE_GROUPS.filter((g) => !isFeatured(g, now))
+/** 지금 띄워 둔 자율 연습 묶음(과제 아님) — 수업 과제 아래에 따로 보인다 */
+export function practiceGroups(now = Date.now()): ModeGroup[] {
+  return MODE_GROUPS.filter((g) => isPracticeNow(g, now))
 }
-/** 과제 묶음을 앞에 둔 전체 순서 — 체크 목록·문항 고르기·교수 배포 화면 */
+/** 나머지 묶음(원래 순서) — 기한이 지난 과제·연습 묶음도 여기로 내려온다 */
+export function regularGroups(now = Date.now()): ModeGroup[] {
+  return MODE_GROUPS.filter((g) => !isFeatured(g, now) && !isPracticeNow(g, now))
+}
+/** 과제·연습 묶음을 앞에 둔 전체 순서 — 체크 목록·문항 고르기·교수 배포 화면 */
 export function orderedGroups(now = Date.now()): ModeGroup[] {
-  return [...featuredGroups(now), ...regularGroups(now)]
+  return [...featuredGroups(now), ...practiceGroups(now), ...regularGroups(now)]
 }
 /** '11/16(월)까지' 같은 기한 표시 */
 export function featuredLabel(g: ModeGroup): string {

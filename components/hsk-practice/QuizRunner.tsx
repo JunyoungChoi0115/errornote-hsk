@@ -81,6 +81,8 @@ export default function QuizRunner({ items, title, progress, update, words, word
     // 단어장 퀴즈 문항은 문제은행에 없어 교수님께 보낼 수 없다
     const bankLog = log.filter((r) => !String(r.item.mode).startsWith("wb"));
     const sendAnswers = bankLog.map((r) => ({ id: r.item.id, chosen: r.chosen }));
+    // 자율 연습 유형(기말고사 연습)만 푼 결과는 교수님께 보내는 버튼을 숨긴다
+    const selfStudyOnly = bankLog.length > 0 && bankLog.every((r) => r.item.mode === "final");
     const today = new Date();
     const sheetTitle = `${title} (${today.getMonth() + 1}/${today.getDate()})`;
     if (showSheet) {
@@ -91,7 +93,7 @@ export default function QuizRunner({ items, title, progress, update, words, word
           rows={log}
           onBack={() => setShowSheet(false)}
           backLabel="← 결과로"
-          actions={<SendToProfessor title={sheetTitle} answers={sendAnswers} />}
+          actions={selfStudyOnly ? undefined : <SendToProfessor title={sheetTitle} answers={sendAnswers} />}
         />
       );
     }
@@ -126,7 +128,7 @@ export default function QuizRunner({ items, title, progress, update, words, word
           <button type="button" className="hsk-btn w-full" onClick={() => setShowSheet(true)}>
             📄 풀이 결과지 (PDF)
           </button>
-          <SendToProfessor title={sheetTitle} answers={sendAnswers} />
+          {!selfStudyOnly && <SendToProfessor title={sheetTitle} answers={sendAnswers} />}
         </div>
         {bankLog.length < log.length && (
           <p className="mt-1.5 text-[11.5px] text-muted">단어장 퀴즈 문항은 교수님께 보내는 풀이에서 빠져요.</p>

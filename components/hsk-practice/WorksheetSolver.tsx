@@ -45,7 +45,7 @@ export default function WorksheetSolver({
           rows={rows}
           onBack={onBack}
           backLabel="← 문제 화면으로"
-          actions={<SendToProfessor title={sheetTitle} answers={rows.map((r) => ({ id: r.item.id, chosen: r.chosen }))} />}
+          actions={items.every((it) => it.mode === "final") ? undefined : <SendToProfessor title={sheetTitle} answers={rows.map((r) => ({ id: r.item.id, chosen: r.chosen }))} />}
         />
       </div>
     );
