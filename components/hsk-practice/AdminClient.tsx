@@ -158,11 +158,11 @@ export default function AdminClient() {
     fetch("/api/hsk-practice/admin", { cache: "no-store" })
       .then(async (r) => {
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.error || "불러오지 못했어요");
+        if (!r.ok) throw new Error(j.error || `불러오지 못했어요 (응답 ${r.status})`);
         setUsers(j.rows);
         setSelfCls(j.selfClasses ?? []);
       })
-      .catch((e: Error) => setErr(e.message));
+      .catch((e: Error) => setErr(e.message === "Failed to fetch" ? "불러오지 못했어요 (네트워크 연결 확인)" : e.message));
     fetch("/api/hsk-practice/feedback", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { items: [] }))
       .then((j) => setFb(j.items));
