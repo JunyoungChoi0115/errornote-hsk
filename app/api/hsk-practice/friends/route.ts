@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
+import { guestBlockedResponse, isGuestEmail } from '@/lib/guest'
 import { createServerClient } from '@/lib/supabase'
 
 export const runtime = 'nodejs'
@@ -39,8 +40,9 @@ export async function GET() {
  *  - leave            친구 비교 끄기(내 통계·관계 삭제)
  */
 export async function POST(req: Request) {
+  let auth
   try {
-    await requireAuth()
+    auth = await requireAuth()
   } catch (err) {
     return authFail(err)
   }
@@ -53,6 +55,7 @@ export async function POST(req: Request) {
   const supabase = createServerClient()
 
   if (body.action === 'add') {
+    if (isGuestEmail(auth.email)) return guestBlockedResponse()
     const code = String(body.code || '').trim()
     if (!/^[0-9A-Za-z]{6}$/.test(code)) return NextResponse.json({ error: '친구 코드는 6자리예요.' }, { status: 400 })
     const { data, error } = await supabase.rpc('add_friend_by_code', { p_code: code })

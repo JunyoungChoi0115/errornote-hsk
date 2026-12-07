@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
+import { isGuestEmail } from '@/lib/guest'
 import { submitMistake } from '@/lib/mistake-feed'
 
 export const runtime = 'nodejs'
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
       originalKo,
       literalZh,
       correctedZh: correctedZh || undefined,
-      isPublic: o.isPublic === true,
+      isPublic: o.isPublic === true && !isGuestEmail(auth.email), // 게스트 글은 공개하지 않는다
     })
     return NextResponse.json({ id }, { status: 201 })
   } catch (err) {

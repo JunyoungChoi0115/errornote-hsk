@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
+import { guestBlockedResponse, isGuestEmail } from '@/lib/guest'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { createInAppNotification } from '@/lib/in-app-notifications'
 import { notifyAdminTelegram } from '@/lib/telegram'
@@ -21,6 +22,7 @@ export async function POST(req: Request) {
   } catch (err) {
     return authFail(err)
   }
+  if (isGuestEmail(auth.email)) return guestBlockedResponse()
   let body: { rating?: unknown; pros?: unknown; cons?: unknown; suggestions?: unknown; kind?: unknown; category?: unknown; page?: unknown }
   try {
     body = await req.json()
