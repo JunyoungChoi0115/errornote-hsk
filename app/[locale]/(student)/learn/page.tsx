@@ -1,4 +1,4 @@
-import { BookA, BookOpen, Trophy, Bookmark, Sparkles, PenLine, ClipboardList, Search, CalendarDays, Mic, SpellCheck, MessagesSquare, Users } from "lucide-react";
+import { BookA, BookOpen, Trophy, Bookmark, Sparkles, PenLine, ClipboardList, Search, CalendarDays, Mic, SpellCheck, MessagesSquare, Users, History } from "lucide-react";
 import { QuickLinks, type QuickGroup } from "@/components/student-ui";
 import { loadLearnData } from "@/lib/student-dashboard";
 import { getCurrentUser } from "@/lib/auth";
@@ -51,6 +51,7 @@ const quickGroups = (tx: Tx, tasks: Tasks): QuickGroup[] => [
       { href: "/hsk-dictionary", icon: Search, title: tx("단어 사전", "Dictionary", "词典"), desc: tx("HSK 5·6급 검색", "Search HSK 5–6", "HSK 5·6级检索"), tone: "blue" },
       { href: "/bookmarks", icon: Bookmark, title: tx("북마크", "Bookmarks", "收藏"), desc: tx("다시 볼 문장", "Sentences to revisit", "要再看的句子"), tone: "blue" },
       { href: "/hsk-progress", icon: CalendarDays, title: tx("학습 기록", "History", "学习记录"), desc: tx("월별 그래프·급수별", "Monthly charts", "月度图表"), tone: "jade" },
+      { href: "/hsk-history", icon: History, title: tx("풀이 이력", "Solve history", "做题记录"), desc: tx("보낸 풀이·과제 다시 보기", "Review sent work", "回看提交记录"), tone: "jade" },
     ],
   },
 ];
