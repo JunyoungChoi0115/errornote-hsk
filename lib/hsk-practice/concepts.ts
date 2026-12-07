@@ -87,6 +87,16 @@ export const CONCEPT_UNITS: Record<string, ConceptUnit> = {
       ex('这件事我一点儿<b>也不</b>知道。', '이 일은 나는 조금도 모른다'),
     modes: ['zhuwei'],
   },
+  jianyu: {
+    id: 'jianyu',
+    title: '겸어문 (让·叫·使·请·派·劝·鼓励·有)',
+    html:
+      '<p>앞 동사의 <b>목적어</b>가 동시에 뒤 동사의 <b>주어</b>가 되는 문장이에요. 순서는 <b>시키는 사람 → 하는 사람 → 할 일</b>: 老师<b>让</b>我们回答问题. 부정 <b>不/没</b>는 첫 동사(让·请·派…) 앞에 둬요: 妈妈<b>不让</b>我玩手机. 사물이 주어일 땐 <b>使/让</b>: 这个消息<b>使</b>我很高兴. <b>有</b> 겸어문은 有+사람+그 사람의 설명: 我有一个朋友会说四种语言.</p>' +
+      ex('老师<b>让</b>我们回答问题。 / 我<b>请</b>朋友吃饭。', '선생님은 우리에게 답하게 하셨다 / 나는 친구에게 밥을 산다') +
+      ex('公司<b>派</b>他去上海工作。 / 朋友们<b>劝</b>他别放弃。', '회사는 그를 상하이로 보내 일하게 했다 / 친구들은 그에게 포기하지 말라고 권했다') +
+      ex('门口<b>有</b>一个人在等你。', '문 앞에 너를 기다리는 사람이 있다'),
+    modes: ['jianyu'],
+  },
   liang: {
     id: 'liang',
     title: '양사와 수량 표현',
@@ -179,7 +189,7 @@ export const CONCEPT_UNITS: Record<string, ConceptUnit> = {
 export const AREA_UNITS: Record<ConceptArea, string[]> = {
   listening: ['listen'],
   reading: ['readstrat', 'vocab', 'bing', 'components', 'liang', 'pandan', 'cunxian', 'yiwen'],
-  writing: ['components', 'liandong', 'zhuwei', 'complements', 'ba', 'bei', 'buyu', 'lihe', 'chongdie', 'xingrong', 'liang'],
+  writing: ['components', 'liandong', 'zhuwei', 'jianyu', 'complements', 'ba', 'bei', 'buyu', 'lihe', 'chongdie', 'xingrong', 'liang'],
 }
 
 function shuffle<T>(a: T[]): T[] {
