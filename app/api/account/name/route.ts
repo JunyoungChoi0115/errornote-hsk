@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
+import { guestBlockedResponse, isGuestEmail } from '@/lib/guest'
 import { createAdminClient } from '@/lib/supabase'
 
 export const runtime = 'nodejs'
@@ -13,6 +14,7 @@ export async function PATCH(req: Request) {
     if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status })
     return NextResponse.json({ error: '인증 확인 실패' }, { status: 500 })
   }
+  if (isGuestEmail(auth.email)) return guestBlockedResponse()
   const body = (await req.json().catch(() => ({}))) as { name?: unknown }
   const name = typeof body.name === 'string' ? body.name.replace(/\s+/g, ' ').trim() : ''
   if (!name) return NextResponse.json({ error: '이름을 입력해 주세요.' }, { status: 400 })

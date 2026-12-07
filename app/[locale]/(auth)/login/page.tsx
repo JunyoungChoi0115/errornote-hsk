@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import LoginForm from "./LoginForm";
+import GuestQr from "./GuestQr";
 
 interface Props {
   searchParams: Promise<{ redirect?: string }>;
@@ -12,7 +13,8 @@ export default async function LoginPage(props: Props) {
     getTranslations("meta"),
   ]);
   return (
-    <main className="flex min-h-dvh items-center justify-center p-4">
+    <main className="relative flex min-h-dvh items-center justify-center p-4">
+      <GuestQr />
       <div className="w-full max-w-sm space-y-6 rounded-xl border border-slate-200 bg-surface p-6 shadow-sm">
         <div className="text-center">
           <h1 className="text-xl font-bold text-slate-900">

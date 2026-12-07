@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
+import { guestBlockedResponse, isGuestEmail } from '@/lib/guest'
 import { createAdminClient } from '@/lib/supabase'
 
 export const runtime = 'nodejs'
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ error: '인증 확인 실패' }, { status: 500 })
   }
+  if (isGuestEmail(auth.email)) return guestBlockedResponse()
 
   let body: unknown
   try {

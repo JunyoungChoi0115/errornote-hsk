@@ -20,3 +20,24 @@ export default function GameBanners() {
     </a>
   );
 }
+
+/** 휴대폰·태블릿·좁은 PC 용 가로 배너 — 오른쪽 세로 배너가 안 보이는 폭에서만 학습 홈에 나온다. */
+export function GameBannerInline() {
+  return (
+    <a
+      href={GAME_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="relative flex h-24 items-stretch overflow-hidden rounded-xl2 border border-hairline bg-surface min-[1536px]:hidden print:!hidden"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- 세로 배너 이미지의 인물 부분만 잘라 쓴다 */}
+      <img src="/ads/china-life-game.webp" alt="" width={280} height={840} loading="lazy" className="w-24 shrink-0 object-cover object-[center_47%]" />
+      <span className="flex min-w-0 flex-1 flex-col justify-center break-keep px-3">
+        <span className="text-[15px] font-extrabold text-ink">중국 인생 게임</span>
+        <span className="mt-0.5 text-[12.5px] leading-snug text-bodytx">이제, 다른 인생을 살아보세요!</span>
+        <span className="mt-1 text-[12.5px] font-bold text-seal">게임 하러 가기 ›</span>
+      </span>
+      <span className="absolute right-1 top-1 rounded bg-black/50 px-1 text-[10px] text-white">광고</span>
+    </a>
+  );
+}
