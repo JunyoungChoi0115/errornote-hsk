@@ -161,11 +161,19 @@ export const MODE_GROUPS: ModeGroup[] = [
     modes: [{ mode: 'zhuwei', k: '主', zh: '主谓谓语句', ko: 'HSK 5·6급 · 주술술어문 (수업 유형 8가지)' }],
   },
   {
+    label: '兼语句 · 겸어문',
+    addedAt: '2026-12-07',
+    dueAt: '2026-12-13',
+    tag: '수업 과제',
+    desc: 'HSK 5급 · 14주차 수업 유형 그대로 33문항: 독해(이야기 읽고 누가 누구에게 무엇을 시켰는지 5문항) · 괄호 채우기 9 · 어순 배열 8 · 겸어문으로 바꿔 쓰기 5 · 한→중 번역 5 · 틀린 문장 고치기. 让·叫·使·请·派·劝·鼓励·有 겸어문: 시키는 사람 → 하는 사람 → 할 일.',
+    modes: [{ mode: 'jianyu', k: '兼', zh: '兼语句', ko: 'HSK 5급 · 겸어문 (수업 유형 6가지)' }],
+  },
+  {
     label: '期末考试 · 기말고사 연습 (중국어번역작문 9~14주차)',
     addedAt: '2026-12-06',
     dueAt: '2026-12-13',
     practice: true,
-    desc: '과제가 아니라 혼자 연습하는 문제예요(교수님께 제출되지 않아요). 15주차 기말고사 범위 — 了·着·过 / 把·被 / 보어 / 연동문 / 주술술어문 / 겸어문 여섯 단원, 네 가지 유형 84문항: 一 틀린 문장 고치기(밑줄 부분만 고쳐 쓰기) · 二 문장 완성하기(덩어리 배열) · 三 문장 바꿔 쓰기(괄호 안의 방법대로) · 四 한중번역(제시어 모두 넣기).',
+    desc: '과제가 아니라 혼자 연습하는 문제예요(교수님께 제출되지 않아요). 15주차 기말고사 범위 — 了·着·过 / 把·被 / 보어 / 연동문 / 주술술어문 / 겸어문 여섯 단원, 네 가지 유형 98문항: 一 틀린 문장 고치기(밑줄 부분만 고쳐 쓰기) · 二 문장 완성하기(덩어리 배열) · 三 문장 바꿔 쓰기(괄호 안의 방법대로) · 四 한중번역(제시어 모두 넣기).',
     modes: [{ mode: 'final', k: '考', zh: '期末考试', ko: '기말고사 대비 · 6단원 × 4유형 (고치기·완성·바꿔 쓰기·한중번역)' }],
   },
 ]
@@ -213,18 +221,18 @@ export function featuredLabel(g: ModeGroup): string {
 export const MOCK_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'order', 'build']
 
 /** 정답률 통계에 보여줄 유형 */
-export const STAT_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'liang', 'qpass', 'gaishu', 'buyu', 'qtrans', 'pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'buyu6', 'liandong', 'zhuwei', 'final']
+export const STAT_MODES: QuizMode[] = ['listen', 'read', 'fill', 'cloze', 'bing', 'liang', 'qpass', 'gaishu', 'buyu', 'qtrans', 'pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'buyu6', 'liandong', 'zhuwei', 'jianyu', 'final']
 
 export const QLABEL: Record<string, string> = {
   fill: '词语选择', cloze: '选词填空', bing: '病句判断', read: '阅读理解', listen: '听力理解', order: '排序题', build: '完成句子',
   liang: '양사 호응', qpass: '지문 빈칸(수량)', gaishu: '어림수·숫자 읽기', buyu: '수량보어(동량·시량)', qtrans: '수량 표현 번역',
   pandan: '판단문', cunxian: '존현문', yiwen: '의문문', xingrong: '형용사 술어문', chongdie: '중첩', lihe: '이합동사', bei: '被자문', ba: '把자문',
-  buyu6: '보어 종합', liandong: '연동문', zhuwei: '주술술어문', final: '기말고사 대비',
+  buyu6: '보어 종합', liandong: '연동문', zhuwei: '주술술어문', jianyu: '겸어문', final: '기말고사 대비',
   wbmean: '단어장 · 뜻 맞추기', wbword: '단어장 · 단어 맞추기', wbfill: '단어장 · 빈칸/회화',
 }
 
 /** 급수가 정해진 유형(급수 선택과 관계없이 이 급수로 출제) */
-export const MODE_FIXED_LEVEL: Partial<Record<string, '4' | '5' | '6'>> = { buyu6: '5', liandong: '5', final: '5' }
+export const MODE_FIXED_LEVEL: Partial<Record<string, '4' | '5' | '6'>> = { buyu6: '5', liandong: '5', jianyu: '5', final: '5' }
 
 /** 종합 유형 안 세부 유형 이름 */
 export const SUB_LABEL: Record<string, string> = {
@@ -238,11 +246,11 @@ export const QLABEL_KO: Record<string, string> = {
   listen: '듣기 이해', read: '독해 이해', fill: '어휘 선택', cloze: '빈칸 채우기', bing: '오류 문장 판별', order: '문장 순서 배열', build: '어순 배열',
   liang: '양사 호응', qpass: '지문 빈칸(수량)', gaishu: '어림수·숫자 읽기', buyu: '수량보어(동량·시량)', qtrans: '수량 표현 번역',
   pandan: '판단문', cunxian: '존현문', yiwen: '의문문', xingrong: '형용사 술어문', chongdie: '중첩', lihe: '이합동사', bei: '被자문', ba: '把자문',
-  buyu6: '보어 종합', liandong: '연동문', zhuwei: '주술술어문', final: '기말고사 대비',
+  buyu6: '보어 종합', liandong: '연동문', zhuwei: '주술술어문', jianyu: '겸어문', final: '기말고사 대비',
 }
 
 /** 급수별 배지를 보여주는 문법 특화 유형 */
-export const LEVEL_BADGE_MODES: QuizMode[] = ['pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'buyu6', 'liandong', 'zhuwei']
+export const LEVEL_BADGE_MODES: QuizMode[] = ['pandan', 'cunxian', 'yiwen', 'xingrong', 'chongdie', 'lihe', 'bei', 'ba', 'buyu6', 'liandong', 'zhuwei', 'jianyu']
 
 /** 하루 학습량 선택지 */
 export const NPD_OPTS = [15, 30, 45, 60] as const
