@@ -33,6 +33,7 @@ export const FEATURES: FeatureDef[] = [
   { key: 'errors', label: '오답 모음·복습', routes: ['/errors'], state: 'ready' },
   { key: 'vocabulary', label: '단어장', routes: ['/vocabulary'], state: 'ready' },
   { key: 'hsk-progress', label: '학습 기록', routes: ['/hsk-progress'], state: 'ready' },
+  { key: 'hsk-history', label: '풀이 이력', routes: ['/hsk-history'], state: 'ready' },
   { key: 'assignments', label: '과제', routes: ['/assignments'], state: 'ready' },
   { key: 'handwriting', label: '한자 쓰기', routes: ['/handwriting'], state: 'ready' },
   { key: 'gacha', label: '아바타·의상 뽑기·의상 지도', routes: ['/gacha'], state: 'ready' },
