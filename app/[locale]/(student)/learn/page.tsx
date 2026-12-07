@@ -12,6 +12,7 @@ import StudyShowcase from "./_components/StudyShowcase";
 import FeaturedTaskCard from "./_components/FeaturedTaskCard";
 import AdminMessageBanner from "./_components/AdminMessageBanner";
 import CityWalk from "@/components/learn/CityWalk";
+import { GameBannerInline } from "@/components/student/GameBanners";
 import HomeGoal from "./_components/HomeGoal";
 import AskAdminButton from "@/components/student/AskAdminButton";
 import { getFeatureAccess, visibleLinks } from "@/lib/feature-access";
@@ -81,6 +82,9 @@ export default async function LearnHomePage() {
           {tx("오늘도 한 문장씩, 중국어 실력을 키워봐요.", "One sentence at a time — let's grow your Chinese today.", "今天也一句一句，提升中文水平吧。")}
         </p>
       </header>
+
+      {/* 광고 — 좁은 화면용(넓은 PC 는 레이아웃의 오른쪽 세로 배너) */}
+      <GameBannerInline />
 
       {/* 수업 과제로 추가된 문제 — 기한(그 주 일요일)까지 맨 앞에 */}
       {/* 아직 읽지 않은 운영자 쪽지 */}
