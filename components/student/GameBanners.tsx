@@ -2,7 +2,7 @@
 // 본문 폭 1280px + 배너 140px(좌우 대칭 여백)이 들어가는 1536px 이상(125% 배율의 1920 화면 포함)에서 보이고, 1600px 이상에서는 140px 크기로 본문 옆에 둔다.
 // 이미지를 바꾸려면 public/ads/china-life-game.webp (280×840) 를 교체한다.
 
-const GAME_URL = "https://china-life-game-hsk-100.vercel.app/game/index.html";
+const GAME_URL = "https://china-life-game-d0sg0gmr2-hsk-100.vercel.app/game/index.html";
 
 export default function GameBanners() {
   return (
