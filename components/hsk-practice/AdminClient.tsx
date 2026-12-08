@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { PageHead, LoadState, Seg } from "./ui";
 import AdminHotwords from "./AdminHotwords";
 import QuestionEditor from "./QuestionEditor";
+import { GUEST_TTL_HOURS, isGuestEmail } from "@/lib/guest";
 
 // 운영자 화면 — 전체 가입자 HSK 학습 현황 시트 + 피드백 모아보기 + 쪽지 보내기 (hsk_admins 에 등록된 계정만).
 
@@ -94,6 +95,10 @@ export default function AdminClient() {
   const [mLink, setMLink] = useState("");
   const [mBusy, setMBusy] = useState(false);
   const [mMsg, setMMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // 게스트 계정 — 숨기기, 삭제
+  const [hideGuests, setHideGuests] = useState(false);
+  const [delBusy, setDelBusy] = useState<string | null>(null);
+  const [delMsg, setDelMsg] = useState<string | null>(null);
   const togglePick = (id: string) =>
     setPicked((s) => {
       const n = new Set(s);
@@ -154,6 +159,33 @@ export default function AdminClient() {
     }
   };
 
+  // 게스트 삭제 — target 이 없으면 전체
+  const removeGuests = async (target?: UserRow) => {
+    const what = target ? `${target.name} 계정` : "게스트 계정 전체";
+    if (!window.confirm(`${what}을 삭제할까요?\n학습 기록도 함께 지워지고 되돌릴 수 없어요.`)) return;
+    setDelBusy(target?.id ?? "all");
+    setDelMsg(null);
+    try {
+      const r = await fetch("/api/hsk-practice/admin", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(target ? { userId: target.id } : { all: true }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "지우지 못했어요");
+      const gone = new Set<string>(j.deleted);
+      const goneEmails = new Set((users ?? []).filter((u) => gone.has(u.id)).map((u) => u.email));
+      setUsers((list) => (list ? list.filter((u) => !gone.has(u.id)) : list));
+      setSelfCls((list) => list.filter((c) => !goneEmails.has(c.ownerEmail)));
+      setPicked((s) => new Set([...s].filter((id) => !gone.has(id))));
+      setDelMsg(`게스트 ${gone.size}명을 삭제했어요.${j.failed ? ` ${j.failed}명은 지우지 못했어요.` : ""}`);
+    } catch (e) {
+      setDelMsg((e as Error).message);
+    } finally {
+      setDelBusy(null);
+    }
+  };
+
   useEffect(() => {
     fetch("/api/hsk-practice/admin", { cache: "no-store" })
       .then(async (r) => {
@@ -175,7 +207,8 @@ export default function AdminClient() {
     [COLS.map((c) => c[0]), ...users.map((u) => COLS.map((c) => c[1](u)))]
       .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
       .join("\n");
-  const shown = onlyNoName ? users.filter(noName) : users;
+  const guestCount = users.filter((u) => isGuestEmail(u.email)).length;
+  const shown = users.filter((u) => (!onlyNoName || noName(u)) && (!hideGuests || !isGuestEmail(u.email)));
   const noNameCount = users.filter(noName).length;
   const rated = fb.filter((x) => x.rating);
   const avg = rated.length ? (rated.reduce((a, x) => a + (x.rating ?? 0), 0) / rated.length).toFixed(1) : "-";
@@ -270,6 +303,32 @@ export default function AdminClient() {
           </button>
           {roleMsg && <p className="rounded-lg bg-surface-2 px-3 py-2 text-[12.5px] text-ink">{roleMsg}</p>}
 
+          {/* 게스트 계정 */}
+          <section aria-label="게스트 계정" className="space-y-2 rounded-xl2 border border-hairline bg-surface p-3">
+            <p className="text-[14px] font-bold text-ink">게스트 계정 {guestCount}명</p>
+            <p className="text-[12px] text-muted">
+              QR로 들어온 계정은 {GUEST_TTL_HOURS}시간이 지나면 접속이 끊기고 자동으로 삭제돼요.
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              <button type="button" className="hsk-chip" aria-pressed={hideGuests} onClick={() => setHideGuests((v) => !v)}>
+                게스트 숨기기
+              </button>
+              <button
+                type="button"
+                disabled={!guestCount || delBusy !== null}
+                onClick={() => void removeGuests()}
+                className="rounded-lg border border-seal px-2.5 py-1 text-[12px] font-semibold text-seal hover:bg-seal-soft disabled:opacity-50"
+              >
+                {delBusy === "all" ? "삭제하는 중…" : "게스트 전체 삭제"}
+              </button>
+            </div>
+            {delMsg && (
+              <p role="status" className="text-[12.5px] text-ink">
+                {delMsg}
+              </p>
+            )}
+          </section>
+
           {/* 쪽지 보내기 */}
           <section aria-label="쪽지 보내기" className="space-y-2 rounded-xl2 border border-hairline bg-surface p-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -347,7 +406,7 @@ export default function AdminClient() {
                     </th>
                   ))}
                   <th scope="col" className="whitespace-nowrap px-2.5 py-2 font-semibold">
-                    교수자 권한
+                    권한 · 삭제
                   </th>
                 </tr>
               </thead>
@@ -372,6 +431,16 @@ export default function AdminClient() {
                       </td>
                     ))}
                     <td className="whitespace-nowrap px-2.5 py-1.5">
+                      {isGuestEmail(u.email) ? (
+                        <button
+                          type="button"
+                          disabled={delBusy !== null}
+                          onClick={() => void removeGuests(u)}
+                          className="rounded-lg border border-seal px-2 py-1 text-[12px] font-semibold text-seal hover:bg-seal-soft disabled:opacity-50"
+                        >
+                          {delBusy === u.id ? "삭제하는 중…" : "게스트 삭제"}
+                        </button>
+                      ) : (
                       <button
                         type="button"
                         disabled={roleBusy === u.id}
@@ -384,6 +453,7 @@ export default function AdminClient() {
                       >
                         {roleBusy === u.id ? "바꾸는 중…" : u.role === "professor" ? "교수자 해제" : "교수자로 지정"}
                       </button>
+                      )}
                     </td>
                   </tr>
                 ))}

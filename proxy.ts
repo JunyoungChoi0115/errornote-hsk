@@ -4,6 +4,7 @@ import createIntlMiddleware from 'next-intl/middleware'
 import type { Database } from '@/types/database'
 import { routing } from '@/i18n/routing'
 import { ROLE_COOKIE, roleCookieOptions } from '@/lib/role-cookie'
+import { isExpiredGuestClaims } from '@/lib/guest'
 
 type CookieToSet = { name: string; value: string; options: CookieOptions }
 
@@ -88,6 +89,54 @@ function localize(locale: string, path: string): string {
   return `/${locale}${path === '/' ? '' : path}`
 }
 
+const isAuthCookie = (name: string) => name.startsWith('sb-') && name.includes('-auth-token')
+
+/** 만료된 게스트의 로그인 쿠키를 지운다 */
+function clearSession(request: NextRequest, response: NextResponse): NextResponse {
+  for (const { name } of request.cookies.getAll()) {
+    if (isAuthCookie(name)) response.cookies.delete(name)
+  }
+  response.cookies.delete(ROLE_COOKIE)
+  return response
+}
+
+/** API 요청은 만료된 게스트인지만 확인한다(그 밖의 인증은 각 라우트가 한다) */
+async function guardApi(request: NextRequest): Promise<NextResponse> {
+  if (!request.cookies.getAll().some((c) => isAuthCookie(c.name))) return NextResponse.next()
+
+  let refreshed: CookieToSet[] = []
+  const supabase = createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(cookiesToSet: CookieToSet[]) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+          refreshed = cookiesToSet
+        },
+      },
+    }
+  )
+  const { data } = await supabase.auth.getClaims()
+
+  if (!isExpiredGuestClaims(data?.claims)) {
+    const res = NextResponse.next({ request })
+    refreshed.forEach(({ name, value, options }) => res.cookies.set(name, value, options))
+    return res
+  }
+
+  // 만료된 게스트가 QR 을 다시 찍은 경우 — 예전 로그인을 떼고 새 게스트를 만들게 한다
+  if (request.nextUrl.pathname === '/api/auth/guest') {
+    request.cookies.getAll().filter((c) => isAuthCookie(c.name)).forEach((c) => request.cookies.delete(c.name))
+    return NextResponse.next({ request })
+  }
+  return clearSession(
+    request,
+    NextResponse.json({ error: '게스트 체험 시간이 끝났어요', code: 'guest_expired' }, { status: 401 })
+  )
+}
+
 // Next.js 16: `middleware.ts`/`middleware` 는 deprecated → `proxy.ts`/`proxy` 로 이전.
 // 동작은 동일(요청마다 실행되는 엣지 함수). config.matcher 도 그대로 적용된다.
 // https://nextjs.org/docs/messages/middleware-to-proxy
@@ -95,6 +144,9 @@ export async function proxy(request: NextRequest) {
   // LMS API — API key 인증 전용. 세션/로케일 proxy 모두 건너뜀.
   if (request.nextUrl.pathname.startsWith('/api/lms/')) {
     return NextResponse.next()
+  }
+  if (request.nextUrl.pathname.startsWith('/api/')) {
+    return guardApi(request)
   }
 
   // 0. 교수자 화면은 한국어 고정
@@ -165,6 +217,15 @@ export async function proxy(request: NextRequest) {
   const userId =
     typeof claimsData?.claims?.sub === 'string' ? claimsData.claims.sub : null
 
+  // 12시간이 지난 게스트는 로그아웃시키고 로그인 화면으로
+  if (userId && isExpiredGuestClaims(claimsData?.claims)) {
+    const url = request.nextUrl.clone()
+    url.pathname = localize(locale, '/login')
+    url.search = ''
+    // 이미 로그인 화면이면 다시 보내지 않고 쿠키만 지운다
+    return clearSession(request, rest === '/login' ? response : NextResponse.redirect(url))
+  }
+
   if (!userId && (isStudentRoute || isProfessorRoute)) {
     const url = request.nextUrl.clone()
     url.pathname = localize(locale, '/login')
@@ -232,5 +293,8 @@ export const config = {
     // /video/·/icons/·/fonts/·/offline.html 등 하위 정적 자산이 미들웨어에
     // 가로채여 404 났다(예: 히어로 영상 미표시). 점(.) 포함 경로를 일괄 제외해 해결.
     '/((?!_next/static|_next/image|api/|.*\\..*).*)',
+    // 만료된 게스트 차단용 — guardApi 만 실행된다.
+    // 자료 업로드(corpus)는 제외: proxy 를 거치면 본문이 10MB 에서 잘린다(게스트는 못 쓰는 교수 기능).
+    '/api/((?!corpus).*)',
   ],
 }

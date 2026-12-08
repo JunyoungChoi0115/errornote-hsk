@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
 import { runHotwordPipeline } from '@/lib/hotword-pipeline'
 import { reactivateDormant } from '@/lib/hotwords'
+import { deleteGuests } from '@/lib/guest-cleanup'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
@@ -32,10 +33,17 @@ async function run(req: Request) {
   if (!verifySecret(req)) {
     return NextResponse.json({ error: '인증 실패' }, { status: 401 })
   }
+  // 하루 한 번 만료된 게스트 계정 삭제 — 파이프라인과 따로 실패한다
+  const guests = await deleteGuests({ expiredOnly: true })
+    .then((r) => ({ deleted: r.deleted.length, failed: r.failed }))
+    .catch((e) => {
+      console.error('[cron/hotwords] guest cleanup', e)
+      return null
+    })
   try {
     const reactivated = await reactivateDormant()
     const pipeline = await runHotwordPipeline()
-    return NextResponse.json({ ok: true, reactivated, pipeline })
+    return NextResponse.json({ ok: true, guests, reactivated, pipeline })
   } catch (err) {
     console.error('[cron/hotwords]', err)
     return NextResponse.json({ error: '파이프라인 실행 실패' }, { status: 500 })
