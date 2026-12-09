@@ -24,7 +24,7 @@ export default async function GuestQr() {
         dangerouslySetInnerHTML={{ __html: svg }}
       />
       <p className="mt-2 break-keep text-xs font-semibold leading-snug text-ink">
-        {tx('휴대폰으로 게스트 체험', 'Scan to try as a guest', '手机扫码游客体验')}
+        {tx('휴대폰으로 게스트 체험 (12시간)', 'Scan to try as a guest (12 hours)', '手机扫码游客体验（12小时）')}
       </p>
     </aside>
   )

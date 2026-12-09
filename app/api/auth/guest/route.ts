@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth'
 import { ROLE_COOKIE, roleCookieOptions } from '@/lib/role-cookie'
-import { GUEST_DAILY_LIMIT, GUEST_EMAIL_DOMAIN, GUEST_NAME_PREFIX, isGuestLoginEnabled } from '@/lib/guest'
+import { GUEST_DAILY_LIMIT, GUEST_EMAIL_DOMAIN, GUEST_NAME_PREFIX, GUEST_TTL_MS, isGuestLoginEnabled } from '@/lib/guest'
+import { deleteGuests } from '@/lib/guest-cleanup'
 
 export const runtime = 'nodejs'
 
@@ -21,6 +22,9 @@ export async function POST(req: Request) {
 
   // 이미 로그인한 사람(본인 계정 포함)은 그대로 둔다
   if (await getCurrentUser()) return NextResponse.json({ ok: true })
+
+  // 새 게스트가 들어올 때 만료된 계정을 조금씩 정리한다(실패해도 입장은 계속)
+  await deleteGuests({ expiredOnly: true, max: 10 }).catch((e) => console.error('[api/auth/guest] cleanup', e))
 
   try {
     const admin = createAdminClient()
@@ -43,6 +47,7 @@ export async function POST(req: Request) {
       password,
       email_confirm: true,
       user_metadata: { name, role: 'student' },
+      app_metadata: { guest_expires_at: new Date(Date.now() + GUEST_TTL_MS).toISOString() },
     })
     if (error || !data.user) throw error ?? new Error('no user')
 

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { createAdminClient, createServerClient } from '@/lib/supabase'
 import { normProgress, statsOf } from '@/lib/hsk-practice/progress'
+import { isGuestEmail } from '@/lib/guest'
+import { deleteGuests } from '@/lib/guest-cleanup'
 
 export const runtime = 'nodejs'
 
@@ -21,6 +23,9 @@ async function load(): Promise<NextResponse> {
   const supabase = createServerClient()
   const { data: me } = await supabase.from('hsk_admins').select('user_id').eq('user_id', auth.userId).maybeSingle()
   if (!me) return NextResponse.json({ error: '운영자만 볼 수 있어요' }, { status: 403 })
+
+  // 목록을 열 때 만료된 게스트를 먼저 정리한다
+  await deleteGuests({ expiredOnly: true, max: 50 }).catch((e) => console.error('[api/hsk-practice/admin] guest cleanup', e))
 
   const admin = createAdminClient()
   const [{ data: profiles, error: pe }, { data: progress, error: ge }] = await Promise.all([
@@ -146,4 +151,41 @@ export async function PATCH(req: Request) {
   }
   if (!data) return NextResponse.json({ error: '가입자를 찾을 수 없어요' }, { status: 404 })
   return NextResponse.json({ ok: true, role: data.role })
+}
+
+/**
+ * 운영자 전용: 게스트 계정 삭제. body: { userId } 한 명, { all: true } 전체.
+ * 게스트 이메일이 아닌 계정은 어떤 경우에도 지우지 않는다.
+ */
+export async function DELETE(req: Request) {
+  let auth
+  try {
+    auth = await requireAuth()
+  } catch (err) {
+    if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status })
+    return NextResponse.json({ error: '인증 확인 실패' }, { status: 500 })
+  }
+  const supabase = createServerClient()
+  const { data: me } = await supabase.from('hsk_admins').select('user_id').eq('user_id', auth.userId).maybeSingle()
+  if (!me) return NextResponse.json({ error: '운영자만 지울 수 있어요' }, { status: 403 })
+
+  const body = (await req.json().catch(() => ({}))) as { userId?: unknown; all?: unknown }
+  try {
+    if (body.all === true) {
+      const r = await deleteGuests({ expiredOnly: false })
+      return NextResponse.json({ ok: true, deleted: r.deleted, failed: r.failed })
+    }
+    const userId = typeof body.userId === 'string' ? body.userId : ''
+    if (!userId) return NextResponse.json({ error: '잘못된 요청이에요' }, { status: 400 })
+    const admin = createAdminClient()
+    const { data, error } = await admin.auth.admin.getUserById(userId)
+    if (error || !data.user) return NextResponse.json({ error: '계정을 찾을 수 없어요' }, { status: 404 })
+    if (!isGuestEmail(data.user.email)) return NextResponse.json({ error: '게스트 계정만 지울 수 있어요' }, { status: 403 })
+    const { error: delError } = await admin.auth.admin.deleteUser(userId)
+    if (delError) throw delError
+    return NextResponse.json({ ok: true, deleted: [userId], failed: 0 })
+  } catch (e) {
+    console.error('[api/hsk-practice/admin DELETE]', e)
+    return NextResponse.json({ error: '지우지 못했어요' }, { status: 500 })
+  }
 }
