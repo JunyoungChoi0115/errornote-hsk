@@ -8,6 +8,7 @@ import { LoadState, PageHead, Seg, SpeakButton } from "./ui";
 import { WRITING_MIN, WRITING_QNO, WRITING_TASKS, type AppTask, type PicStory } from "./hsk30-writing";
 import { WRITING_PICS } from "./hsk30-pics";
 import { applyAll, checkEssay, type EssayIssue, type EssayResult } from "./essay-check";
+import { coverage30, SEC30_KO, type Classifiable } from "@/lib/hsk-practice/exam30";
 
 // HSK 3.0 시범 화면 — 운영자만 보임(lib/features.ts 'hsk30').
 // 2025년 11월 요강의 새 5·6급 단어를 기존(2.0) 급수와 비교하고, 바뀐 시험 구성·새 쓰기 형식을 연습한다.
@@ -139,6 +140,8 @@ export default function Hsk30Client() {
         </p>
       </section>
 
+      <Coverage30 lv={lv} />
+
       {/* 단어 */}
       <section aria-labelledby="h30-words" className="space-y-3">
         <h2 id="h30-words" className="text-[16px] font-bold text-ink">
@@ -228,6 +231,65 @@ export default function Hsk30Client() {
 
       <p className="text-[11.5px] leading-relaxed text-muted">출처: {data.hsk30.src}. 한국어 뜻은 대표 뜻만 적었어요.</p>
     </div>
+  );
+}
+
+/** 3.0 시험지 파트별로 지금 문제은행에 문항이 얼마나 있는지 — 3.0 형식 그대로 / 옛 형식이지만 그 파트 연습용 */
+function Coverage30({ lv }: { lv: Lv }) {
+  const { data } = useHskData("questions");
+  const cov = useMemo(() => (data ? coverage30(data.questions as unknown as Record<string, Classifiable[]>) : null), [data]);
+  if (!cov) return null;
+  const n = Number(lv);
+  const rows = cov.rows.filter((r) => r.part.lv === n);
+  const writeCount = (no: number) => WRITING_TASKS[lv][no - 1].items.length;
+  return (
+    <section aria-labelledby="h30-cov" className="rounded-xl3 border border-hairline bg-surface p-4">
+      <h2 id="h30-cov" className="text-[16px] font-bold text-ink">
+        {lv}급 시험지 파트와 지금 문제은행
+      </h2>
+      <p className="mt-1 text-[12.5px] leading-relaxed text-bodytx">
+        공식 샘플(2025-12)의 파트 순서예요. <b>3.0 형식</b>은 그 파트 문제 모양 그대로, <b>연습용</b>은 같은 능력을 연습하지만 옛 시험(2.0) 모양인 문항이에요.
+      </p>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[520px] text-left text-[13px]">
+          <thead>
+            <tr className="text-[12px] text-muted">
+              <th className="py-1.5 pr-3 font-semibold">파트</th>
+              <th className="py-1.5 pr-3 font-semibold">문항 번호</th>
+              <th className="py-1.5 pr-3 text-right font-semibold">시험 문항</th>
+              <th className="py-1.5 pr-3 text-right font-semibold">3.0 형식</th>
+              <th className="py-1.5 text-right font-semibold">연습용</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ part: p, fit, near }) => {
+              const have = p.sec === "write" ? writeCount(p.no) : fit;
+              const short = have < p.count;
+              return (
+                <tr key={p.key} className="border-t border-hairline align-top">
+                  <td className="py-2 pr-3">
+                    <span className="font-semibold text-ink">
+                      {SEC30_KO[p.sec]} {p.no}부분 · {p.name}
+                    </span>
+                    <span className="block text-[11.5px] text-muted">{p.desc}</span>
+                  </td>
+                  <td className="py-2 pr-3 tabular-nums text-bodytx">{p.nums[0] === p.nums[1] ? `${p.nums[0]}번` : `${p.nums[0]}–${p.nums[1]}번`}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums text-bodytx">{p.count}</td>
+                  <td className={`py-2 pr-3 text-right font-semibold tabular-nums ${short ? "text-seal" : "text-ink"}`}>
+                    {have}
+                    {p.sec === "write" && <span className="font-normal text-muted"> 주제</span>}
+                  </td>
+                  <td className="py-2 text-right tabular-nums text-bodytx">{p.sec === "write" ? "—" : near || "—"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
+        빨간 숫자는 시험 1회분보다 적은 파트예요. 3.0에서 빠진 2.0 형식(병문 판별·어순 배열 문장 완성) {cov.old}문항은 문법 연습으로 남겨 두고, 2.0 기출 원문은 {cov.past20}문항이에요.
+      </p>
+    </section>
   );
 }
 

@@ -16,6 +16,8 @@ import { useWhyWrong } from "./why-wrong";
 import AnswerInput from "./AnswerInput";
 import ReportProblem from "./ReportProblem";
 import { isOpenUi, isRight } from "@/lib/hsk-practice/answer";
+import { badge30, classify30 } from "@/lib/hsk-practice/exam30";
+import { useRouteVisible } from "@/components/admin/FeatureGate";
 
 // 한 문항씩 푸는 화면 — HSK 대비 사이트 문제 탭의 qcard.
 // 답을 고르면 해설, 词语选择는 보기 뜻풀이(+단어장 담기), 듣기는 스크립트가 나온다.
@@ -46,6 +48,7 @@ function lastSolved(progress: HskProgress, id: string) {
 
 export default function QuizRunner({ items, title, progress, update, words, wordbook, onExit, onRetry }: Props) {
   const [i, setI] = useState(0);
+  const can30 = useRouteVisible("/hsk30");
   const [picked, setPicked] = useState<number | null>(null);
   // 직접 쓰기·배열 유형의 답과 판정
   const [typed, setTyped] = useState("");
@@ -204,6 +207,8 @@ export default function QuizRunner({ items, title, progress, update, words, word
   const sent = SENTENCE_MODES.has(item.mode) || item.o.some((o) => o.replace(/<[^>]+>/g, "").length > 8);
   const answered = res !== null;
   const open = isOpenUi(item);
+  // HSK 3.0 파트 표시 — 3.0 시범 기능(/hsk30)이 보이는 사람에게만
+  const show30 = can30;
 
   return (
     <div>
@@ -224,6 +229,7 @@ export default function QuizRunner({ items, title, progress, update, words, word
             <span>{QLABEL[item.mode] || title}</span>
             {LEVEL_BADGE_MODES.includes(item.mode as QuizMode) && item.lv && <span>· HSK {item.lv}급</span>}
             {item.src && <span>· {item.src}</span>}
+            {show30 && <Badge30 item={item} />}
             {item.review && <span className="text-seal">· 🔁 복습</span>}
           </span>
           <span className="flex flex-wrap items-center gap-2">
@@ -381,3 +387,16 @@ export default function QuizRunner({ items, title, progress, update, words, word
   );
 }
 
+/** 이 문항이 HSK 3.0 시험지의 어느 파트인지(수업 문법 유형은 표시 안 함) */
+function Badge30({ item }: { item: QuizItem }) {
+  const t = classify30(item.mode, item);
+  const text = badge30(t);
+  if (!text) return null;
+  const cls = t.fit === "fit" ? "bg-ink text-surface" : t.fit === "near" ? "bg-surface-2 text-ink" : "bg-seal-soft text-ink";
+  return (
+    <span className={`rounded-md px-1.5 py-0.5 ${cls}`} title={t.note}>
+      {text}
+      {t.past20 && t.fit !== "old" && " · 2.0 기출"}
+    </span>
+  );
+}

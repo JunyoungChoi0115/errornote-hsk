@@ -70,6 +70,7 @@ function toItem(q: Question, mode: QuizMode): QuizItem {
     e: q.e,
     lv: q.lv,
     src: q.src,
+    kind: q.kind,
     orig: q.orig,
     passage: q.passage,
     audio: q.audio,
