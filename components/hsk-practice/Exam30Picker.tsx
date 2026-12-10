@@ -15,13 +15,16 @@ export default function Exam30Picker({
   bank,
   onStart,
   onWrite,
+  onMock,
 }: {
   bank: QuestionBank;
   onStart: (part: PartKey, n: number, withNear: boolean) => void;
   onWrite: (lv: Lv, part: 0 | 1) => void;
+  /** n 없으면 정식 모의고사 */
+  onMock: (lv: Lv, n?: number) => void;
 }) {
   const [lv, setLv] = useState<Lv>("5");
-  const [sec, setSec] = useState<Section30>("listen");
+  const [sec, setSec] = useState<Section30 | "mock">("listen");
   const [qn, setQn] = useState<(typeof COUNTS)[number]>("10");
   const [withNear, setWithNear] = useState(false);
 
@@ -58,7 +61,7 @@ export default function Exam30Picker({
         2025년 12월 공식 샘플의 시험지 순서예요. 영역과 부분(第几部分)을 골라 그 형식만 연습해요. 같은 녹음·지문에 딸린 문제는 번호 순서대로 함께 나와요.
       </p>
 
-      <div role="tablist" aria-label="영역" className="mt-3 grid grid-cols-3 gap-1 rounded-xl2 bg-surface-2 p-1">
+      <div role="tablist" aria-label="영역" className="mt-3 grid grid-cols-4 gap-1 rounded-xl2 bg-surface-2 p-1">
         {(["listen", "read", "write"] as const).map((s) => (
           <button
             key={s}
@@ -71,9 +74,49 @@ export default function Exam30Picker({
             {SEC30_KO[s]} <span className="font-medium text-muted">{secTotal(s)}</span>
           </button>
         ))}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={sec === "mock"}
+          onClick={() => setSec("mock")}
+          className={`rounded-lg px-1 py-1.5 text-[13px] font-bold transition-colors ${sec === "mock" ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`}
+        >
+          모의고사
+        </button>
       </div>
 
-      {sec !== "write" && (
+      {sec === "mock" && (
+        <div className="mt-3 space-y-2">
+          <button
+            type="button"
+            onClick={() => onMock(lv)}
+            className="card-pop block w-full rounded-xl2 border border-hairline bg-surface p-3 text-left hover:border-seal"
+          >
+            <span className="block text-[14px] font-semibold text-ink">
+              정식 모의고사 · 듣기 {secTotal("listen")} + 독해 {secTotal("read")}
+            </span>
+            <span className="block text-[12px] leading-snug text-bodytx">
+              시험지와 같은 순서(듣기 1→{lv === "5" ? 2 : 3}부분, 독해 1→3부분)로 1회분을 풀어요. 녹음·지문마다 문제가 묶여 있어 문항 수가 조금 늘 수 있어요.
+            </span>
+          </button>
+          <div className="grid grid-cols-3 gap-2">
+            {[15, 30, 45].map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => onMock(lv, n)}
+                className="card-pop rounded-xl2 border border-hairline bg-surface p-3 text-left hover:border-seal"
+              >
+                <span className="block text-[14px] font-semibold text-ink">미니 {n}</span>
+                <span className="block text-[11.5px] leading-snug text-muted">모든 부분에서 비율대로 약 {n}문항</span>
+              </button>
+            ))}
+          </div>
+          <p className="text-[11.5px] leading-relaxed text-muted">쓰기 2문항은 &lsquo;쓰기&rsquo; 영역에서 따로 연습해요(자동 첨삭·기록 저장).</p>
+        </div>
+      )}
+
+      {(sec === "listen" || sec === "read") && (
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Seg label="문항 수" options={COUNTS.map((c) => ({ value: c, label: `${c}문항` }))} value={qn} onChange={setQn} />
           <label className="flex items-center gap-1.5 text-[12.5px] text-bodytx">
