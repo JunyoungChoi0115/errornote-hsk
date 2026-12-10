@@ -30,7 +30,9 @@ describe('classify30', () => {
     expect(classify30('cloze', { q: '', o: ['a / b', 'c / d'], lv: 6 })).toMatchObject({ part: 'R6-1', fit: 'near' })
     expect(classify30('cloze', { q: '', o: ['挡住了路', '十分矛盾'], lv: 5 })).toMatchObject({ part: 'R5-1', fit: 'fit' })
     expect(classify30('fill', { q: '', o: [], lv: 5 })).toMatchObject({ part: 'R5-1', fit: 'near' })
-    expect(classify30('order', { q: '', o: [], lv: 6 })).toMatchObject({ part: 'R5-2', fit: 'near' })
+    expect(classify30('order', { q: 'A. 甲<br>B. 乙<br>C. 丙', o: [], lv: 6 })).toMatchObject({ part: 'R5-2', fit: 'near' })
+    expect(classify30('order', { q: 'A. 甲<br>B. 乙<br>C. 丙<br>D. 丁<br>E. 戊', o: [], lv: 5 })).toMatchObject({ part: 'R5-2', fit: 'fit' })
+    expect(classify30('read', { q: '', o: [], lv: 6, sub: 'insert' })).toMatchObject({ part: 'R6-2', fit: 'fit' })
     expect(classify30('read', { q: '', o: [], lv: 6 })).toMatchObject({ part: 'R6-3', fit: 'fit' })
     expect(classify30('bing', { q: '', o: [], lv: 6 }).fit).toBe('old')
     expect(classify30('build', { q: '', o: [], lv: 5 }).fit).toBe('old')
@@ -57,10 +59,12 @@ describe('coverage30', () => {
       read: [{ q: '', o: [], lv: 5 }],
       bing: [{ q: '', o: [], lv: 6, kind: 'exam' }],
       zhuwei: [{ q: '', o: [], lv: 5 }],
+      order: [{ q: 'A. 1<br>B. 2<br>C. 3<br>D. 4<br>E. 5', o: [], lv: 5 }],
     })
     const row = (k: string) => c.rows.find((r) => r.part.key === k)!
     expect(row('L5-1').fit).toBe(1)
     expect(row('R5-3').fit).toBe(1)
+    expect(row('R5-2').fit).toBe(5)
     expect(c.old).toBe(1)
     expect(c.past20).toBe(1)
   })

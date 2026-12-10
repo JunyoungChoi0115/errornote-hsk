@@ -67,12 +67,24 @@ export interface Classifiable {
   src?: string
   audio?: string
   kind?: string
+  /** 세부 유형 — read 의 'insert'(문장 넣기) 등 */
+  sub?: string
 }
 
 /** 3.0 형식 파트가 있는 시험 유형 */
 export const EXAM_MODES = ['listen', 'read', 'fill', 'cloze', 'order', 'bing', 'build'] as const
 
 const DIALOGUE = /(^|[\s。！？!?”"])(男|女)[:：]/
+
+/** "A. …<br>B. …" 꼴 문장 수 */
+function sentenceCount(q: string): number {
+  return (q.match(/(^|<br\s*\/?>)\s*[A-F][.．、]/g) ?? []).length
+}
+
+/** 시험지에서 몇 문항으로 세는지 — 5문장 배열 한 세트는 답칸 5개 */
+export function examWeight(t: Exam30Tag): number {
+  return t.fit === 'fit' && t.part === 'R5-2' ? 5 : 1
+}
 
 function isPast(x: Classifiable): boolean {
   return x.kind === 'exam' || /기출/.test(x.src ?? '')
@@ -95,6 +107,7 @@ export function classify30(mode: string, x: Classifiable): Exam30Tag {
         : { fit: 'near', part: 'L6-1', past20, note: '짧은 글 하나에 한 문항 — 3.0 1부분은 "내용과 맞는 것" 고르기' }
     }
     case 'read':
+      if (x.sub === 'insert') return { fit: lv === 6 ? 'fit' : 'near', part: 'R6-2', past20 }
       return { fit: 'fit', part: lv === 6 ? 'R6-3' : 'R5-3', past20 }
     case 'fill':
       return { fit: 'near', part: lv === 6 ? 'R6-1' : 'R5-1', past20, note: '한 문장 빈칸 — 3.0은 지문 속 빈칸' }
@@ -103,6 +116,8 @@ export function classify30(mode: string, x: Classifiable): Exam30Tag {
         ? { fit: 'near', part: lv === 6 ? 'R6-1' : 'R5-1', past20, note: '빈칸 여러 개를 한 번에 고르는 조합형 보기 — 3.0은 빈칸마다 따로' }
         : { fit: 'fit', part: lv === 6 ? 'R6-1' : 'R5-1', past20 }
     case 'order':
+      // 3.0 5급 문장 배열은 A~E 다섯 문장
+      if (sentenceCount(x.q) >= 5) return { fit: 'fit', part: 'R5-2', past20 }
       return { fit: 'near', part: 'R5-2', past20, note: '3문장 배열 — 3.0 5급은 5문장(A~E), 6급에는 배열 파트가 없음' }
     case 'bing':
       return { fit: 'old', past20, note: '병문 판별 — 2.0 6급 독해 1부분, 3.0에서 빠짐' }
@@ -148,7 +163,7 @@ export function coverage30(bank: Record<string, Classifiable[]>): { rows: Covera
       if (t.fit === 'old') old++
       if (!t.part) continue
       const r = rows.get(t.part)!
-      if (t.fit === 'fit') r.fit++
+      if (t.fit === 'fit') r.fit += examWeight(t)
       else if (t.fit === 'near') r.near++
     }
   }
