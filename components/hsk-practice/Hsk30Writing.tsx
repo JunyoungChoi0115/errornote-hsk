@@ -6,6 +6,7 @@ import { Seg } from "./ui";
 import { WRITING_MIN, WRITING_QNO, WRITING_TASKS, type AppTask, type PicStory } from "./hsk30-writing";
 import { WRITING_PICS } from "./hsk30-pics";
 import { applyAll, checkEssay, type EssayIssue, type EssayResult } from "./essay-check";
+import SentenceAnalysis from "./SentenceAnalysis";
 
 export type Lv = "5" | "6";
 
@@ -39,6 +40,13 @@ export function WritingPractice({ lv, part = 0 }: { lv: Lv; part?: 0 | 1 }) {
     setCheckedText(src);
     setSaveMsg("");
     return r;
+  };
+  // 문장별 분석의 '급수 맞춤 추천' — 그 자리의 말이 그대로일 때만 바꾸고 다시 검사
+  const applyWord = (index: number, from: string, to: string) => {
+    if (checkedText !== text || text.slice(index, index + from.length) !== from) return;
+    const nt = text.slice(0, index) + to + text.slice(index + from.length);
+    setText(nt);
+    runCheck(nt);
   };
   const fixOne = (iss: EssayIssue) => {
     if (iss.replace === undefined || checkedText !== text) return;
@@ -224,6 +232,7 @@ export function WritingPractice({ lv, part = 0 }: { lv: Lv; part?: 0 | 1 }) {
         ))}
       </ul>
       {res && !stale && <EssayFeedback text={checkedText} res={res} target={target} onFix={fixOne} onFixAll={fixAll} />}
+      {res && !stale && <SentenceAnalysis key={checkedText} text={checkedText} lv={lv} issues={res.issues} onApply={applyWord} />}
       <EssayLog key={`${lv}-${logKey}`} lv={lv} />
     </section>
   );
