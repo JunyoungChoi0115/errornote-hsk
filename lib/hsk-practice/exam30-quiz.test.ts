@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest'
+import { drawGrouped, partPool, startPartQuiz } from './exam30-quiz'
+import type { Question, QuestionBank, QuizItem } from './types'
+
+const li = (id: string, q: string, audio: string, lv = 6): Question => ({ id, q, o: ['a', 'b'], a: 0, e: '', lv, kind: 'original', audio })
+
+describe('partPool', () => {
+  it('파트에 맞는 문항만, 3.0 형식과 연습용을 나눠 담는다', () => {
+    const bank = {
+      listen: [li('d1', '男的认为：', '女：a 男：b'), li('n1', '与内容一致的是：', 'x'), li('n2', '这段话主要说明：', 'y')],
+    } as unknown as QuestionBank
+    expect(partPool(bank, 'L6-3').fit.map((x) => x.id)).toEqual(['d1'])
+    const p1 = partPool(bank, 'L6-1')
+    expect(p1.fit.map((x) => x.id)).toEqual(['n1'])
+    expect(p1.near.map((x) => x.id)).toEqual(['n2'])
+  })
+})
+
+describe('drawGrouped', () => {
+  const mk = (id: string, q: string, audio?: string): QuizItem => ({ id, mode: 'listen', q, o: [], a: 0, e: '', audio })
+  it('같은 녹음 문항은 붙이고 번호 순서로 둔다', () => {
+    const items = [mk('c', '11. 셋', 'A'), mk('x', '단독', 'B'), mk('a', '9. 하나', 'A'), mk('b', '10. 둘', 'A')]
+    for (let k = 0; k < 20; k++) {
+      const out = drawGrouped(items, 10).map((x) => x.id)
+      const i = out.indexOf('a')
+      expect(out.slice(i, i + 3)).toEqual(['a', 'b', 'c'])
+      expect(out.length).toBe(4)
+    }
+  })
+  it('묶음을 자르지 않고, 첫 묶음이 커도 하나는 낸다', () => {
+    const items = [mk('a', '1.', 'A'), mk('b', '2.', 'A'), mk('c', '3.', 'A')]
+    expect(drawGrouped(items, 2).length).toBe(3)
+  })
+})
+
+describe('startPartQuiz', () => {
+  it('공개 전(기본값)에는 v30 시범 문항이 빠진다', () => {
+    const bank = { listen: [{ ...li('t', '男的认为：', '女：a 男：b'), v30: true }] } as unknown as QuestionBank
+    expect(startPartQuiz(bank, 'L6-3', 10)).toEqual([])
+  })
+})

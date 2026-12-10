@@ -24,11 +24,16 @@ import QuestionPicker from "./QuestionPicker";
 import WorksheetSolver from "./WorksheetSolver";
 import { resolveItems } from "@/lib/hsk-practice/assignment";
 import { LoadState, Notice, PageHead, Seg } from "./ui";
+import { useRouteVisible } from "@/components/admin/FeatureGate";
+import { PART30, SEC30_KO, type PartKey } from "@/lib/hsk-practice/exam30";
+import { startPartQuiz } from "@/lib/hsk-practice/exam30-quiz";
+import Exam30Picker from "./Exam30Picker";
+import { WritingPractice } from "./Hsk30Writing";
 
 // 문제 풀이 — HSK 대비 사이트의 "문제" 탭.
 // 유형별 문제 은행 · 실전 모의고사 · 유형 골라 풀기 · 틀린 문제 복습 · 단어장 퀴즈.
 
-type Run = { kind: "picked"; ids: string[] } | { kind: "mode"; mode: QuizMode } | { kind: "mock"; n: number } | { kind: "custom"; n: number } | { kind: "review" } | { kind: "wb" };
+type Run = { kind: "part"; part: PartKey; n: number; near: boolean } | { kind: "picked"; ids: string[] } | { kind: "mode"; mode: QuizMode } | { kind: "mock"; n: number } | { kind: "custom"; n: number } | { kind: "review" } | { kind: "wb" };
 
 const COUNTS = ["5", "10", "20", "30"] as const;
 
@@ -58,6 +63,25 @@ export default function PracticeClient() {
   const [solve, setSolve] = useState<QuizItem[] | null>(null);
   // 교수님 배포 세트를 푸는 중이면 그 화면만 보인다
   const [classActive, setClassActive] = useState<ClassActive | null>(null);
+  // HSK 3.0 시험지 구성 — 'HSK 3.0 (시범)'이 보이는 사람에게만. 고른 보기는 이 브라우저에 기억
+  const can30 = useRouteVisible("/hsk30");
+  const [view30, setView30State] = useState<"30" | "old">(() => {
+    try {
+      return typeof window !== "undefined" && window.localStorage.getItem("hsk-practice-view") === "old" ? "old" : "30";
+    } catch {
+      return "30";
+    }
+  });
+  const setView30 = (v: "30" | "old") => {
+    setView30State(v);
+    try {
+      window.localStorage.setItem("hsk-practice-view", v);
+    } catch {
+      /* 저장 못 해도 이번 화면에선 동작 */
+    }
+  };
+  const show30 = can30 && view30 === "30";
+  const [write30, setWrite30] = useState<{ lv: "5" | "6"; part: 0 | 1 } | null>(null);
 
   // 홈 '수업 과제' 카드의 '바로 풀기'(?start=유형) — 그 유형 10문제를 곧바로 시작
   const autoStarted = useRef(false);
@@ -91,7 +115,8 @@ export default function PracticeClient() {
 
   const begin = (r: Run) => {
     let items: QuizItem[] = [];
-    if (r.kind === "picked") items = resolveItems(bank, r.ids);
+    if (r.kind === "part") items = startPartQuiz(bank, r.part, r.n, r.near);
+    else if (r.kind === "picked") items = resolveItems(bank, r.ids);
     else if (r.kind === "mode") items = startModeQuiz(bank, progress, r.mode, lvOf(r.mode), Number(qn));
     else if (r.kind === "mock") items = startMockQuiz(bank, level, r.n);
     // 유형 하나만 골랐으면 그 유형의 '틀린 문제 먼저' 순서를 살린다
@@ -138,6 +163,21 @@ export default function PracticeClient() {
     window.scrollTo(0, 0);
   };
 
+  if (write30) {
+    return (
+      <div className="space-y-3">
+        <button
+          type="button"
+          onClick={() => setWrite30(null)}
+          className="rounded-lg border border-line2 bg-raise px-2.5 py-1 text-[12px] font-semibold text-bodytx hover:text-ink"
+        >
+          ← 문제 고르기로
+        </button>
+        <WritingPractice key={`${write30.lv}-${write30.part}`} lv={write30.lv} part={write30.part} />
+      </div>
+    );
+  }
+
   if (classActive) return <ClassAssignments bank={bank} active={classActive} onActive={setClassActive} />;
 
   if (solve) {
@@ -166,7 +206,7 @@ export default function PracticeClient() {
 
   if (run) {
     const title =
-      run.run.kind === "picked" ? "고른 문항 풀기" : run.run.kind === "mock" ? "실전 모의고사" : run.run.kind === "review" ? "틀린 문제 복습" : run.run.kind === "wb" ? "단어장 퀴즈" : run.run.kind === "custom" && pickHow === "any" ? "🎲 랜덤 출제" : run.run.kind === "custom" && picks.size === 1 ? `${QLABEL_KO[[...picks][0]] ?? "유형"} 연습` : "연습";
+      run.run.kind === "part" ? `3.0 ${PART30[run.run.part].lv}급 ${SEC30_KO[PART30[run.run.part].sec]} ${PART30[run.run.part].no}부분 · ${PART30[run.run.part].name}` : run.run.kind === "picked" ? "고른 문항 풀기" : run.run.kind === "mock" ? "실전 모의고사" : run.run.kind === "review" ? "틀린 문제 복습" : run.run.kind === "wb" ? "단어장 퀴즈" : run.run.kind === "custom" && pickHow === "any" ? "🎲 랜덤 출제" : run.run.kind === "custom" && picks.size === 1 ? `${QLABEL_KO[[...picks][0]] ?? "유형"} 연습` : "연습";
     return (
       <QuizRunner
         key={run.key}
@@ -275,6 +315,30 @@ export default function PracticeClient() {
         </div>
       )}
 
+      {/* HSK 3.0 시험지 구성 / 기존 유형별 — 3.0 시범이 보이는 사람에게만 고를 수 있다 */}
+      {can30 && (
+        <Seg
+          label="문제 구성"
+          options={[
+            { value: "30", label: "HSK 3.0 시험지 구성" },
+            { value: "old", label: "기존 유형별" },
+          ]}
+          value={view30}
+          onChange={setView30}
+        />
+      )}
+      {show30 && (
+        <Exam30Picker
+          bank={bank}
+          onStart={(part, n, near) => begin({ kind: "part", part, n, near })}
+          onWrite={(lv, part) => {
+            setWrite30({ lv, part });
+            window.scrollTo(0, 0);
+          }}
+        />
+      )}
+
+      {!show30 && (<>
       {/* 과제가 아닌 자율 연습 묶음 — 제출·제출 현황과 무관 */}
       {PRACTICE.length > 0 && (
         <div className="space-y-3">
@@ -496,6 +560,7 @@ export default function PracticeClient() {
           </p>
         </aside>
       </div>
+      </>)}
     </div>
   );
 }
