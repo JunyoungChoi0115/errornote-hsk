@@ -1,4 +1,5 @@
 // 문제 풀이 — 원본 HSK 사이트의 buildModeItems / prioritizeReview / 모의고사 / 단어장 퀴즈 로직.
+import { v30Allowed } from './v30'
 import { INCLUDE_EXAM_ITEMS, MOCK_MODES } from './constants'
 import { wordInfo, type WordSources } from './word-info'
 import type {
@@ -46,7 +47,7 @@ export function seededShuffle<T>(arr: T[], seed: number): T[] {
 }
 
 function allowed(q: Question): boolean {
-  return INCLUDE_EXAM_ITEMS || (q.kind !== 'exam' && q.kind !== 'unmarked')
+  return (INCLUDE_EXAM_ITEMS || (q.kind !== 'exam' && q.kind !== 'unmarked')) && v30Allowed(q)
 }
 
 function lvOK(lv: number, f: LevelFilter) {
