@@ -16,14 +16,18 @@ export default function Exam30Picker({
   onStart,
   onWrite,
   onMock,
+  lv: lvProp,
 }: {
   bank: QuestionBank;
   onStart: (part: PartKey, n: number, withNear: boolean) => void;
   onWrite: (lv: Lv, part: 0 | 1) => void;
   /** n 없으면 정식 모의고사 */
   onMock: (lv: Lv, n?: number) => void;
+  /** 바깥에서 급수를 정하면 이 화면의 급수 고르기는 숨긴다 */
+  lv?: Lv;
 }) {
-  const [lv, setLv] = useState<Lv>("5");
+  const [lvOwn, setLv] = useState<Lv>("5");
+  const lv = lvProp ?? lvOwn;
   const [sec, setSec] = useState<Section30 | "mock">("listen");
   const [qn, setQn] = useState<(typeof COUNTS)[number]>("10");
   const [withNear, setWithNear] = useState(false);
@@ -47,7 +51,7 @@ export default function Exam30Picker({
         <h2 id="h30-pick" className="flex items-center gap-2 text-[15px] font-extrabold text-ink">
           <span aria-hidden>📝</span> HSK 3.0 시험지 구성으로 풀기
         </h2>
-        <Seg
+        {!lvProp && <Seg
           label="급수"
           options={[
             { value: "5", label: "새 5급" },
@@ -55,7 +59,7 @@ export default function Exam30Picker({
           ]}
           value={lv}
           onChange={setLv}
-        />
+        />}
       </div>
       <p className="mt-1 text-[12.5px] leading-relaxed text-bodytx">
         2025년 12월 공식 샘플의 시험지 순서예요. 영역과 부분(第几部分)을 골라 그 형식만 연습해요. 같은 녹음·지문에 딸린 문제는 번호 순서대로 함께 나와요.

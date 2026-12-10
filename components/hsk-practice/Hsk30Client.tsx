@@ -4,10 +4,16 @@ import { useMemo, useState } from "react";
 import { Search, RotateCcw } from "lucide-react";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { pinKey } from "@/lib/hsk-practice/word-info";
-import { LoadState, PageHead, Seg, SpeakButton } from "./ui";
+import { LoadState, Notice, PageHead, Seg, SpeakButton } from "./ui";
+import { useHskProgress, useWordbook } from "@/lib/hsk-practice/use-progress";
+import { startMock30, startPartQuiz } from "@/lib/hsk-practice/exam30-quiz";
+import type { QuizItem } from "@/lib/hsk-practice/types";
+import QuizRunner from "./QuizRunner";
+import Exam30Picker from "./Exam30Picker";
+import Word30Cards from "./Word30Cards";
 import { WRITING_TASKS } from "./hsk30-writing";
 import { WritingPractice } from "./Hsk30Writing";
-import { coverage30, SEC30_KO, type Classifiable } from "@/lib/hsk-practice/exam30";
+import { coverage30, PART30, SEC30_KO, type Classifiable, type PartKey } from "@/lib/hsk-practice/exam30";
 
 // HSK 3.0 시범 화면 — 운영자만 보임(lib/features.ts 'hsk30').
 // 2025년 11월 요강의 새 5·6급 단어를 기존(2.0) 급수와 비교하고, 바뀐 시험 구성·새 쓰기 형식을 연습한다.
@@ -61,14 +67,185 @@ function shuffle<T>(a: T[]): T[] {
   return r;
 }
 
+type Tab = "solve" | "cards" | "info";
+type Run30 = { kind: "part"; part: PartKey; n: number; near: boolean } | { kind: "mock"; n?: number };
+
 export default function Hsk30Client() {
-  const { data, error } = useHskData("hsk30");
+  const { data, error } = useHskData("hsk30", "questions", "vocab", "dict", "trend", "idiom", "gloss");
+  const { progress, error: progErr, update } = useHskProgress();
+  const wordbook = useWordbook();
   const [lv, setLv] = useState<Lv>("5");
-  const [ch, setCh] = useState<Ch>("n");
-  const [q, setQ] = useState("");
-  const [limit, setLimit] = useState(PAGE);
+  const [tab, setTabState] = useState<Tab>(() => {
+    try {
+      const t = typeof window !== "undefined" ? window.localStorage.getItem("hsk30-tab") : null;
+      return t === "cards" || t === "info" ? t : "solve";
+    } catch {
+      return "solve";
+    }
+  });
+  const setTab = (t: Tab) => {
+    setTabState(t);
+    try {
+      window.localStorage.setItem("hsk30-tab", t);
+    } catch {
+      /* 기억 못 해도 동작 */
+    }
+  };
+  const [run, setRun] = useState<{ r: Run30; items: QuizItem[]; key: number } | null>(null);
+  const [write, setWrite] = useState<0 | 1 | null>(null);
 
   const rows = useMemo(() => ((data?.hsk30.v ?? []) as Row[]).filter((r) => String(r[0]) === lv), [data, lv]);
+  const words = useMemo(
+    () => (data ? { vocab: data.vocab, dict: data.dict, trend: data.trend, idiom: data.idiom, gloss: data.gloss, questions: data.questions } : null),
+    [data],
+  );
+
+  if (!data || !progress || !words) return <LoadState error={error ?? progErr} />;
+  const bank = data.questions;
+
+  const begin = (r: Run30) => {
+    const items = r.kind === "part" ? startPartQuiz(bank, r.part, r.n, r.near) : startMock30(bank, lv === "6" ? 6 : 5, r.n);
+    if (!items.length) return;
+    setRun({ r, items, key: Date.now() });
+    window.scrollTo(0, 0);
+  };
+
+  if (run) {
+    const p = run.r.kind === "part" ? PART30[run.r.part] : null;
+    const title = p ? `새 ${p.lv}급 ${SEC30_KO[p.sec]} ${p.no}부분 · ${p.name}` : `새 ${lv}급 ${run.r.kind === "mock" && run.r.n ? `미니 모의고사 ${run.r.n}` : "정식 모의고사"}`;
+    return (
+      <QuizRunner
+        key={run.key}
+        items={run.items}
+        title={title}
+        progress={progress}
+        update={update}
+        words={words}
+        wordbook={wordbook}
+        onExit={() => setRun(null)}
+        onRetry={() => begin(run.r)}
+      />
+    );
+  }
+
+  if (write !== null) {
+    return (
+      <div className="space-y-3">
+        <button
+          type="button"
+          onClick={() => setWrite(null)}
+          className="rounded-lg border border-line2 bg-raise px-2.5 py-1 text-[12px] font-semibold text-bodytx hover:text-ink"
+        >
+          ← HSK 3.0으로
+        </button>
+        <WritingPractice key={`${lv}-${write}`} lv={lv} part={write} />
+      </div>
+    );
+  }
+
+  const TABS: { k: Tab; label: string; icon: string }[] = [
+    { k: "solve", label: "문제 풀기", icon: "📝" },
+    { k: "cards", label: "단어 카드", icon: "🀄" },
+    { k: "info", label: "시험 안내", icon: "ℹ️" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <PageHead eyebrow="HSK 3.0 · 시범" title="새 HSK 5·6급" sub="새 시험지 순서대로 듣기·독해·쓰기·모의고사를 풀고, 새 급수 단어를 카드로 익혀요." />
+      {progErr && <Notice>{progErr}</Notice>}
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Seg
+          label="급수"
+          options={[
+            { value: "5", label: "새 5급" },
+            { value: "6", label: "새 6급" },
+          ]}
+          value={lv}
+          onChange={setLv}
+        />
+        <div role="tablist" aria-label="HSK 3.0 메뉴" className="grid flex-1 grid-cols-3 gap-1 rounded-xl2 bg-surface-2 p-1 sm:max-w-[420px]">
+          {TABS.map((t) => (
+            <button
+              key={t.k}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.k}
+              onClick={() => setTab(t.k)}
+              className={`rounded-lg px-1 py-2 text-[13px] font-bold transition-colors ${tab === t.k ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`}
+            >
+              <span aria-hidden>{t.icon}</span> {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {tab === "solve" && (
+        <Exam30Picker
+          bank={bank}
+          lv={lv}
+          onStart={(part, n, near) => begin({ kind: "part", part, n, near })}
+          onMock={(_l, n) => begin({ kind: "mock", n })}
+          onWrite={(_l, part) => {
+            setWrite(part);
+            window.scrollTo(0, 0);
+          }}
+        />
+      )}
+
+      {tab === "cards" && (
+        <>
+          <Word30Cards key={lv} rows={rows} lv={lv} progress={progress} update={update} words={words}>
+            <WordList rows={rows} lv={lv} />
+            <WordQuiz key={`q-${lv}`} pool={rows.filter((r) => r[3])} label="전체" lv={lv} />
+          </Word30Cards>
+        </>
+      )}
+
+      {tab === "info" && (
+        <>
+          <section aria-labelledby="h30-exam" className="rounded-xl3 border border-hairline bg-surface p-4">
+            <h2 id="h30-exam" className="text-[16px] font-bold text-ink">
+              {lv}급 시험, 이렇게 바뀌어요
+            </h2>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-left text-[13px]">
+                <thead>
+                  <tr className="text-[12px] text-muted">
+                    <th className="py-1.5 pr-3 font-semibold">항목</th>
+                    <th className="py-1.5 pr-3 font-semibold">기존 HSK 2.0</th>
+                    <th className="py-1.5 font-semibold">새 HSK 3.0</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {EXAM[lv].map((e) => (
+                    <tr key={e.k} className="border-t border-hairline">
+                      <td className="py-2 pr-3 font-semibold text-ink">{e.k}</td>
+                      <td className="py-2 pr-3 text-bodytx">{e.old}</td>
+                      <td className="py-2 font-semibold text-ink">{e.neu}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
+              문항 수·시간은 공식 샘플(2025-12)과 공개 요강을 정리한 값이에요. 새 시험의 점수 체계·합격선은 아직 공식 발표가 없어요.
+            </p>
+          </section>
+          <Coverage30 lv={lv} />
+          <p className="text-[11.5px] leading-relaxed text-muted">단어 출처: {data.hsk30.src}. 한국어 뜻은 대표 뜻만 적었어요.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** 새 급수 단어 목록(찾기) — 단어 카드 탭 아래, 접어 둔다 */
+function WordList({ rows, lv }: { rows: Row[]; lv: Lv }) {
+  const [openList, setOpenList] = useState(false);
+  const [ch, setCh] = useState<Ch>("all");
+  const [q, setQ] = useState("");
+  const [limit, setLimit] = useState(PAGE);
   const counts = useMemo(() => {
     const c = { all: rows.length, n: 0, s: 0, u: 0, d: 0 };
     rows.forEach((r) => c[r[6]]++);
@@ -83,151 +260,78 @@ export default function Hsk30Client() {
       return r[1].includes(s) || r[2].toLowerCase().includes(s) || (!!qk && pinKey(r[2]).includes(qk)) || r[3].includes(s) || r[4].toLowerCase().includes(s);
     });
   }, [rows, ch, q]);
-
-  if (!data) return <LoadState error={error} />;
-
   return (
-    <div className="space-y-5">
-      <PageHead
-        eyebrow="HSK 3.0 · 시범"
-        title="새 HSK 5·6급 준비"
-        sub="2026년 12월 13일부터 바뀌는 HSK 기준으로 단어와 시험 구성을 미리 봐요. 운영자 계정에만 보이는 시범 화면이에요."
-      />
-
-      <Seg
-        label="급수"
-        options={[
-          { value: "5", label: "새 5급" },
-          { value: "6", label: "새 6급" },
-        ]}
-        value={lv}
-        onChange={(v) => {
-          setLv(v);
-          setLimit(PAGE);
-        }}
-      />
-
-      {/* 시험 구성 비교 */}
-      <section aria-labelledby="h30-exam" className="rounded-xl3 border border-hairline bg-surface p-4">
-        <h2 id="h30-exam" className="text-[16px] font-bold text-ink">
-          {lv}급 시험, 이렇게 바뀌어요
+    <section aria-labelledby="h30-words" className="rounded-xl3 border border-hairline bg-surface p-4">
+      <button type="button" aria-expanded={openList} onClick={() => setOpenList(!openList)} className="flex w-full items-center justify-between text-left">
+        <h2 id="h30-words" className="text-[15px] font-bold text-ink">
+          새 {lv}급 단어 목록 {counts.all.toLocaleString()}개
         </h2>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-[13px]">
-            <thead>
-              <tr className="text-[12px] text-muted">
-                <th className="py-1.5 pr-3 font-semibold">항목</th>
-                <th className="py-1.5 pr-3 font-semibold">기존 HSK 2.0</th>
-                <th className="py-1.5 font-semibold">새 HSK 3.0</th>
-              </tr>
-            </thead>
-            <tbody>
-              {EXAM[lv].map((e) => (
-                <tr key={e.k} className="border-t border-hairline">
-                  <td className="py-2 pr-3 font-semibold text-ink">{e.k}</td>
-                  <td className="py-2 pr-3 text-bodytx">{e.old}</td>
-                  <td className="py-2 font-semibold text-ink">{e.neu}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
-          문항 수·시간은 학습 사이트들이 공개 요강과 시범 시험을 정리한 값이에요. 새 시험의 점수 체계·합격선은 아직 공식 발표가 없어요.
-        </p>
-      </section>
-
-      <Coverage30 lv={lv} />
-
-      {/* 단어 */}
-      <section aria-labelledby="h30-words" className="space-y-3">
-        <h2 id="h30-words" className="text-[16px] font-bold text-ink">
-          새 {lv}급 단어 {counts.all.toLocaleString()}개
-        </h2>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(["n", "s", "u", "d"] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => {
-                setCh(ch === k ? "all" : k);
+        <span className="text-[12.5px] font-semibold text-muted">{openList ? "접기 ▲" : "찾아보기 ▼"}</span>
+      </button>
+      {openList && (
+        <div className="mt-3 space-y-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {(["n", "s", "u", "d"] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => {
+                  setCh(ch === k ? "all" : k);
+                  setLimit(PAGE);
+                }}
+                aria-pressed={ch === k}
+                disabled={counts[k] === 0}
+                className={`rounded-xl2 border px-3 py-2 text-left transition-colors disabled:opacity-40 ${ch === k ? "border-focus bg-surface" : "border-hairline bg-surface hover:border-line2"}`}
+              >
+                <span className="block text-[12px] font-semibold text-muted">{CH_LABEL[k]}</span>
+                <span className="block text-[18px] font-bold tabular-nums text-ink">{counts[k].toLocaleString()}</span>
+                <span className="block text-[11px] text-muted">{CH_DESC[k]}</span>
+              </button>
+            ))}
+          </div>
+          <label className="flex items-center gap-2 rounded-xl2 border border-line2 bg-surface px-3 py-2.5 focus-within:border-focus">
+            <Search size={16} className="text-muted" aria-hidden />
+            <input
+              id="hsk30-search"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
                 setLimit(PAGE);
               }}
-              aria-pressed={ch === k}
-              disabled={counts[k] === 0}
-              className={`rounded-xl2 border px-3 py-2 text-left transition-colors disabled:opacity-40 ${
-                ch === k ? "border-focus bg-surface" : "border-hairline bg-surface hover:border-line2"
-              }`}
+              placeholder="한자 · 병음(성조 없이도) · 뜻"
+              className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
+            />
+          </label>
+          <ul className="overflow-hidden rounded-xl3 border border-hairline bg-surface">
+            {list.slice(0, limit).map((r) => (
+              <li key={r[1]} className="flex items-center gap-3 border-b border-hairline px-3.5 py-2.5 last:border-b-0">
+                <span lang="zh" className="w-[4.5em] flex-none font-cn-sans text-[18px] text-ink">
+                  {r[1]}
+                </span>
+                <span className="min-w-0 flex-1 text-[13px]">
+                  <span className="hsk-pinyin">{r[2]}</span> <span className="text-bodytx">{r[3] || r[4]}</span>
+                </span>
+                <span className="flex flex-none flex-col items-end gap-1">
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${CH_CLS[r[6]]}`}>{CH_LABEL[r[6]]}</span>
+                  <span className="text-[11px] tabular-nums text-muted">{r[5] ? `기존 ${r[5]}급` : "기존 없음"}</span>
+                </span>
+                <SpeakButton text={r[1]} label="듣기" small className="hidden sm:inline-flex" />
+              </li>
+            ))}
+            {list.length === 0 && <li className="px-3.5 py-6 text-center text-[13px] text-muted">맞는 단어가 없어요.</li>}
+          </ul>
+          {list.length > limit && (
+            <button
+              type="button"
+              onClick={() => setLimit(limit + PAGE * 2)}
+              className="w-full rounded-xl2 border border-line2 bg-surface py-2.5 text-[13px] font-semibold text-bodytx hover:text-ink"
             >
-              <span className="block text-[12px] font-semibold text-muted">{CH_LABEL[k]}</span>
-              <span className="block text-[20px] font-bold tabular-nums text-ink">{counts[k].toLocaleString()}</span>
-              <span className="block text-[11px] text-muted">{CH_DESC[k]}</span>
-            </button>
-          ))}
-        </div>
-        <label className="flex items-center gap-2 rounded-xl2 border border-line2 bg-surface px-3 py-2.5 focus-within:border-focus">
-          <Search size={16} className="text-muted" aria-hidden />
-          <input
-            id="hsk30-search"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setLimit(PAGE);
-            }}
-            placeholder="한자 · 병음(성조 없이도) · 뜻"
-            className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
-          />
-        </label>
-        <p className="text-[12px] text-muted">
-          {ch === "all" ? "전체" : CH_LABEL[ch]} {list.length.toLocaleString()}개
-          {ch !== "all" && (
-            <button type="button" className="ml-2 underline" onClick={() => setCh("all")}>
-              전체 보기
+              더 보기 ({(list.length - limit).toLocaleString()}개 남음)
             </button>
           )}
-        </p>
-        <ul className="overflow-hidden rounded-xl3 border border-hairline bg-surface">
-          {list.slice(0, limit).map((r) => (
-            <li key={r[1]} className="flex items-center gap-3 border-b border-hairline px-3.5 py-2.5 last:border-b-0">
-              <span lang="zh" className="w-[4.5em] flex-none font-cn-sans text-[18px] text-ink">
-                {r[1]}
-              </span>
-              <span className="min-w-0 flex-1 text-[13px]">
-                <span className="hsk-pinyin">{r[2]}</span>{" "}
-                {r[3] ? (
-                  <span className="text-bodytx">{r[3]}</span>
-                ) : (
-                  <span className="italic text-muted" title="한국어 뜻 준비 중 — 영어 사전 뜻">
-                    {r[4]}
-                  </span>
-                )}
-              </span>
-              <span className="flex flex-none flex-col items-end gap-1">
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${CH_CLS[r[6]]}`}>{CH_LABEL[r[6]]}</span>
-                <span className="text-[11px] tabular-nums text-muted">{r[5] ? `기존 ${r[5]}급` : "기존 없음"}</span>
-              </span>
-              <SpeakButton text={r[1]} label="듣기" small className="hidden sm:inline-flex" />
-            </li>
-          ))}
-          {list.length === 0 && <li className="px-3.5 py-6 text-center text-[13px] text-muted">맞는 단어가 없어요.</li>}
-        </ul>
-        {list.length > limit && (
-          <button
-            type="button"
-            onClick={() => setLimit(limit + PAGE * 2)}
-            className="w-full rounded-xl2 border border-line2 bg-surface py-2.5 text-[13px] font-semibold text-bodytx hover:text-ink"
-          >
-            더 보기 ({(list.length - limit).toLocaleString()}개 남음)
-          </button>
-        )}
-      </section>
-
-      <WordQuiz key={`${lv}-${ch}`} pool={(ch === "all" ? rows : rows.filter((r) => r[6] === ch)).filter((r) => r[3])} label={ch === "all" ? "전체" : CH_LABEL[ch]} lv={lv} />
-
-      <WritingPractice key={lv} lv={lv} />
-
-      <p className="text-[11.5px] leading-relaxed text-muted">출처: {data.hsk30.src}. 한국어 뜻은 대표 뜻만 적었어요.</p>
-    </div>
+        </div>
+      )}
+    </section>
   );
 }
 
