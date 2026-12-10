@@ -184,3 +184,9 @@ The type file is handwritten until Docker Desktop is available; keep `types/data
 - 코드: lib/hsk-practice/*(순수 로직 + 클라이언트 훅), components/hsk-practice/*, app/api/hsk-practice/*
 - 데이터: public/hsk-practice-data/*.json — 바꾸면 lib/hsk-practice/data.ts 의 DATA_VERSION 올리기
 - 단어장은 vocabulary(/api/vocab), 연속일·XP 는 gamification_stats 와 공유. 진도는 hsk_progress.data(JSON)
+
+## HSK 3.0 개편 작업 규칙 (2026-12)
+- 3.0 관련 변경은 **모두 운영자 메뉴의 'HSK 3.0 (시범)'(features.ts `hsk30`) 뒤에 숨긴다** — 사용자가 확인한 뒤 `/hsk-admin`에서 공개한다. 기본값(운영자만)일 때 학생·교수 화면은 바뀌지 않아야 한다.
+- 새 문항: questions.json 에 `"v30": true` → lib/hsk-practice/v30.ts 스위치(FeatureGate 가 '/hsk30' 공개 여부로 켬)가 목록·모의고사·세션·과제 고르기에서 거른다. 서버 API는 `getVisibilityMap().hsk30 === 'on' || getFeatureAccess().unlocked` 로 판단.
+- 새 화면·표시: `useRouteVisible('/hsk30')`(components/admin/FeatureGate.tsx)로 감싼다. 기존 화면을 3.0 구성으로 바꿀 때도 같은 조건으로 분기해 옛 화면을 남겨 둔다.
+- 파트 기준: lib/hsk-practice/exam30.ts (2025-12 공식 샘플 5·6급 파트표). 기존 문항 id·내용은 바꾸지 않는다(배포된 과제가 id 로 참조).
