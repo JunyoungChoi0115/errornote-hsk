@@ -131,6 +131,8 @@ export interface QuizItem {
   e: string
   lv?: number
   src?: string
+  /** 문항 출처 종류(기출 등) — 3.0 파트 표시에서 '2.0 기출' 구분용 */
+  kind?: QuestionKind
   orig?: boolean
   passage?: string
   audio?: string

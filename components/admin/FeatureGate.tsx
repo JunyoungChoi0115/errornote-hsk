@@ -1,8 +1,17 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/routing";
 import { routeHidden } from "@/lib/features";
+
+// 화면 안쪽에서 "이 기능이 지금 이 사람에게 보이는가"를 물을 때 쓰는 숨김 경로 목록(없으면 null)
+const HiddenRoutesCtx = createContext<string[] | null>(null);
+
+/** route 기능이 지금 보이는지 — FeatureGate 밖이면 숨김으로 본다 */
+export function useRouteVisible(route: string): boolean {
+  const hidden = useContext(HiddenRoutesCtx);
+  return hidden !== null && !routeHidden(route, hidden);
+}
 
 // 숨긴 기능 화면 — 일반 사용자에겐 '준비 중' 안내, 운영자에겐 화면 위에 '숨김 기능' 띠를 붙여 그대로 보여 준다.
 export default function FeatureGate({
@@ -46,7 +55,7 @@ export default function FeatureGate({
   }
   const adminView = isAdmin && routeHidden(path, adminOnlyRoutes);
   return (
-    <>
+    <HiddenRoutesCtx.Provider value={hiddenRoutes}>
       {adminView && (
         <div className="mx-4 mt-3 flex flex-wrap items-center gap-2 rounded-xl2 border border-dashed border-gold bg-gold/10 px-3 py-2 text-[12.5px] text-ink">
           <span>🔑 운영자 보기 — 학생에게는 숨겨진 기능이에요.</span>
@@ -56,6 +65,6 @@ export default function FeatureGate({
         </div>
       )}
       {children}
-    </>
+    </HiddenRoutesCtx.Provider>
   );
 }
