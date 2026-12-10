@@ -201,6 +201,8 @@ export interface HskProgress {
   }
   /** 오답 간격 복습 상태(lib/hsk-practice/review.ts) */
   review: Record<string, { s: number; due: string }>
+  /** HSK 3.0 새 5·6급 단어 카드(간격 반복) — 기존 단어 카드(cards)와 따로 센다. 키는 낱말 */
+  cards30?: Record<string, SrsCard>
   settings: {
     newPerDay: number
     friendOn?: boolean
