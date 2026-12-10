@@ -3,6 +3,7 @@ import { isRight } from './answer'
 // 배포 세트는 문항 ID 만 저장하고, 보기 순서는 섞지 않는다(온라인·PDF·채점이 같은 순서).
 import { INCLUDE_EXAM_ITEMS } from './constants'
 import type { Question, QuestionBank, QuizItem, QuizMode } from './types'
+import { show30, v30Allowed } from './v30'
 
 /** 배포 가능한 유형(듣기는 종이·일괄 풀이에 맞지 않아 제외) */
 export const ASSIGNABLE_MODES: QuizMode[] = [
@@ -15,8 +16,8 @@ export const ASSIGNABLE_MODES: QuizMode[] = [
 export type AssignLevel = 'all' | '4' | '5' | '6'
 
 /** 출제 허용 문항(기출 포함 여부 설정 반영) */
-export function isAllowedQuestion(q: Question) {
-  return INCLUDE_EXAM_ITEMS || (q.kind !== 'exam' && q.kind !== 'unmarked')
+export function isAllowedQuestion(q: Question, allow30: boolean = show30()) {
+  return (INCLUDE_EXAM_ITEMS || (q.kind !== 'exam' && q.kind !== 'unmarked')) && v30Allowed(q, allow30)
 }
 
 /** id → 문항·유형 색인 */
@@ -26,17 +27,17 @@ export function indexBank(bank: QuestionBank): Map<string, { q: Question; mode: 
   return m
 }
 
-export function poolSize(bank: QuestionBank, modes: QuizMode[], level: AssignLevel): number {
+export function poolSize(bank: QuestionBank, modes: QuizMode[], level: AssignLevel, allow30: boolean = show30()): number {
   return modes
     .filter((m) => ASSIGNABLE_MODES.includes(m))
-    .reduce((s, m) => s + (bank[m] || []).filter((q) => isAllowedQuestion(q) && (level === 'all' || q.lv === Number(level))).length, 0)
+    .reduce((s, m) => s + (bank[m] || []).filter((q) => isAllowedQuestion(q, allow30) && (level === 'all' || q.lv === Number(level))).length, 0)
 }
 
 /** 고른 유형·급수에서 count 개를 무작위로 뽑고, 같은 지문 문항은 붙여 둔다 */
-export function pickQuestionIds(bank: QuestionBank, modes: QuizMode[], level: AssignLevel, count: number): string[] {
+export function pickQuestionIds(bank: QuestionBank, modes: QuizMode[], level: AssignLevel, count: number, allow30: boolean = show30()): string[] {
   const pool = modes
     .filter((m) => ASSIGNABLE_MODES.includes(m))
-    .flatMap((m) => (bank[m] || []).filter((q) => isAllowedQuestion(q) && (level === 'all' || q.lv === Number(level))))
+    .flatMap((m) => (bank[m] || []).filter((q) => isAllowedQuestion(q, allow30) && (level === 'all' || q.lv === Number(level))))
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[pool[i], pool[j]] = [pool[j], pool[i]]
@@ -56,14 +57,14 @@ export function pickQuestionIds(bank: QuestionBank, modes: QuizMode[], level: As
 }
 
 /** 직접 고른 ID 검증 — 배포 가능한 유형·허용 문항만 남기고(중복 제거) 같은 지문 문항은 붙여 둔다 */
-export function validateIds(bank: QuestionBank, ids: unknown[], max = 50): string[] {
+export function validateIds(bank: QuestionBank, ids: unknown[], max = 50, allow30: boolean = show30()): string[] {
   const idx = indexBank(bank)
   const seen = new Set<string>()
   const ok: Question[] = []
   ids.forEach((raw) => {
     if (typeof raw !== 'string' || seen.has(raw)) return
     const hit = idx.get(raw)
-    if (!hit || !ASSIGNABLE_MODES.includes(hit.mode) || !isAllowedQuestion(hit.q)) return
+    if (!hit || !ASSIGNABLE_MODES.includes(hit.mode) || !isAllowedQuestion(hit.q, allow30)) return
     seen.add(raw)
     ok.push(hit.q)
   })

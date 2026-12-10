@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireAuth, AuthError } from '@/lib/auth'
 import { createServerClient } from '@/lib/supabase'
 import { SERVER_BANK } from '@/lib/hsk-practice/bank-server'
+import { getFeatureAccess, getVisibilityMap } from '@/lib/feature-access'
 import { ASSIGNABLE_MODES, modesOf, pickQuestionIds, validateIds, type AssignLevel } from '@/lib/hsk-practice/assignment'
 import type { QuizMode } from '@/lib/hsk-practice/types'
 
@@ -86,7 +87,10 @@ export async function POST(req: Request) {
 
   if (!classId) return NextResponse.json({ error: '반을 골라 주세요.' }, { status: 400 })
   if (!title) return NextResponse.json({ error: '제목을 입력해 주세요.' }, { status: 400 })
-  const picked = Array.isArray(body.questionIds) ? validateIds(SERVER_BANK, body.questionIds) : null
+  // HSK 3.0 시범 문항은 운영자 메뉴에서 공개했거나 운영자 보기를 켠 경우에만 배포할 수 있다
+  const [vis, fa] = await Promise.all([getVisibilityMap(), getFeatureAccess()])
+  const allow30 = vis.hsk30 === 'on' || fa.unlocked
+  const picked = Array.isArray(body.questionIds) ? validateIds(SERVER_BANK, body.questionIds, 50, allow30) : null
   if (picked !== null && !picked.length) return NextResponse.json({ error: '문항을 하나 이상 골라 주세요.' }, { status: 400 })
   if (picked === null && !modes.length) return NextResponse.json({ error: '유형을 하나 이상 골라 주세요.' }, { status: 400 })
   if (due && Number.isNaN(due.getTime())) return NextResponse.json({ error: '마감일 형식이 올바르지 않아요.' }, { status: 400 })
@@ -100,7 +104,7 @@ export async function POST(req: Request) {
     .maybeSingle()
   if (!cls) return NextResponse.json({ error: '내 반이 아니에요.' }, { status: 403 })
 
-  const questionIds = picked ?? pickQuestionIds(SERVER_BANK, modes, level, count)
+  const questionIds = picked ?? pickQuestionIds(SERVER_BANK, modes, level, count, allow30)
   const setModes = picked ? modesOf(SERVER_BANK, picked) : modes
   if (!questionIds.length) return NextResponse.json({ error: '고른 조건에 맞는 문항이 없어요.' }, { status: 400 })
 

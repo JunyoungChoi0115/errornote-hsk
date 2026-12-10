@@ -3,6 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/routing";
 import { routeHidden } from "@/lib/features";
+import { setShow30 } from "@/lib/hsk-practice/v30";
 
 // 화면 안쪽에서 "이 기능이 지금 이 사람에게 보이는가"를 물을 때 쓰는 숨김 경로 목록(없으면 null)
 const HiddenRoutesCtx = createContext<string[] | null>(null);
@@ -31,6 +32,8 @@ export default function FeatureGate({
   children: ReactNode;
 }) {
   const path = usePathname() || "/";
+  // HSK 3.0 시범 문항은 '/hsk30' 기능이 이 사람에게 보일 때만 문제 목록에 섞는다(자식보다 먼저 정해 둔다)
+  setShow30(!routeHidden("/hsk30", hiddenRoutes));
   if (routeHidden(path, hiddenRoutes)) {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center">

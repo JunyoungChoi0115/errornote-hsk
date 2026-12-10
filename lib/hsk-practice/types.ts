@@ -115,6 +115,8 @@ export interface Question {
   tk?: string[]
   /** type·arrange 에서 정답으로 인정하는 다른 답 */
   acc?: string[]
+  /** HSK 3.0 시범 문항 — 운영자 메뉴에서 'HSK 3.0 (시범)'을 공개해야 보인다(lib/hsk-practice/v30.ts) */
+  v30?: boolean
 }
 
 export type QuestionBank = Record<QuizMode, Question[]>
