@@ -240,6 +240,7 @@ export const SUB_LABEL: Record<string, string> = {
   mudi: '목적', shouduan: '수단·도구', fangshi: '방식(着)', shunxu: '순서(了…就)', you: '有·没有', fouding: '긍정+부정', lepos: '了·过 위치', reading: '독해 지문',
   zhengti: '전체·부분', shoushi: '대상 앞세우기', dou: '범위(都·也)', fuci: '부사·부정 위치',
   xiaozhu: '소주어 고르기', kongge: '지문 빈칸', paixu: '어순 배열', gaicuo: '틀린 문장 고치기', fanyi: '한→중 번역', weizhi: '알맞은 자리', gaixie: '바꿔 쓰기',
+  insert: '문장 넣기', blank: '빈칸별 고르기',
 }
 
 export const QLABEL_KO: Record<string, string> = {
