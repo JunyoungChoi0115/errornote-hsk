@@ -26,14 +26,14 @@ import { resolveItems } from "@/lib/hsk-practice/assignment";
 import { LoadState, Notice, PageHead, Seg } from "./ui";
 import { useRouteVisible } from "@/components/admin/FeatureGate";
 import { PART30, SEC30_KO, type PartKey } from "@/lib/hsk-practice/exam30";
-import { startPartQuiz } from "@/lib/hsk-practice/exam30-quiz";
+import { startMock30, startPartQuiz } from "@/lib/hsk-practice/exam30-quiz";
 import Exam30Picker from "./Exam30Picker";
 import { WritingPractice } from "./Hsk30Writing";
 
 // 문제 풀이 — HSK 대비 사이트의 "문제" 탭.
 // 유형별 문제 은행 · 실전 모의고사 · 유형 골라 풀기 · 틀린 문제 복습 · 단어장 퀴즈.
 
-type Run = { kind: "part"; part: PartKey; n: number; near: boolean } | { kind: "picked"; ids: string[] } | { kind: "mode"; mode: QuizMode } | { kind: "mock"; n: number } | { kind: "custom"; n: number } | { kind: "review" } | { kind: "wb" };
+type Run = { kind: "mock30"; lv: "5" | "6"; n?: number } | { kind: "part"; part: PartKey; n: number; near: boolean } | { kind: "picked"; ids: string[] } | { kind: "mode"; mode: QuizMode } | { kind: "mock"; n: number } | { kind: "custom"; n: number } | { kind: "review" } | { kind: "wb" };
 
 const COUNTS = ["5", "10", "20", "30"] as const;
 
@@ -115,7 +115,8 @@ export default function PracticeClient() {
 
   const begin = (r: Run) => {
     let items: QuizItem[] = [];
-    if (r.kind === "part") items = startPartQuiz(bank, r.part, r.n, r.near);
+    if (r.kind === "mock30") items = startMock30(bank, r.lv === "6" ? 6 : 5, r.n);
+    else if (r.kind === "part") items = startPartQuiz(bank, r.part, r.n, r.near);
     else if (r.kind === "picked") items = resolveItems(bank, r.ids);
     else if (r.kind === "mode") items = startModeQuiz(bank, progress, r.mode, lvOf(r.mode), Number(qn));
     else if (r.kind === "mock") items = startMockQuiz(bank, level, r.n);
@@ -206,7 +207,7 @@ export default function PracticeClient() {
 
   if (run) {
     const title =
-      run.run.kind === "part" ? `3.0 ${PART30[run.run.part].lv}급 ${SEC30_KO[PART30[run.run.part].sec]} ${PART30[run.run.part].no}부분 · ${PART30[run.run.part].name}` : run.run.kind === "picked" ? "고른 문항 풀기" : run.run.kind === "mock" ? "실전 모의고사" : run.run.kind === "review" ? "틀린 문제 복습" : run.run.kind === "wb" ? "단어장 퀴즈" : run.run.kind === "custom" && pickHow === "any" ? "🎲 랜덤 출제" : run.run.kind === "custom" && picks.size === 1 ? `${QLABEL_KO[[...picks][0]] ?? "유형"} 연습` : "연습";
+      run.run.kind === "mock30" ? `HSK 3.0 ${run.run.lv}급 ${run.run.n ? `미니 모의고사 ${run.run.n}` : "정식 모의고사"}` : run.run.kind === "part" ? `3.0 ${PART30[run.run.part].lv}급 ${SEC30_KO[PART30[run.run.part].sec]} ${PART30[run.run.part].no}부분 · ${PART30[run.run.part].name}` : run.run.kind === "picked" ? "고른 문항 풀기" : run.run.kind === "mock" ? "실전 모의고사" : run.run.kind === "review" ? "틀린 문제 복습" : run.run.kind === "wb" ? "단어장 퀴즈" : run.run.kind === "custom" && pickHow === "any" ? "🎲 랜덤 출제" : run.run.kind === "custom" && picks.size === 1 ? `${QLABEL_KO[[...picks][0]] ?? "유형"} 연습` : "연습";
     return (
       <QuizRunner
         key={run.key}
@@ -331,6 +332,7 @@ export default function PracticeClient() {
         <Exam30Picker
           bank={bank}
           onStart={(part, n, near) => begin({ kind: "part", part, n, near })}
+          onMock={(lv, n) => begin({ kind: "mock30", lv, n })}
           onWrite={(lv, part) => {
             setWrite30({ lv, part });
             window.scrollTo(0, 0);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { drawGrouped, partPool, startPartQuiz } from './exam30-quiz'
+import { drawGrouped, mock30Plan, partPool, startPartQuiz } from './exam30-quiz'
 import type { Question, QuestionBank, QuizItem } from './types'
 
 const li = (id: string, q: string, audio: string, lv = 6): Question => ({ id, q, o: ['a', 'b'], a: 0, e: '', lv, kind: 'original', audio })
@@ -37,5 +37,21 @@ describe('startPartQuiz', () => {
   it('공개 전(기본값)에는 v30 시범 문항이 빠진다', () => {
     const bank = { listen: [{ ...li('t', '男的认为：', '女：a 男：b'), v30: true }] } as unknown as QuestionBank
     expect(startPartQuiz(bank, 'L6-3', 10)).toEqual([])
+  })
+})
+
+describe('mock30Plan', () => {
+  it('정식은 공식 문항 수 그대로(5급 70·6급 80, 쓰기 제외)', () => {
+    expect(mock30Plan(5).reduce((a, p) => a + p.qs, 0)).toBe(70)
+    expect(mock30Plan(6).reduce((a, p) => a + p.qs, 0)).toBe(80)
+  })
+  it('미니는 모든 파트를 최소 1문항씩, 대략 n 문항으로', () => {
+    for (const n of [15, 30, 45]) {
+      const plan = mock30Plan(5, n)
+      expect(plan.length).toBe(5)
+      expect(plan.every((p) => p.qs >= 1)).toBe(true)
+      const sum = plan.reduce((a, p) => a + p.qs, 0)
+      expect(Math.abs(sum - n) <= 3).toBe(true)
+    }
   })
 })
