@@ -446,23 +446,60 @@ function WordQuiz({ pool, label, lv }: { pool: Row[]; label: string; lv: Lv }) {
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {cur.opts.map((o) => {
               const right = o[1] === cur.r[1];
-              const state = !pick ? "" : right ? "border-jade bg-jade/15" : pick === o[1] ? "border-seal bg-seal-soft" : "opacity-60";
+              const mine = pick === o[1];
+              // 기본 색 클래스와 정답·오답 색이 겹치면 기본 색이 이기므로 상태별로 따로 준다
+              const look = !pick
+                ? "border-line2 bg-raise hover:border-focus"
+                : right
+                  ? "border-2 border-[var(--jade)] bg-[var(--jade-soft)] font-semibold"
+                  : mine
+                    ? "border-2 border-[var(--seal)] bg-[var(--seal-soft)]"
+                    : "border-line2 bg-raise opacity-50";
               return (
                 <button
                   key={o[1]}
                   type="button"
                   disabled={!!pick}
+                  aria-label={pick ? `${o[3]}${right ? " (정답)" : mine ? " (내 선택, 오답)" : ""}` : o[3]}
                   onClick={() => {
                     setPick(o[1]);
                     if (right) setScore((s) => s + 1);
                   }}
-                  className={`rounded-xl2 border border-line2 bg-raise px-3 py-2.5 text-left text-[14px] text-ink ${state}`}
+                  className={`flex items-center justify-between gap-2 rounded-xl2 border px-3 py-2.5 text-left text-[14px] text-ink transition-colors ${look}`}
                 >
-                  {o[3]}
+                  <span className="min-w-0 flex-1">{o[3]}</span>
+                  {pick && right && (
+                    <span className="flex-none rounded-full px-2 py-0.5 text-[11.5px] font-bold text-white" style={{ background: "var(--jade)" }}>
+                      ✓ 정답
+                    </span>
+                  )}
+                  {pick && mine && !right && (
+                    <span className="flex-none rounded-full px-2 py-0.5 text-[11.5px] font-bold text-white" style={{ background: "var(--seal)" }}>
+                      ✗ 내 선택
+                    </span>
+                  )}
+                  {pick && !right && (
+                    <span lang="zh" className="flex-none font-cn-sans text-[12px] text-muted">
+                      {o[1]}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
+          {pick && (
+            <p
+              role="status"
+              className="mt-3 rounded-xl2 px-3 py-2 text-[13.5px] text-ink"
+              style={{ background: pick === cur.r[1] ? "var(--jade-soft)" : "var(--seal-soft)" }}
+            >
+              <b style={{ color: pick === cur.r[1] ? "var(--jade)" : "var(--seal)" }}>{pick === cur.r[1] ? "맞았어요!" : "아쉬워요."}</b>{" "}
+              <span lang="zh" className="font-cn-sans">
+                {cur.r[1]}
+              </span>{" "}
+              <span className="hsk-pinyin">{cur.r[2]}</span> = {cur.r[3]}
+            </p>
+          )}
           {pick && (
             <button
               type="button"
