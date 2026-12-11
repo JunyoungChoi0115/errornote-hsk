@@ -71,7 +71,7 @@ type Tab = "solve" | "cards" | "info";
 type Run30 = { kind: "part"; part: PartKey; n: number; near: boolean } | { kind: "mock"; n?: number };
 
 export default function Hsk30Client() {
-  const { data, error } = useHskData("hsk30", "questions", "vocab", "dict", "trend", "idiom", "gloss");
+  const { data, error } = useHskData("hsk30", "hsk30ex", "questions", "vocab", "dict", "trend", "idiom", "gloss");
   const { progress, error: progErr, update } = useHskProgress();
   const wordbook = useWordbook();
   const [lv, setLv] = useState<Lv>("5");
@@ -195,7 +195,7 @@ export default function Hsk30Client() {
 
       {tab === "cards" && (
         <>
-          <Word30Cards key={lv} rows={rows} lv={lv} progress={progress} update={update} words={words}>
+          <Word30Cards key={lv} rows={rows} lv={lv} progress={progress} update={update} words={words} ownEx={data.hsk30ex.ex}>
             <WordList rows={rows} lv={lv} />
             <WordQuiz key={`q-${lv}`} pool={rows.filter((r) => r[3])} label="전체" lv={lv} />
           </Word30Cards>
