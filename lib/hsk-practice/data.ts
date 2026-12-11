@@ -24,12 +24,14 @@ export interface HskDataMap {
   grammar: { articles: GrammarArticle[] }
   /** HSK 3.0 새 5·6급 단어 — [급수, 단어, 병음, 한국어 뜻, 영어 뜻, 기존 급수, 변화] */
   hsk30: { src: string; v: [number, string, string, string, string, number, 'n' | 's' | 'u' | 'd'][] }
+  /** HSK 3.0 새 5·6급 단어 오리지널 예문 — 낱말 → [중국어 예문, 한국어 번역] */
+  hsk30ex: { src: string; ex: Record<string, [string, string]> }
 }
 
 export type HskDataName = keyof HskDataMap
 
 // 데이터를 바꾸면 이 값을 올려 브라우저 캐시를 무효화한다.
-const DATA_VERSION = '2026-12-11'
+const DATA_VERSION = '2026-12-11b'
 
 const cache = new Map<HskDataName, Promise<unknown>>()
 

@@ -56,8 +56,11 @@ export default function Word30Cards({
   progress,
   update,
   words,
+  ownEx,
   children,
 }: {
+  /** 새 5·6급 단어 오리지널 예문(낱말 → [예문, 번역]) — 사이트의 다른 예문보다 먼저 쓴다 */
+  ownEx?: Record<string, [string, string]>;
   rows: Row30[];
   lv: "5" | "6";
   progress: HskProgress;
@@ -80,7 +83,11 @@ export default function Word30Cards({
   const fresh = pool.filter((r) => !cards[r[1]]);
   const mastered = rows.filter((r) => isMastered(cards[r[1]])).length;
 
-  const examplesOf = (w: string) => (words ? wordExamples(words, w) : []);
+  const examplesOf = (w: string) => {
+    const own = ownEx?.[w];
+    const found = words ? wordExamples(words, w) : [];
+    return own ? [{ z: own[0], k: own[1] }, ...found.filter((x) => x.z !== own[0])] : found;
+  };
 
   const prepare = (w: string, card: SrsCard | undefined): Prepared => {
     const r = byWord.get(w)!;
