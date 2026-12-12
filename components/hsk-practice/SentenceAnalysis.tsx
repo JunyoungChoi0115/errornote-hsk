@@ -6,7 +6,7 @@ import type { EssayIssue } from "./essay-check";
 import { analyzeSentence, buildLevelDict, splitSentences, type LevelDict, type SentenceReport } from "./sentence-analyze";
 
 let dictP: Promise<LevelDict> | null = null;
-function loadDict(): Promise<LevelDict> {
+export function loadDict(): Promise<LevelDict> {
   if (!dictP)
     dictP = fetch("/hsk-practice-data/hsk30lv.json?v=2026-12-11")
       .then((r) => {
