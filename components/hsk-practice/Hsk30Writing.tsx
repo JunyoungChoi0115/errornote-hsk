@@ -3,7 +3,7 @@
 // HSK 3.0 쓰기 연습 — 시범 화면(/hsk30)과 문제 탭의 3.0 구성(쓰기 영역)이 함께 쓴다.
 import { useEffect, useState, type ReactNode } from "react";
 import { Seg } from "./ui";
-import { WRITING_MIN, WRITING_QNO, WRITING_TASKS, type AppTask, type PicStory } from "./hsk30-writing";
+import { WRITING_MIN, WRITING_MODELS, WRITING_QNO, WRITING_TASKS, type AppTask, type PicStory } from "./hsk30-writing";
 import { WRITING_PICS } from "./hsk30-pics";
 import { applyAll, checkEssay, type EssayIssue, type EssayResult } from "./essay-check";
 import SentenceAnalysis from "./SentenceAnalysis";
@@ -23,14 +23,17 @@ export function WritingPractice({ lv, part = 0 }: { lv: Lv; part?: 0 | 1 }) {
   const [checkedText, setCheckedText] = useState("");
   const [saveMsg, setSaveMsg] = useState("");
   const [logKey, setLogKey] = useState(0);
+  const [showModel, setShowModel] = useState(false);
   const task = WRITING_TASKS[lv][which];
   const item = task.items[t % task.items.length];
   const target = TARGETS[lv][which];
+  const model = WRITING_MODELS[typeof item === "string" ? item : "who" in item ? (item as PicStory).who : ""];
   const n = hanCount(text);
   const pct = Math.min(100, Math.round((n / target) * 100));
   const next = () => {
     setT((x) => (x + 1 + Math.floor(Math.random() * (task.items.length - 1))) % task.items.length);
     setHint(false);
+    setShowModel(false);
     setRes(null);
     setSaveMsg("");
   };
@@ -171,6 +174,7 @@ export function WritingPractice({ lv, part = 0 }: { lv: Lv; part?: 0 | 1 }) {
             setWhich(v === "1" ? 1 : 0);
             setT(0);
             setHint(false);
+            setShowModel(false);
             setRes(null);
             setSaveMsg("");
           }}
@@ -231,6 +235,28 @@ export function WritingPractice({ lv, part = 0 }: { lv: Lv; part?: 0 | 1 }) {
           </li>
         ))}
       </ul>
+      {model && (
+        <div className="mt-3">
+          <button type="button" onClick={() => setShowModel(!showModel)} className="text-[12.5px] font-semibold text-muted hover:text-ink">
+            {showModel ? "▾ 모범 답안 접기" : "▸ 모범 답안 보기 (먼저 써 본 뒤에 비교해 보세요)"}
+          </button>
+          {showModel && (
+            <div className="mt-2 rounded-xl2 border border-line2 bg-raise p-3.5">
+              <p lang="zh" className="whitespace-pre-wrap font-cn-sans text-[15px] leading-8 text-ink">{model.a}</p>
+              <p className="mt-1 text-[11.5px] text-muted">{hanCount(model.a)}자</p>
+              <p className="mt-2 text-[13px] leading-relaxed text-bodytx">{model.ko}</p>
+              <p className="mt-3 text-[12px] font-bold text-muted">핵심 연결·어휘</p>
+              <ul className="mt-1 flex flex-wrap gap-1.5">
+                {model.w.map(([w, k]) => (
+                  <li key={w} className="rounded-full bg-surface-2 px-2.5 py-1 text-[12.5px] text-ink">
+                    <span lang="zh" className="font-cn-sans font-semibold">{w}</span> <span className="text-muted">{k}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
       {res && !stale && <EssayFeedback text={checkedText} res={res} target={target} onFix={fixOne} onFixAll={fixAll} />}
       {res && !stale && <SentenceAnalysis key={checkedText} text={checkedText} lv={lv} issues={res.issues} onApply={applyWord} />}
       <EssayLog key={`${lv}-${logKey}`} lv={lv} />
