@@ -203,6 +203,8 @@ export interface HskProgress {
   review: Record<string, { s: number; due: string }>
   /** HSK 3.0 새 5·6급 단어 카드(간격 반복) — 기존 단어 카드(cards)와 따로 센다. 키는 낱말 */
   cards30?: Record<string, SrsCard>
+  /** '시험 전 꼭 볼 단어'에서 외웠다고 표시한 것 — 키 '묶음:낱말', 값 표시한 날 */
+  focus30?: Record<string, string>
   settings: {
     newPerDay: number
     friendOn?: boolean

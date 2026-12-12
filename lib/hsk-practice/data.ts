@@ -26,12 +26,39 @@ export interface HskDataMap {
   hsk30: { src: string; v: [number, string, string, string, string, number, 'n' | 's' | 'u' | 'd'][] }
   /** HSK 3.0 새 5·6급 단어 오리지널 예문 — 낱말 → [중국어 예문, 한국어 번역] */
   hsk30ex: { src: string; ex: Record<string, [string, string]> }
+  /** 시험 전 꼭 볼 단어 묶음(바꿔 말하기 짝·빈칸 혼동어·서면어·주제 어휘·손글씨 혼동 한자·어순 문형) */
+  hsk30focus: { src: string; sets: Focus30Set[] }
+}
+
+export interface Focus30Item {
+  w: string
+  py: string
+  ko: string
+  /** 시험에서 주의할 점 */
+  note: string
+  /** 예문·번역 */
+  z: string
+  k: string
+  /** 헷갈리는 짝·비교 낱말 */
+  vs: string
+  /** 새 HSK 급수(0 = 단어표에 없는 구) */
+  lv: number
+  /** 손글씨 혼동 한자: 틀린 글자로 쓴 오답(있으면 '맞는 한자 고르기' 문제) */
+  bad?: string[]
+}
+
+export interface Focus30Set {
+  id: string
+  title: string
+  area: string
+  desc: string
+  items: Focus30Item[]
 }
 
 export type HskDataName = keyof HskDataMap
 
 // 데이터를 바꾸면 이 값을 올려 브라우저 캐시를 무효화한다.
-const DATA_VERSION = '2026-12-11b'
+const DATA_VERSION = '2026-12-12'
 
 const cache = new Map<HskDataName, Promise<unknown>>()
 
