@@ -6,7 +6,7 @@ import { useHskData } from "@/lib/hsk-practice/data";
 import { pinKey } from "@/lib/hsk-practice/word-info";
 import { LoadState, Notice, PageHead, Seg, SpeakButton } from "./ui";
 import { useHskProgress } from "@/lib/hsk-practice/use-progress";
-import { startMock30, startPartQuiz } from "@/lib/hsk-practice/exam30-quiz";
+import { mock30Minutes, mock30Writes, startMock30, startPartQuiz } from "@/lib/hsk-practice/exam30-quiz";
 import type { QuizItem } from "@/lib/hsk-practice/types";
 import Exam30Runner from "./Exam30Runner";
 import Exam30Picker from "./Exam30Picker";
@@ -14,7 +14,7 @@ import Word30Cards from "./Word30Cards";
 import Focus30 from "./Focus30";
 import { WRITING_TASKS } from "./hsk30-writing";
 import { WritingPractice } from "./Hsk30Writing";
-import { coverage30, PART30, SEC30_KO, type Classifiable, type PartKey } from "@/lib/hsk-practice/exam30";
+import { coverage30, PART30, SEC30_KO, type Classifiable, type PartKey, type Section30 } from "@/lib/hsk-practice/exam30";
 
 // HSK 3.0 시범 화면 — 운영자만 보임(lib/features.ts 'hsk30').
 // 2025년 11월 요강의 새 5·6급 단어를 기존(2.0) 급수와 비교하고, 바뀐 시험 구성·새 쓰기 형식을 연습한다.
@@ -91,7 +91,13 @@ export default function Hsk30Client() {
       /* 기억 못 해도 동작 */
     }
   };
-  const [run, setRun] = useState<{ r: Run30; items: QuizItem[]; key: number } | null>(null);
+  const [run, setRun] = useState<{
+    r: Run30;
+    items: QuizItem[];
+    key: number;
+    writing?: { which: 0 | 1; item: unknown }[];
+    minutes?: Record<Section30, number>;
+  } | null>(null);
   const [write, setWrite] = useState<0 | 1 | null>(null);
   const [cardView, setCardView] = useState<"cards" | "focus">("cards");
 
@@ -105,9 +111,18 @@ export default function Hsk30Client() {
   const bank = data.questions;
 
   const begin = (r: Run30) => {
-    const items = r.kind === "part" ? startPartQuiz(bank, r.part, r.n, r.near) : startMock30(bank, lv === "6" ? 6 : 5, r.n);
+    const lvN = lv === "6" ? 6 : 5;
+    const items = r.kind === "part" ? startPartQuiz(bank, r.part, r.n, r.near) : startMock30(bank, lvN, r.n);
     if (!items.length) return;
-    setRun({ r, items, key: Date.now() });
+    if (r.kind === "mock") {
+      // 실제 시험 비율대로 쓰기 문항을 넣고, 영역별 시험 시간(미니는 문항 비율만큼)으로 타이머를 건다
+      const ws = mock30Writes(r.n);
+      const writing = ws.map((which) => {
+        const pool = WRITING_TASKS[lv][which].items;
+        return { which, item: pool[Math.floor(Math.random() * pool.length)] as unknown };
+      });
+      setRun({ r, items, key: Date.now(), writing, minutes: mock30Minutes(lvN, r.n, ws) });
+    } else setRun({ r, items, key: Date.now() });
     window.scrollTo(0, 0);
   };
 
@@ -120,6 +135,9 @@ export default function Hsk30Client() {
         items={run.items}
         title={title}
         mock={run.r.kind === "mock"}
+        lv={lv}
+        writing={run.writing}
+        minutes={run.minutes}
         progress={progress}
         update={update}
         onExit={() => setRun(null)}

@@ -105,56 +105,7 @@ export function WritingPractice({ lv, part = 0 }: { lv: Lv; part?: 0 | 1 }) {
   };
   const stale = !!res && checkedText !== text;
 
-  let prompt: ReactNode;
-  if (typeof item === "string") {
-    prompt = <p className="font-cn-sans text-[15px] leading-relaxed text-ink">{item}</p>;
-  } else if ("who" in item) {
-    const st = item as PicStory;
-    prompt = (
-      <>
-        <p className="font-cn-sans text-[15px] leading-relaxed text-ink">{task.guide!.replace("{who}", st.who)}</p>
-        <div className="mx-auto mt-3 grid max-w-[460px] grid-cols-2 gap-2.5">
-          {st.p.map((x, j) => (
-            <div key={j} className="relative aspect-[24/17] overflow-hidden rounded-sm border-[1.5px] border-[#555] bg-white">
-              <span className="absolute left-1.5 top-0.5 text-[11px] font-bold text-[#555]">{j + 1}</span>
-              {WRITING_PICS[st.who]?.[j] ? (
-                // 직접 그린 정적 SVG(사용자 입력 아님)
-                <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full" aria-label={`${j + 1}번 그림`} dangerouslySetInnerHTML={{ __html: WRITING_PICS[st.who][j] }} />
-              ) : (
-                <span className="flex h-full items-center justify-center text-[32px]" aria-hidden>
-                  {x[0]}
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
-        <button type="button" onClick={() => setHint(!hint)} className="mt-2 text-[12.5px] font-semibold text-muted hover:text-ink">
-          {hint ? "▾ 장면 힌트 접기" : "▸ 장면 힌트 보기"}
-        </button>
-        {hint && (
-          <ol className="mt-1 list-decimal pl-5 font-cn-sans text-[13px] leading-7 text-bodytx">
-            {st.p.map((x, j) => (
-              <li key={j}>{x[1]}</li>
-            ))}
-          </ol>
-        )}
-      </>
-    );
-  } else {
-    const ap = item as AppTask;
-    prompt = (
-      <>
-        <p className="font-cn-sans text-[15px] leading-relaxed text-ink">
-          {ap.s}请根据要求，写一则{ap.t}，字数不少于150字。
-        </p>
-        <ul className="mt-2 list-disc pl-5 font-cn-sans text-[14px] leading-7 text-ink">
-          {ap.r.map((x) => (
-            <li key={x}>{x}</li>
-          ))}
-        </ul>
-      </>
-    );
-  }
+  const prompt = <WritingPromptBody lv={lv} which={which} item={item} hint={hint} onHint={() => setHint(!hint)} />;
 
   return (
     <section aria-labelledby="h30-write" className="rounded-xl3 border border-hairline bg-surface p-4">
@@ -267,8 +218,77 @@ export function WritingPractice({ lv, part = 0 }: { lv: Lv; part?: 0 | 1 }) {
   );
 }
 
+/** 쓰기 문제 본문(그림 4장·주제·응용문) — 연습 화면과 모의고사가 같이 쓴다 */
+export function WritingPromptBody({ lv, which, item, hint, onHint }: { lv: Lv; which: 0 | 1; item: unknown; hint: boolean; onHint: () => void }) {
+  if (typeof item === "string") {
+    return <p className="font-cn-sans text-[15px] leading-relaxed text-ink">{item}</p>;
+  } else if (item && typeof item === "object" && "who" in item) {
+    const st = item as PicStory;
+    return (
+      <>
+        <p className="font-cn-sans text-[15px] leading-relaxed text-ink">{WRITING_TASKS[lv][which].guide!.replace("{who}", st.who)}</p>
+        <div className="mx-auto mt-3 grid max-w-[460px] grid-cols-2 gap-2.5">
+          {st.p.map((x, j) => (
+            <div key={j} className="relative aspect-[24/17] overflow-hidden rounded-sm border-[1.5px] border-[#555] bg-white">
+              <span className="absolute left-1.5 top-0.5 text-[11px] font-bold text-[#555]">{j + 1}</span>
+              {WRITING_PICS[st.who]?.[j] ? (
+                // 직접 그린 정적 SVG(사용자 입력 아님)
+                <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full" aria-label={`${j + 1}번 그림`} dangerouslySetInnerHTML={{ __html: WRITING_PICS[st.who][j] }} />
+              ) : (
+                <span className="flex h-full items-center justify-center text-[32px]" aria-hidden>
+                  {x[0]}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+        <button type="button" onClick={onHint} className="mt-2 text-[12.5px] font-semibold text-muted hover:text-ink">
+          {hint ? "▾ 장면 힌트 접기" : "▸ 장면 힌트 보기"}
+        </button>
+        {hint && (
+          <ol className="mt-1 list-decimal pl-5 font-cn-sans text-[13px] leading-7 text-bodytx">
+            {st.p.map((x, j) => (
+              <li key={j}>{x[1]}</li>
+            ))}
+          </ol>
+        )}
+      </>
+    );
+  } else {
+    const ap = item as AppTask;
+    return (
+      <>
+        <p className="font-cn-sans text-[15px] leading-relaxed text-ink">
+          {ap.s}请根据要求，写一则{ap.t}，字数不少于150字。
+        </p>
+        <ul className="mt-2 list-disc pl-5 font-cn-sans text-[14px] leading-7 text-ink">
+          {ap.r.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+      </>
+    );
+  }
+
+}
+
+/** 시험지 머리('三、书写 第一部分 第71题')를 포함한 쓰기 문제 */
+export function WritingPaper({ lv, which, item }: { lv: Lv; which: 0 | 1; item: unknown }) {
+  const [hint, setHint] = useState(false);
+  return (
+    <div lang="zh" className="rounded-xl2 bg-surface-2 px-3.5 py-3">
+      <div className="flex items-baseline gap-3 border-b border-line2 pb-1.5">
+        <b className="font-cn-sans text-[16px] tracking-[2px] text-ink">三、书 写</b>
+        <span className="text-[13px] text-bodytx">第{which === 0 ? "一" : "二"}部分</span>
+      </div>
+      <p className="mb-1 mt-2 text-[14px] font-bold text-ink">第{WRITING_QNO[lv][which]}题</p>
+      <WritingPromptBody lv={lv} which={which} item={item} hint={hint} onHint={() => setHint(!hint)} />
+    </div>
+  );
+}
+
 /** 5급 예상 점수 — 4대 채점 기준(각 25점) */
-function ScoreCard({ part, item, text, res }: { part: 0 | 1; item: unknown; text: string; res: EssayResult }) {
+export function ScoreCard({ part, item, text, res }: { part: 0 | 1; item: unknown; text: string; res: EssayResult }) {
   const [dict, setDict] = useState<LevelDict | null>(null);
   useEffect(() => {
     let on = true;
@@ -346,7 +366,7 @@ function Marked({ text, issues }: { text: string; issues: EssayIssue[] }) {
   return <p className="whitespace-pre-wrap font-cn-sans text-[15px] leading-8 text-ink">{parts}</p>;
 }
 
-function EssayFeedback({ text, res, target, onFix, onFixAll }: { text: string; res: EssayResult; target: number; onFix: (i: EssayIssue) => void; onFixAll: () => void }) {
+export function EssayFeedback({ text, res, target, onFix, onFixAll }: { text: string; res: EssayResult; target: number; onFix?: (i: EssayIssue) => void; onFixAll?: () => void }) {
   const okN = res.checks.filter((c) => c.ok).length;
   const fixable = res.issues.filter((i) => i.replace !== undefined).length;
   return (
@@ -388,7 +408,7 @@ function EssayFeedback({ text, res, target, onFix, onFixAll }: { text: string; r
                 <p className="mt-1 text-muted">
                   {iss.why} <span className="text-bodytx">고치는 법: {iss.fix}</span>
                 </p>
-                {iss.replace !== undefined && (
+                {iss.replace !== undefined && onFix && (
                   <button type="button" onClick={() => onFix(iss)} className="mt-1.5 rounded-full border border-line2 px-3 py-1 text-[12px] font-semibold text-ink hover:border-focus">
                     이렇게 고치기
                   </button>
@@ -396,7 +416,7 @@ function EssayFeedback({ text, res, target, onFix, onFixAll }: { text: string; r
               </li>
             ))}
           </ol>
-          {fixable > 1 && (
+          {fixable > 1 && onFixAll && (
             <button type="button" onClick={onFixAll} className="mt-3 rounded-full bg-jade px-4 py-2 text-[13px] font-semibold text-white">
               바로 고칠 수 있는 {fixable}곳 모두 고치기
             </button>
