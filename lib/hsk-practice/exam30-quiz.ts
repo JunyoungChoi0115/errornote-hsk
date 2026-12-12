@@ -42,20 +42,26 @@ function shuffle<T>(a: T[]): T[] {
   return r
 }
 
-/** 녹음·지문 묶음 단위로 섞어서 count 문항 안팎을 뽑는다(묶음은 자르지 않음, 최소 한 묶음) */
-export function drawGrouped(items: QuizItem[], count: number): QuizItem[] {
+/** 한 녹음에 딸린 문항 수가 정해진 파트 — 5급 듣기 2부분은 글마다 2문항 */
+export const PER_GROUP: Partial<Record<PartKey, number>> = { 'L5-2': 2 }
+
+/** 녹음·지문 묶음 단위로 섞어서 count 문항 안팎을 뽑는다(묶음은 자르지 않음, 최소 한 묶음).
+ *  per 를 주면 묶음마다 그 수만큼만(무작위로 골라 번호 순서대로) 쓴다. */
+export function drawGrouped(items: QuizItem[], count: number, per?: number): QuizItem[] {
   const groups = new Map<string, QuizItem[]>()
   for (const it of items) {
     const key = it.audio ? `a:${it.audio}` : it.passage ? `p:${it.passage}` : `i:${it.id}`
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key)!.push(it)
   }
-  const ordered = (g: QuizItem[]) => [...g].sort((a, b) => qNo(a) - qNo(b) || a.id.localeCompare(b.id))
+  const ordered = (g: QuizItem[]) =>
+    (per && g.length > per ? shuffle(g).slice(0, per) : g).sort((a, b) => qNo(a) - qNo(b) || a.id.localeCompare(b.id))
+  if (per) for (const [k, g] of groups) if (g.length < per) groups.delete(k)
   const out: QuizItem[] = []
   const rest: QuizItem[][] = []
   for (const g of shuffle([...groups.values()])) {
     if (out.length >= count) break
-    if (out.length && out.length + g.length > count) rest.push(g)
+    if (out.length && out.length + Math.min(g.length, per ?? g.length) > count) rest.push(g)
     else out.push(...ordered(g))
   }
   // 아직 모자라면 남은 묶음 중 가장 작은 것으로 채운다(조금 넘칠 수 있음)
@@ -66,10 +72,21 @@ export function drawGrouped(items: QuizItem[], count: number): QuizItem[] {
   return out
 }
 
+/** 실제로 낼 수 있는 문항 수(글마다 문항 수가 정해진 파트는 그 수만큼만 센다) */
+export function usableCount(items: QuizItem[], per?: number): number {
+  if (!per) return items.length
+  const g = new Map<string, number>()
+  for (const it of items) {
+    const key = it.audio ? `a:${it.audio}` : it.passage ? `p:${it.passage}` : `i:${it.id}`
+    g.set(key, (g.get(key) ?? 0) + 1)
+  }
+  return [...g.values()].reduce((a, n) => a + (n >= per ? per : 0), 0)
+}
+
 /** 파트 연습 문항 — near 를 켜면 옛 형식 연습 문항도 섞는다 */
 export function startPartQuiz(bank: QuestionBank, part: PartKey, count: number, withNear = false): QuizItem[] {
   const p = partPool(bank, part)
-  return drawGrouped(withNear ? [...p.fit, ...p.near] : p.fit, count)
+  return drawGrouped(withNear ? [...p.fit, ...p.near] : p.fit, count, PER_GROUP[part])
 }
 
 /** 시험지 문항 수 → 뽑을 항목 수(5문장 배열은 한 항목이 답칸 5개) */
@@ -95,8 +112,10 @@ export function mock30Plan(lv: 5 | 6, n?: number): Mock30Plan[] {
 export function startMock30(bank: QuestionBank, lv: 5 | 6, n?: number): QuizItem[] {
   return mock30Plan(lv, n).flatMap(({ part, qs }) => {
     const k = itemsFor(part, qs)
-    const items = drawGrouped(partPool(bank, part).fit, k)
-    // 미니는 마지막 묶음의 뒷문항을 잘라 문항 수를 맞춘다(같은 녹음·지문의 앞 번호부터)
-    return n ? items.slice(0, k) : items
+    const items = drawGrouped(partPool(bank, part).fit, k, PER_GROUP[part])
+    // 미니는 마지막 묶음의 뒷문항을 잘라 문항 수를 맞춘다(같은 녹음·지문의 앞 번호부터).
+    // 글마다 문항 수가 정해진 파트는 묶음째로 맞춘다(짝수로 올림)
+    const per = PER_GROUP[part]
+    return n ? items.slice(0, per ? Math.ceil(k / per) * per : k) : items
   })
 }

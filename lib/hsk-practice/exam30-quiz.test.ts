@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { drawGrouped, mock30Plan, partPool, startPartQuiz } from './exam30-quiz'
+import { drawGrouped, mock30Plan, partPool, startPartQuiz, usableCount } from './exam30-quiz'
 import type { Question, QuestionBank, QuizItem } from './types'
 
 const li = (id: string, q: string, audio: string, lv = 6): Question => ({ id, q, o: ['a', 'b'], a: 0, e: '', lv, kind: 'original', audio })
@@ -53,5 +53,20 @@ describe('mock30Plan', () => {
       const sum = plan.reduce((a, p) => a + p.qs, 0)
       expect(Math.abs(sum - n) <= 3).toBe(true)
     }
+  })
+})
+
+describe('drawGrouped per', () => {
+  it('글마다 정해진 수만큼만, 번호 순서대로 뽑는다(5급 듣기 2부분 = 2문항)', () => {
+    const mk = (a: string, n: number) =>
+      Array.from({ length: n }, (_, k) => ({ id: `${a}${k}`, mode: 'listen', q: `${20 + k}. 问题`, o: ['a', 'b', 'c', 'd'], a: 0, e: '', audio: a }) as QuizItem)
+    const items = [...mk('甲', 3), ...mk('乙', 3), ...mk('丙', 5), ...mk('丁', 1)]
+    const out = drawGrouped(items, 4, 2)
+    expect(out.length).toBe(4)
+    expect(out[0].audio).toBe(out[1].audio)
+    expect(out[2].audio).toBe(out[3].audio)
+    expect(out.some((x) => x.audio === '丁')).toBe(false)
+    expect(Number(out[0].q.split('.')[0]) < Number(out[1].q.split('.')[0])).toBe(true)
+    expect(usableCount(items, 2)).toBe(6)
   })
 })

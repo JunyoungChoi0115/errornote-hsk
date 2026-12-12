@@ -5,10 +5,10 @@ import { Search, RotateCcw } from "lucide-react";
 import { useHskData } from "@/lib/hsk-practice/data";
 import { pinKey } from "@/lib/hsk-practice/word-info";
 import { LoadState, Notice, PageHead, Seg, SpeakButton } from "./ui";
-import { useHskProgress, useWordbook } from "@/lib/hsk-practice/use-progress";
+import { useHskProgress } from "@/lib/hsk-practice/use-progress";
 import { startMock30, startPartQuiz } from "@/lib/hsk-practice/exam30-quiz";
 import type { QuizItem } from "@/lib/hsk-practice/types";
-import QuizRunner from "./QuizRunner";
+import Exam30Runner from "./Exam30Runner";
 import Exam30Picker from "./Exam30Picker";
 import Word30Cards from "./Word30Cards";
 import Focus30 from "./Focus30";
@@ -74,7 +74,6 @@ type Run30 = { kind: "part"; part: PartKey; n: number; near: boolean } | { kind:
 export default function Hsk30Client() {
   const { data, error } = useHskData("hsk30", "hsk30ex", "hsk30focus", "questions", "vocab", "dict", "trend", "idiom", "gloss");
   const { progress, error: progErr, update } = useHskProgress();
-  const wordbook = useWordbook();
   const [lv, setLv] = useState<Lv>("5");
   const [tab, setTabState] = useState<Tab>(() => {
     try {
@@ -116,14 +115,13 @@ export default function Hsk30Client() {
     const p = run.r.kind === "part" ? PART30[run.r.part] : null;
     const title = p ? `새 ${p.lv}급 ${SEC30_KO[p.sec]} ${p.no}부분 · ${p.name}` : `새 ${lv}급 ${run.r.kind === "mock" && run.r.n ? `미니 모의고사 ${run.r.n}` : "정식 모의고사"}`;
     return (
-      <QuizRunner
+      <Exam30Runner
         key={run.key}
         items={run.items}
         title={title}
+        mock={run.r.kind === "mock"}
         progress={progress}
         update={update}
-        words={words}
-        wordbook={wordbook}
         onExit={() => setRun(null)}
         onRetry={() => begin(run.r)}
       />

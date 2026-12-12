@@ -3,7 +3,7 @@
 // 문제 탭의 'HSK 3.0 시험지 구성' — 급수 → 영역 → 파트로 골라 푼다. ('HSK 3.0 (시범)'이 보이는 사람에게만)
 import { useMemo, useState } from "react";
 import { PARTS30, SEC30_KO, type PartKey, type Section30 } from "@/lib/hsk-practice/exam30";
-import { partPool } from "@/lib/hsk-practice/exam30-quiz";
+import { partPool, PER_GROUP, usableCount } from "@/lib/hsk-practice/exam30-quiz";
 import type { QuestionBank } from "@/lib/hsk-practice/types";
 import { WRITING_MIN, WRITING_TASKS } from "./hsk30-writing";
 import { Seg } from "./ui";
@@ -38,7 +38,7 @@ export default function Exam30Picker({
     PARTS30.forEach((p) => {
       if (p.sec === "write") return;
       const pp = partPool(bank, p.key);
-      m.set(p.key, { fit: pp.fit.length, near: pp.near.length });
+      m.set(p.key, { fit: usableCount(pp.fit, PER_GROUP[p.key]), near: pp.near.length });
     });
     return m;
   }, [bank]);
