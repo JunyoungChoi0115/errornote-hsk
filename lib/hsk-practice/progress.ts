@@ -30,6 +30,7 @@ export function normProgress(raw: unknown): HskProgress {
     },
     review: obj(s.review, {}),
     cards30: obj(s.cards30, {}),
+    focus30: obj(s.focus30, {}),
     settings,
   }
 }

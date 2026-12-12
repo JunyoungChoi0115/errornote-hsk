@@ -11,6 +11,7 @@ import type { QuizItem } from "@/lib/hsk-practice/types";
 import QuizRunner from "./QuizRunner";
 import Exam30Picker from "./Exam30Picker";
 import Word30Cards from "./Word30Cards";
+import Focus30 from "./Focus30";
 import { WRITING_TASKS } from "./hsk30-writing";
 import { WritingPractice } from "./Hsk30Writing";
 import { coverage30, PART30, SEC30_KO, type Classifiable, type PartKey } from "@/lib/hsk-practice/exam30";
@@ -71,7 +72,7 @@ type Tab = "solve" | "cards" | "info";
 type Run30 = { kind: "part"; part: PartKey; n: number; near: boolean } | { kind: "mock"; n?: number };
 
 export default function Hsk30Client() {
-  const { data, error } = useHskData("hsk30", "hsk30ex", "questions", "vocab", "dict", "trend", "idiom", "gloss");
+  const { data, error } = useHskData("hsk30", "hsk30ex", "hsk30focus", "questions", "vocab", "dict", "trend", "idiom", "gloss");
   const { progress, error: progErr, update } = useHskProgress();
   const wordbook = useWordbook();
   const [lv, setLv] = useState<Lv>("5");
@@ -93,6 +94,7 @@ export default function Hsk30Client() {
   };
   const [run, setRun] = useState<{ r: Run30; items: QuizItem[]; key: number } | null>(null);
   const [write, setWrite] = useState<0 | 1 | null>(null);
+  const [cardView, setCardView] = useState<"cards" | "focus">("cards");
 
   const rows = useMemo(() => ((data?.hsk30.v ?? []) as Row[]).filter((r) => String(r[0]) === lv), [data, lv]);
   const words = useMemo(
@@ -195,10 +197,20 @@ export default function Hsk30Client() {
 
       {tab === "cards" && (
         <>
-          <Word30Cards key={lv} rows={rows} lv={lv} progress={progress} update={update} words={words} ownEx={data.hsk30ex.ex}>
+          <Seg
+            label="단어 학습"
+            options={[
+              { value: "cards", label: "단어 카드" },
+              { value: "focus", label: "📌 시험 전 꼭 볼 단어" },
+            ]}
+            value={cardView}
+            onChange={setCardView}
+          />
+          {cardView === "focus" && <Focus30 sets={data.hsk30focus.sets} progress={progress} update={update} />}
+          {cardView === "cards" && <Word30Cards key={lv} rows={rows} lv={lv} progress={progress} update={update} words={words} ownEx={data.hsk30ex.ex}>
             <WordList rows={rows} lv={lv} />
             <WordQuiz key={`q-${lv}`} pool={rows.filter((r) => r[3])} label="전체" lv={lv} />
-          </Word30Cards>
+          </Word30Cards>}
         </>
       )}
 
