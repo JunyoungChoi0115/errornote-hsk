@@ -6,7 +6,9 @@ import { Seg } from "./ui";
 import { WRITING_MIN, WRITING_MODELS, WRITING_QNO, WRITING_TASKS, type AppTask, type PicStory } from "./hsk30-writing";
 import { WRITING_PICS } from "./hsk30-pics";
 import { applyAll, checkEssay, type EssayIssue, type EssayResult } from "./essay-check";
-import SentenceAnalysis from "./SentenceAnalysis";
+import SentenceAnalysis, { loadDict } from "./SentenceAnalysis";
+import { BAND_INFO, SAFE_LEN, scoreEssay5 } from "./essay-score";
+import type { LevelDict } from "./sentence-analyze";
 
 export type Lv = "5" | "6";
 
@@ -211,7 +213,7 @@ export function WritingPractice({ lv, part = 0 }: { lv: Lv; part?: 0 | 1 }) {
           <div className={`h-full rounded-full ${n >= target ? "bg-jade" : "bg-gold"}`} style={{ width: `${pct}%` }} />
         </div>
         <span className="text-[12.5px] font-semibold tabular-nums text-ink">
-          {n} / {target}자
+          {n} / {target}자{lv === "5" ? ` (권장 ${SAFE_LEN[which][0]}~${SAFE_LEN[which][1]})` : ""}
         </span>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -257,10 +259,71 @@ export function WritingPractice({ lv, part = 0 }: { lv: Lv; part?: 0 | 1 }) {
           )}
         </div>
       )}
+      {res && !stale && lv === "5" && <ScoreCard part={which} item={item} text={checkedText} res={res} />}
       {res && !stale && <EssayFeedback text={checkedText} res={res} target={target} onFix={fixOne} onFixAll={fixAll} />}
       {res && !stale && <SentenceAnalysis key={checkedText} text={checkedText} lv={lv} issues={res.issues} onApply={applyWord} />}
       <EssayLog key={`${lv}-${logKey}`} lv={lv} />
     </section>
+  );
+}
+
+/** 5급 예상 점수 — 4대 채점 기준(각 25점) */
+function ScoreCard({ part, item, text, res }: { part: 0 | 1; item: unknown; text: string; res: EssayResult }) {
+  const [dict, setDict] = useState<LevelDict | null>(null);
+  useEffect(() => {
+    let on = true;
+    loadDict()
+      .then((d) => on && setDict(d))
+      .catch(() => {});
+    return () => {
+      on = false;
+    };
+  }, []);
+  const sc = scoreEssay5(part, item, text, res, dict);
+  const band = BAND_INFO[sc.band];
+  return (
+    <div className="mt-4 rounded-xl2 border border-line2 bg-raise p-3.5">
+      <div className="flex flex-wrap items-baseline gap-2">
+        <p className="text-[12px] font-bold text-muted">예상 점수 (5급 채점 기준)</p>
+        <b className="text-[22px] tabular-nums text-ink">{sc.total}</b>
+        <span className="text-[13px] text-muted">/ 100</span>
+        <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold text-ink ${sc.band === "상" ? "bg-jade/20" : sc.band === "중" ? "bg-gold/30" : "bg-seal-soft"}`}>{band.t}</span>
+      </div>
+      <p className="mt-1 text-[12.5px] text-bodytx">{band.d}</p>
+      <ul className="mt-3 space-y-3">
+        {sc.axes.map((a) => (
+          <li key={a.key}>
+            <div className="flex items-center gap-2 text-[13px]">
+              <b className="w-[150px] flex-none text-ink">{a.name}</b>
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+                <div className={`h-full rounded-full ${a.score >= 20 ? "bg-jade" : a.score >= 15 ? "bg-gold" : "bg-seal"}`} style={{ width: `${(a.score / a.max) * 100}%` }} />
+              </div>
+              <span className="w-12 flex-none text-right font-semibold tabular-nums text-ink">
+                {a.score}/{a.max}
+              </span>
+            </div>
+            <ul className="mt-1 space-y-0.5 pl-1 text-[12.5px] text-bodytx">
+              {a.notes.map((n) => (
+                <li key={n}>· {n}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[12px] font-bold text-muted">실전 감점 방지 체크</p>
+      <ul className="mt-1 space-y-1 text-[12.5px]">
+        {sc.checklist.map((c) => (
+          <li key={c.text} className="flex gap-2">
+            <span className={`w-4 flex-none font-bold ${c.ok ? "text-jade" : "text-seal"}`}>{c.ok ? "✓" : "✗"}</span>
+            <span className="text-ink">{c.text}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
+        규칙으로 어림한 점수예요(각 25점: 내용 · 언어 · 구조 · 분량·표기). 실제 채점과 다를 수 있으니 &lsquo;어디서 깎일지&rsquo; 보는 용도로 쓰세요.
+        {sc.vocabPending ? " 어휘 수준은 단어표를 불러오는 중이에요." : ""}
+      </p>
+    </div>
   );
 }
 
