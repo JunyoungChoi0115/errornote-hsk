@@ -22,7 +22,7 @@ export interface Part30 {
 
 export const PARTS30: Part30[] = [
   { key: 'L5-1', lv: 5, sec: 'listen', no: 1, nums: [1, 19], count: 19, name: '대화 듣기', desc: '짧은 대화(1문항씩)와 긴 대화(2문항씩) 듣고 4지선다' },
-  { key: 'L5-2', lv: 5, sec: 'listen', no: 2, nums: [20, 35], count: 16, name: '단문 듣기', desc: '한 사람이 말하는 글을 듣고 여러 문항 4지선다' },
+  { key: 'L5-2', lv: 5, sec: 'listen', no: 2, nums: [20, 35], count: 16, name: '단문 듣기', desc: '한 사람이 말하는 글을 듣고 글마다 2문항 4지선다' },
   { key: 'R5-1', lv: 5, sec: 'read', no: 1, nums: [36, 45], count: 10, name: '지문 빈칸', desc: '지문의 빈칸에 알맞은 단어·구절 고르기' },
   { key: 'R5-2', lv: 5, sec: 'read', no: 2, nums: [46, 55], count: 10, name: '문장 배열', desc: '문장 A~E를 한 편의 글이 되게 순서대로 배열' },
   { key: 'R5-3', lv: 5, sec: 'read', no: 3, nums: [56, 70], count: 15, name: '지문 독해', desc: '지문을 읽고 여러 문항 4지선다' },
