@@ -1,6 +1,6 @@
 // HSK 3.0 파트별 문항 뽑기 — 문제 탭의 '3.0 시험지 구성'에서 쓴다.
 // 같은 녹음·같은 지문에 딸린 문항은 흩어지지 않게 묶고, 묶음 안은 시험지 번호 순서대로 둔다.
-import { classify30, EXAM_MODES, PART30, PARTS30, type PartKey } from './exam30'
+import { classify30, EXAM_MODES, PART30, PARTS30, type PartKey, type Section30 } from './exam30'
 import { modeItems } from './quiz'
 import type { QuestionBank, QuizItem, QuizMode } from './types'
 
@@ -106,6 +106,38 @@ export function mock30Plan(lv: 5 | 6, n?: number): Mock30Plan[] {
   const total = parts.reduce((a, p) => a + p.count, 0)
   if (!n || n >= total) return parts.map((p) => ({ part: p.key, qs: p.count }))
   return parts.map((p) => ({ part: p.key, qs: Math.max(1, Math.round((p.count * n) / total)) }))
+}
+
+/** 영역별 시험 시간(분) — 공개된 3.0 시험 구성 기준(5급 듣기 약 25·독해 35·쓰기 40, 6급 약 30·40·45) */
+export const EXAM_MIN30: Record<5 | 6, Record<Section30, number>> = {
+  5: { listen: 25, read: 35, write: 40 },
+  6: { listen: 30, read: 40, write: 45 },
+}
+/** 쓰기는 최소 글자 수 비율로 나눔(5급 100:200자 → 13·27분, 6급 150:300자 → 15·30분) */
+export const WRITE_MIN30: Record<5 | 6, [number, number]> = { 5: [13, 27], 6: [15, 30] }
+
+/** 모의고사에 넣을 쓰기 문항 — 정식은 두 부분 모두, 미니는 실제 비율(72문항 중 2문항)대로 */
+export function mock30Writes(n?: number, rnd = Math.random): (0 | 1)[] {
+  if (!n) return [0, 1]
+  const k = Math.round((2 * n) / 70)
+  if (k >= 2) return [0, 1]
+  if (k === 1) return [rnd() < 0.5 ? 0 : 1]
+  return []
+}
+
+/** 모의고사 영역별 제한 시간(분) — 정식은 시험 시간 그대로, 미니는 문항 비율만큼 */
+export function mock30Minutes(lv: 5 | 6, n: number | undefined, writes: (0 | 1)[]): Record<Section30, number> {
+  const plan = mock30Plan(lv, n)
+  const full = PARTS30.filter((p) => p.lv === lv)
+  const sum = (sec: Section30, list: { part: PartKey; qs: number }[]) =>
+    list.filter((x) => PART30[x.part].sec === sec).reduce((a, x) => a + x.qs, 0)
+  const all = full.map((p) => ({ part: p.key, qs: p.count }))
+  const t = EXAM_MIN30[lv]
+  const scale = (sec: Section30) => {
+    const q = sum(sec, plan)
+    return q ? Math.max(1, Math.ceil((t[sec] * q) / sum(sec, all))) : 0
+  }
+  return { listen: scale('listen'), read: scale('read'), write: writes.reduce<number>((a, w) => a + WRITE_MIN30[lv][w], 0) }
 }
 
 /** 3.0 모의고사 문항 — 파트 순서(듣기 1·2·3 → 독해 1·2·3)대로, 파트 안은 녹음·지문 묶음 단위 */

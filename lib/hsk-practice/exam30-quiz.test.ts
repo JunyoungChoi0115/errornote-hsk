@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { drawGrouped, mock30Plan, partPool, startPartQuiz, usableCount } from './exam30-quiz'
+import { drawGrouped, mock30Minutes, mock30Plan, mock30Writes, partPool, startPartQuiz, usableCount } from './exam30-quiz'
 import type { Question, QuestionBank, QuizItem } from './types'
 
 const li = (id: string, q: string, audio: string, lv = 6): Question => ({ id, q, o: ['a', 'b'], a: 0, e: '', lv, kind: 'original', audio })
@@ -68,5 +68,22 @@ describe('drawGrouped per', () => {
     expect(out.some((x) => x.audio === '丁')).toBe(false)
     expect(Number(out[0].q.split('.')[0]) < Number(out[1].q.split('.')[0])).toBe(true)
     expect(usableCount(items, 2)).toBe(6)
+  })
+})
+
+describe('mock30 시간·쓰기', () => {
+  it('정식은 실제 시험 시간, 미니는 비율대로', () => {
+    expect(mock30Minutes(5, undefined, [0, 1])).toEqual({ listen: 25, read: 35, write: 40 })
+    expect(mock30Minutes(6, undefined, [0, 1])).toEqual({ listen: 30, read: 40, write: 45 })
+    const m = mock30Minutes(5, 30, [1])
+    expect(m.listen > 5).toBe(true)
+    expect(m.listen < 25).toBe(true)
+    expect(m.write).toBe(27)
+  })
+  it('쓰기는 72문항 중 2문항 비율', () => {
+    expect(mock30Writes()).toEqual([0, 1])
+    expect(mock30Writes(15)).toEqual([])
+    expect(mock30Writes(30, () => 0.1)).toEqual([0])
+    expect(mock30Writes(45, () => 0.9)).toEqual([1])
   })
 })

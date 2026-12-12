@@ -3,7 +3,7 @@
 // 문제 탭의 'HSK 3.0 시험지 구성' — 급수 → 영역 → 파트로 골라 푼다. ('HSK 3.0 (시범)'이 보이는 사람에게만)
 import { useMemo, useState } from "react";
 import { PARTS30, SEC30_KO, type PartKey, type Section30 } from "@/lib/hsk-practice/exam30";
-import { partPool, PER_GROUP, usableCount } from "@/lib/hsk-practice/exam30-quiz";
+import { mock30Minutes, mock30Writes, partPool, PER_GROUP, usableCount, WRITE_MIN30 } from "@/lib/hsk-practice/exam30-quiz";
 import type { QuestionBank } from "@/lib/hsk-practice/types";
 import { WRITING_MIN, WRITING_TASKS } from "./hsk30-writing";
 import { Seg } from "./ui";
@@ -42,6 +42,18 @@ export default function Exam30Picker({
     });
     return m;
   }, [bank]);
+  const lvN = lv === "6" ? 6 : 5;
+  const fullMin = mock30Minutes(lvN, undefined, [0, 1]);
+  /** 미니에 들어가는 쓰기 수(실제 비율) */
+  const miniW = (n: number) => mock30Writes(n, () => 0).length;
+  const miniWrite = (n: number) => (miniW(n) ? ` + 쓰기 ${miniW(n)}` : "");
+  const miniMin = (n: number) => {
+    const m = mock30Minutes(lvN, n, []);
+    const lr = m.listen + m.read;
+    if (miniW(n) === 0) return `${lr}`;
+    if (miniW(n) === 2) return `${lr + WRITE_MIN30[lvN][0] + WRITE_MIN30[lvN][1]}`;
+    return `${lr + WRITE_MIN30[lvN][0]}~${lr + WRITE_MIN30[lvN][1]}`;
+  };
   const secTotal = (s: Section30) =>
     PARTS30.filter((p) => p.lv === Number(lv) && p.sec === s).reduce((a, p) => a + p.count, 0);
 
@@ -97,10 +109,10 @@ export default function Exam30Picker({
             className="card-pop block w-full rounded-xl2 border border-hairline bg-surface p-3 text-left hover:border-seal"
           >
             <span className="block text-[14px] font-semibold text-ink">
-              정식 모의고사 · 듣기 {secTotal("listen")} + 독해 {secTotal("read")}
+              정식 모의고사 · 듣기 {secTotal("listen")} + 독해 {secTotal("read")} + 쓰기 2
             </span>
             <span className="block text-[12px] leading-snug text-bodytx">
-              시험지와 같은 순서(듣기 1→{lv === "5" ? 2 : 3}부분, 독해 1→3부분)로 1회분을 풀어요. 녹음·지문마다 문제가 묶여 있어 문항 수가 조금 늘 수 있어요.
+              실제 시험 순서·시간 그대로: 듣기 {fullMin.listen}분 → 독해 {fullMin.read}분 → 쓰기 {fullMin.write}분 (총 {fullMin.listen + fullMin.read + fullMin.write}분). 영역 시간이 끝나면 다음 영역으로 넘어가요.
             </span>
           </button>
           <div className="grid grid-cols-3 gap-2">
@@ -112,11 +124,16 @@ export default function Exam30Picker({
                 className="card-pop rounded-xl2 border border-hairline bg-surface p-3 text-left hover:border-seal"
               >
                 <span className="block text-[14px] font-semibold text-ink">미니 {n}</span>
-                <span className="block text-[11.5px] leading-snug text-muted">모든 부분에서 비율대로 약 {n}문항</span>
+                <span className="block text-[11.5px] leading-snug text-muted">
+                  모든 부분에서 비율대로 약 {n}문항{miniWrite(n)}
+                  <br />약 {miniMin(n)}분
+                </span>
               </button>
             ))}
           </div>
-          <p className="text-[11.5px] leading-relaxed text-muted">쓰기 2문항은 &lsquo;쓰기&rsquo; 영역에서 따로 연습해요(자동 첨삭·기록 저장).</p>
+          <p className="text-[11.5px] leading-relaxed text-muted">
+            문항 비율은 실제 시험(듣기·독해 각 부분 문항 수, 쓰기는 72문항 중 2문항)과 같게 뽑아요. 시간은 공개된 3.0 시험 구성 기준이고, 미니는 문항 수만큼 줄여요. 쓰기는 제출한 뒤 자동 첨삭이 나와요.
+          </p>
         </div>
       )}
 
