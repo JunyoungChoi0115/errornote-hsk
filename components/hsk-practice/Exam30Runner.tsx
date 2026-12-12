@@ -4,7 +4,7 @@
 //  · 파트 연습(practice): 화면의 문항을 다 고르고 '채점'하면 그 화면만 정답·해설을 보여 준다.
 //  · 모의고사(mock): 끝까지 정답을 보여 주지 않는다. 앞뒤로 오가며 고치고, 답안지에서 번호로 건너뛰고,
 //    마지막에 '제출하고 채점'하면 한꺼번에 채점해 파트별 점수와 문항별 해설을 보여 준다.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Loader2, Volume2, X } from "lucide-react";
 import { escapeHtml, qhtmlFor } from "@/lib/hsk-practice/quiz";
 import { ttsSupported } from "@/lib/hsk-practice/tts";
@@ -63,20 +63,33 @@ export default function Exam30Runner({ items: raw, title, mock, progress, update
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [showSheet, setShowSheet] = useState(false);
   const [audioState, setAudioState] = useState<"loading" | "playing" | "idle">("idle");
+  /** 모의고사: 녹음을 한 번 튼 화면(실제 시험처럼 다시 듣기 없음) */
+  const [played, setPlayed] = useState<Set<number>>(new Set());
+  const piRef = useRef(0);
+  piRef.current = pi;
+  const play = (text: string) => {
+    const at = piRef.current;
+    void playListening(text, (st) => {
+      setAudioState(st);
+      // 서버 음성이 재생되거나(playing), 브라우저 음성으로 넘어가 읽기 시작하면(idle) 들은 것으로
+      if (st !== "loading") setPlayed((s) => (s.has(at) ? s : new Set(s).add(at)));
+    });
+  };
   const page = pages[Math.min(pi, pages.length - 1)];
   const head = page.items[0];
   const done = mock ? submitted : pi >= pages.length;
   const pageChecked = checked.has(pi);
 
-  // 듣기 화면은 열릴 때 한 번 자동 재생
+  // 듣기 화면은 열릴 때 한 번 자동 재생(모의고사는 이미 들은 화면이면 다시 틀지 않음)
   useEffect(() => {
-    if (!done && head.mode === "listen" && head.audio) {
-      const t = setTimeout(() => void playListening(head.audio!, setAudioState), 350);
+    if (!done && head.mode === "listen" && head.audio && !(mock && played.has(pi))) {
+      const t = setTimeout(() => play(head.audio!), 350);
       return () => {
         clearTimeout(t);
         stopListening();
       };
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pi, done, head]);
 
   const okAt = (k: number) => {
@@ -268,13 +281,27 @@ export default function Exam30Runner({ items: raw, title, mock, progress, update
         </div>
         {head.mode === "listen" && head.audio && (
           <div className="mb-3 flex flex-wrap items-center gap-3">
-            <button type="button" className="hsk-btn inline-flex items-center gap-1.5 px-4 py-2.5" onClick={() => void playListening(head.audio!, setAudioState)}>
-              {audioState === "loading" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Volume2 size={16} aria-hidden />}
-              {audioState === "loading" ? "음성 만드는 중…" : "다시 듣기"}
-            </button>
+            {(() => {
+              // 모의고사: 아직 안 들었으면 '듣기(1회)' — 자동 재생이 막힌 브라우저용, 한 번 들으면 잠김
+              const lock = mock && played.has(pi);
+              const busy = audioState !== "idle";
+              return (
+                <button
+                  type="button"
+                  className="hsk-btn inline-flex items-center gap-1.5 px-4 py-2.5 disabled:opacity-50"
+                  disabled={mock && (lock || busy)}
+                  onClick={() => play(head.audio!)}
+                >
+                  {audioState === "loading" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Volume2 size={16} aria-hidden />}
+                  {audioState === "loading" ? "음성 만드는 중…" : !mock ? "다시 듣기" : audioState === "playing" ? "듣는 중…" : lock ? "이미 들었어요" : "듣기 (1회)"}
+                </button>
+              );
+            })()}
             <span className="text-[12px] text-muted">
               {audioState === "loading"
                 ? "성우 음성을 만드는 중이에요(처음 한 번 2~5초)."
+                : mock && ttsSupported()
+                  ? "모의고사는 실제 시험처럼 녹음을 한 번만 들을 수 있어요."
                 : !ttsSupported()
                   ? "이 브라우저는 음성 합성을 지원하지 않아 아래 스크립트를 읽고 푸세요."
                   : page.items.length > 1
