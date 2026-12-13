@@ -88,6 +88,8 @@ export interface ModeGroup {
   addedAt?: string
   /** 과제 마감일(YYYY-MM-DD, 한국 시간 그날 밤까지). 없으면 addedAt 이 든 주의 일요일까지 */
   dueAt?: string
+  /** 마감 시각(ISO, 예 '2026-12-14T14:00:00+09:00'). 있으면 dueAt 의 '그날 밤까지' 대신 이 시각까지 */
+  until?: string
   tag?: string
   /** 자율 연습용 묶음 — 수업 과제가 아니라서 '수업 과제' 칸·제출 현황·교수님께 보내기에 들어가지 않는다. addedAt~dueAt 동안 문제 탭 위쪽에 따로 띄운다 */
   practice?: boolean
@@ -171,7 +173,8 @@ export const MODE_GROUPS: ModeGroup[] = [
   {
     label: '期末考试 · 기말고사 연습 (중국어번역작문 9~14주차)',
     addedAt: '2026-12-06',
-    dueAt: '2026-12-13',
+    dueAt: '2026-12-14',
+    until: '2026-12-14T14:00:00+09:00',
     practice: true,
     desc: '과제가 아니라 혼자 연습하는 문제예요(교수님께 제출되지 않아요). 15주차 기말고사 범위 — 了·着·过 / 把·被 / 보어 / 연동문 / 주술술어문 / 겸어문 여섯 단원, 네 가지 유형 131문항: 一 틀린 문장 고치기(밑줄 부분만 고쳐 쓰기) · 二 문장 완성하기(덩어리 배열) · 三 문장 바꿔 쓰기(괄호 안의 방법대로) · 四 한중번역(제시어 모두 넣기).',
     modes: [{ mode: 'final', k: '考', zh: '期末考试', ko: '기말고사 대비 · 6단원 × 4유형 (고치기·완성·바꿔 쓰기·한중번역)' }],
@@ -180,6 +183,7 @@ export const MODE_GROUPS: ModeGroup[] = [
 
 /** 과제 표시 기한 — 추가한 주의 일요일 밤(한국 시간)까지. 일요일에 추가하면 그다음 일요일. */
 export function featuredUntil(g: ModeGroup): Date | null {
+  if (g.until) return new Date(g.until)
   if (g.dueAt) return new Date(`${g.dueAt}T23:59:59+09:00`)
   if (!g.addedAt) return null
   const d = new Date(`${g.addedAt}T00:00:00+09:00`)
