@@ -5,7 +5,7 @@ import type { Question, QuestionBank } from './types'
 
 const open: Question = { id: 'o1', q: 'q', o: ['没去'], a: 0, e: '원래 해설', lv: 5, kind: 'original', ui: 'type', acc: ['没有去'] }
 const mcq: Question = { id: 'm1', q: 'q', o: ['A', 'B', 'C'], a: 0, e: 'x', lv: 4, kind: 'original' }
-const bank = { final: [open], reading: [mcq] } as unknown as QuestionBank
+const bank = { final: [open], read: [mcq] } as unknown as QuestionBank
 
 describe('applyEdit', () => {
   it('직접 쓰기: 정답·허용 답·해설을 바꾸고 채점에 반영', () => {
@@ -33,11 +33,11 @@ describe('mergeEdits', () => {
     const out = mergeEdits(bank, { o1: { answer: '没去过' } })
     expect(out.final[0].o).toEqual(['没去过'])
     expect(bank.final[0].o).toEqual(['没去'])
-    expect(out.reading[0]).toBe(bank.reading[0])
+    expect(out.read[0]).toBe(bank.read[0])
   })
   it('in place', () => {
     const b = structuredClone(bank)
     mergeEditsInPlace(b, { m1: { a: 1 } })
-    expect(b.reading[0].a).toBe(1)
+    expect(b.read[0].a).toBe(1)
   })
 })

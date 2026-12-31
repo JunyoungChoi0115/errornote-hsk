@@ -86,7 +86,7 @@ describe('/api/goals', () => {
       const body = await res.json()
       expect(body.goals).toHaveLength(1)
       expect(body.progress).toHaveLength(1)
-      expect(requireAuth).toHaveBeenCalledWith('student')
+      expect(requireAuth).toHaveBeenCalledWith()
     })
 
     it('미인증(401) → status 그대로 노출', async () => {

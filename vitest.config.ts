@@ -10,6 +10,8 @@ export default defineConfig({
     globals: true,
     // fake-indexeddb/auto patches global indexedDB onto the test runtime so
     // lib/offline-queue.ts works under vitest exactly like in a real browser.
+    // AI 라우트 테스트는 키가 있는 상태를 가정한다(가짜 값, 실제 호출은 모두 mock)
+    env: { ANTHROPIC_API_KEY: 'sk-ant-test-key' },
     setupFiles: ['./vitest.setup.ts'],
     exclude: ['node_modules/**', 'dist/**', '.next/**', 'e2e/**'],
     coverage: {
